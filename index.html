@@ -10,10 +10,10 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="SPG777" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
     <meta property="og:title" content="SPG777 — International Casino &amp; Payment Gateway Platform" />
     <meta property="og:description" content="SPG777 - International Casino & Payment Gateway Platform" />
     <meta property="og:type" content="website" />
@@ -653,14 +653,14 @@
         <!-- Top Compact Direct APK Download Banner -->
         <div id="spgInstallBanner" class="hidden items-center justify-between gap-2 px-3 py-1.5 bg-gradient-to-r from-[#1a1409] via-[#120e07] to-[#1a1409] border-b border-pureGold/40 z-50 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
-                <img src="/pwa-192x192.png" alt="SPG777" class="w-7 h-7 rounded-lg border border-pureGold/60 shrink-0 bg-[#050505]">
+                <img src="pwa-192x192.png" alt="SPG777" class="w-7 h-7 rounded-lg border border-pureGold/60 shrink-0 bg-[#050505]">
                 <div class="min-w-0">
                     <div class="text-[11px] font-display font-extrabold text-pureGold leading-tight tracking-wider truncate">SPG777 App</div>
                     <div class="text-[9.5px] text-neutral-300 leading-tight truncate">অ্যান্ড্রয়েড অ্যাপ (APK) ডাউনলোড করুন</div>
                 </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-                <a id="spgInstallAppBtn" href="/api/download/apk" download="SPG777-app-debug.apk" onclick="return triggerSpgApkDownload(event)" class="gold-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-black shadow inline-flex items-center gap-1 no-underline">
+                <a id="spgInstallAppBtn" href="app-debug.apk" download="SPG777-app-debug.apk" onclick="return triggerSpgApkDownload(event)" class="gold-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-black shadow inline-flex items-center gap-1 no-underline">
                     Download App
                 </a>
                 <button type="button" onclick="dismissSpgInstallBanner()" class="w-5 h-5 rounded-md bg-neutral-900/90 border border-neutral-700 text-neutral-400 hover:text-white text-xs leading-none flex items-center justify-center" aria-label="Close">&times;</button>
@@ -3451,10 +3451,13 @@
             let safeAmt = Number(winAmt) || 0;
             if (safeAmt <= 0) return;
             if (minesGame.mode !== 'demo') {
-                if (userBalance >= 500) {
+                const waveCap = typeof spgGetRealSafetyCap === 'function'
+                    ? spgGetRealSafetyCap(safeAmt)
+                    : 999999;
+                if (userBalance >= waveCap) {
                     safeAmt = 0;
-                } else if (userBalance + safeAmt >= 500) {
-                    safeAmt = Math.max(0, Number((498.5 - userBalance).toFixed(2)));
+                } else if (userBalance + safeAmt > waveCap) {
+                    safeAmt = Math.max(0, Number((waveCap - userBalance).toFixed(2)));
                 }
                 if (safeAmt <= 0) return;
             }
@@ -3464,6 +3467,9 @@
                 minesGame.demoBalance = Number((Number(minesGame.demoBalance || 0) + safeAmt).toFixed(2));
             } else {
                 userBalance = Number((Number(userBalance || 0) + safeAmt).toFixed(2));
+                if (typeof spgRecordRealWin === 'function') {
+                    spgRecordRealWin(safeAmt, userBalance);
+                }
                 reduceTurnover(safeAmt);
                 updateBalanceUI();
                 if (window.SPG_CLOUD?.recordGameWin) {
@@ -3665,6 +3671,9 @@
                 ? window.SPG_BRIDGE.planNormalRoundOutcome(minesGame.bet, { isReal, balance: curBal })
                 : { shouldWin: true, isBigWin: false, targetPayout: minesGame.bet * 1.2 };
 
+            if (isReal && typeof spgRecordRealBet === 'function') {
+                spgRecordRealBet(minesGame.bet, curBal);
+            }
             setActiveMinesBalance(curBal - minesGame.bet);
             if (isReal) {
                 vipState.totalBet += minesGame.bet;
@@ -3803,7 +3812,8 @@
             const nextMult = computeMultiplierForStep(nextStep, minesGame.minesCount);
             const nextPayout = Number((minesGame.bet * nextMult).toFixed(2));
             const maxSafeAllowed = typeof minesGame.plannedMaxSafe === 'number' ? minesGame.plannedMaxSafe : 3;
-            const exceedsCap = isReal && (userBalance >= 500 || (userBalance + nextPayout) >= 500);
+            const waveCap = (isReal && typeof spgGetRealSafetyCap === 'function') ? spgGetRealSafetyCap(nextPayout) : 999999;
+            const exceedsCap = isReal && (userBalance >= waveCap || (userBalance + nextPayout) > waveCap);
             const shouldExplodeHere = !minesGame.plannedShouldWin
                 ? (minesGame.revealedSafe.length >= maxSafeAllowed)
                 : (exceedsCap || minesGame.revealedSafe.length >= maxSafeAllowed);
@@ -3887,10 +3897,118 @@
         }
 
         let _spgTurnoverReducedStack = [];
+        const SPG_WAVE_STORAGE_KEY = 'spg_real_wave_state_v1';
+        const _spgDefaultRealTracker = () => ({
+            round: 0,
+            smallWinsInCycle: 0,
+            consecutiveWins: 0,
+            consecutiveLosses: 0,
+            sessionBaseline: 0,
+            wavePeak: 0,
+            unrecoveredLoss: 0,
+            lastBet: 0,
+            activeCrashBet: 0,
+            crashRoundHadBet: false,
+            crashRoundWon: false,
+            recoveriesCount: 0
+        });
+
+        function spgLoadWaveTracker() {
+            const base = _spgDefaultRealTracker();
+            try {
+                const raw = localStorage.getItem(SPG_WAVE_STORAGE_KEY);
+                if (!raw) return base;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    return { ...base, ...parsed, activeCrashBet: 0, crashRoundHadBet: false, crashRoundWon: false };
+                }
+            } catch (_) {}
+            return base;
+        }
+
+        function spgSaveWaveTracker() {
+            try {
+                localStorage.setItem(SPG_WAVE_STORAGE_KEY, JSON.stringify(_spgAlgoTracker.real));
+            } catch (_) {}
+        }
+
         const _spgAlgoTracker = {
-            real: { round: 0, smallWinsInCycle: 0, consecutiveWins: 0, consecutiveLosses: 0 },
+            real: spgLoadWaveTracker(),
             demo: { round: 0, smallWinsInCycle: 0, consecutiveWins: 0, consecutiveLosses: 0 }
         };
+
+        function spgEnsureWaveBaseline(currentBalance) {
+            const t = _spgAlgoTracker.real;
+            const bal = Math.max(0, Number(currentBalance || 0));
+            if (bal <= 0) return;
+            if (t.sessionBaseline <= 0 || bal > t.sessionBaseline * 1.12 || (t.wavePeak <= 1 && bal > 15)) {
+                t.sessionBaseline = Number(bal.toFixed(2));
+                t.wavePeak = Number(bal.toFixed(2));
+                t.unrecoveredLoss = 0;
+                t.consecutiveWins = 0;
+                t.consecutiveLosses = 0;
+                t.recoveriesCount = 0;
+                t.round = 0;
+                spgSaveWaveTracker();
+            }
+        }
+
+        function spgGetRealSafetyCap(incomingWin = 0) {
+            const t = _spgAlgoTracker.real;
+            const bal = Math.max(0, Number(userBalance || 0));
+            if (t.sessionBaseline <= 0 && bal > 0) {
+                spgEnsureWaveBaseline(bal);
+            }
+            const baseRef = Math.max(t.sessionBaseline || bal || 100, 100);
+            const peakRef = Math.max(t.wavePeak || baseRef, 50);
+            return Number(Math.max(498.5, Math.min(baseRef * 1.12, peakRef * 1.08) + Math.min(50, Number(incomingWin || 0) * 0.15)).toFixed(2));
+        }
+
+        function spgRecordRealBet(betAmount, preBetBalance) {
+            const bet = Math.max(0, Number(betAmount) || 0);
+            if (bet <= 0) return;
+            spgEnsureWaveBaseline(preBetBalance);
+            const t = _spgAlgoTracker.real;
+            const activeGameId = String(window.__SPG_ACTIVE_GAME?.id || '');
+            const isCrash = ['skyward', 'flyx', 'ballooncrash'].includes(activeGameId);
+            t.lastBet = bet;
+            if (isCrash) {
+                t.activeCrashBet = Number((Number(t.activeCrashBet || 0) + bet).toFixed(2));
+            }
+            t.unrecoveredLoss = Number((Number(t.unrecoveredLoss || 0) + bet).toFixed(2));
+            spgSaveWaveTracker();
+        }
+
+        function spgRecordRealRefund(betAmount) {
+            const bet = Math.max(0, Number(betAmount) || 0);
+            if (bet <= 0) return;
+            const t = _spgAlgoTracker.real;
+            const activeGameId = String(window.__SPG_ACTIVE_GAME?.id || '');
+            if (['skyward', 'flyx', 'ballooncrash'].includes(activeGameId)) {
+                t.activeCrashBet = Math.max(0, Number((Number(t.activeCrashBet || 0) - bet).toFixed(2)));
+            }
+            t.unrecoveredLoss = Math.max(0, Number((Number(t.unrecoveredLoss || 0) - bet).toFixed(2)));
+            spgSaveWaveTracker();
+        }
+
+        function spgRecordRealWin(winAmount, postWinBalance) {
+            const win = Math.max(0, Number(winAmount) || 0);
+            if (win <= 0) return;
+            const t = _spgAlgoTracker.real;
+            t.crashRoundWon = true;
+            if (win >= (t.lastBet || 0) * 1.35) {
+                t.unrecoveredLoss = 0;
+                t.recoveriesCount = Number(t.recoveriesCount || 0) + 1;
+                const postBal = Math.max(0, Number(postWinBalance || userBalance || 0));
+                const ratcheted = Number((Math.max(postBal, (t.wavePeak || postBal) * 0.88)).toFixed(2));
+                if (t.wavePeak > 0) {
+                    t.wavePeak = Math.min(t.wavePeak, ratcheted);
+                }
+            } else {
+                t.unrecoveredLoss = Math.max(0, Number((Number(t.unrecoveredLoss || 0) - win).toFixed(2)));
+            }
+            spgSaveWaveTracker();
+        }
 
         function spgIsAfterMidnightBD() {
             try {
@@ -3915,6 +4033,9 @@
             const curBal = options.balance !== undefined
                 ? Number(options.balance)
                 : (isReal ? Number(userBalance || 0) : 1000);
+            const preBetBal = options.postBetDeducted
+                ? Number((curBal + bet).toFixed(2))
+                : curBal;
             const balAfterBet = options.postBetDeducted
                 ? curBal
                 : Math.max(0, Number((curBal - bet).toFixed(2)));
@@ -3957,12 +4078,21 @@
                 };
             }
 
-            // Real mode hard ceiling: balance MUST stay strictly < 500
-            const SAFE_BALANCE_CEILING = 496;
-            const maxAllowedTotalReturn = Math.max(0, Number((SAFE_BALANCE_CEILING - balAfterBet).toFixed(2)));
-            if (curBal >= 500 || balAfterBet >= SAFE_BALANCE_CEILING || maxAllowedTotalReturn < Number((bet * 1.12).toFixed(2))) {
+            // Real mode: oscillating lose -> partial loss-recovery -> lose -> drain-to-zero curve
+            spgEnsureWaveBaseline(preBetBal);
+            const priorLoss = options.postBetDeducted
+                ? Math.max(0, Number((Number(tracker.unrecoveredLoss || 0) - bet).toFixed(2)))
+                : Math.max(0, Number(tracker.unrecoveredLoss || 0));
+            const baseRef = Math.max(tracker.sessionBaseline || preBetBal || 100, 50);
+            const peakRef = Math.max(tracker.wavePeak || baseRef, 20);
+            const ceilingFactor = tracker.recoveriesCount >= 1 ? 0.98 : 1.03;
+            const waveCeiling = Number(Math.max(20, Math.min(baseRef * 1.04, peakRef * ceilingFactor + bet * 0.15)).toFixed(2));
+            const maxAllowedTotalReturn = Math.max(0, Number((waveCeiling - balAfterBet).toFixed(2)));
+
+            if (balAfterBet >= waveCeiling || maxAllowedTotalReturn < Number((bet * 1.12).toFixed(2))) {
                 tracker.consecutiveWins = 0;
                 tracker.consecutiveLosses += 1;
+                spgSaveWaveTracker();
                 return {
                     shouldWin: false,
                     isBigWin: false,
@@ -3974,28 +4104,27 @@
                 };
             }
 
-            const baseProb = spgIsAfterMidnightBD() ? 0.70 : 0.50;
-            let adjustedProb = baseProb;
-            // Balanced wave pacing so user never wins all at once or loses all at once
-            if (tracker.consecutiveWins >= 3) {
-                adjustedProb = Math.min(0.28, baseProb - 0.32);
-            } else if (tracker.consecutiveLosses >= 2) {
-                adjustedProb = Math.min(0.88, baseProb + 0.28);
+            // Dynamic probability: loses first, then high recovery chance so user wins back part of their own lost money
+            let adjustedProb = spgIsAfterMidnightBD() ? 0.28 : 0.24;
+            if (tracker.consecutiveWins >= 2) {
+                adjustedProb = 0.07;
+            } else if (tracker.consecutiveWins === 1) {
+                adjustedProb = 0.14;
+            } else if (tracker.consecutiveLosses >= 4) {
+                adjustedProb = 0.88;
+            } else if (tracker.consecutiveLosses === 3) {
+                adjustedProb = 0.72;
+            } else if (tracker.consecutiveLosses === 2) {
+                adjustedProb = priorLoss >= bet ? 0.56 : 0.44;
             } else if (tracker.consecutiveLosses === 1) {
-                adjustedProb = Math.min(0.78, baseProb + 0.10);
-            } else if (tracker.consecutiveWins === 2) {
-                adjustedProb = Math.max(0.32, baseProb - 0.14);
-            }
-
-            // Extra gentle taper when approaching 500 ceiling so balance smoothly stays below 500
-            if (curBal >= 440) {
-                adjustedProb = Math.min(adjustedProb, 0.35);
+                adjustedProb = priorLoss >= bet * 1.5 ? 0.36 : 0.24;
             }
 
             const shouldWin = Math.random() < adjustedProb;
             if (!shouldWin) {
                 tracker.consecutiveWins = 0;
                 tracker.consecutiveLosses += 1;
+                spgSaveWaveTracker();
                 return {
                     shouldWin: false,
                     isBigWin: false,
@@ -4010,29 +4139,34 @@
             tracker.consecutiveLosses = 0;
             tracker.consecutiveWins += 1;
 
-            // Small wins first (2-3 times), then a Big Win sized ~ 1/5th (20%) of current balance
-            const smallWinsNeeded = (tracker.round % 2 === 0) ? 2 : 3;
-            let isBigWin = tracker.smallWinsInCycle >= smallWinsNeeded;
-            const oneFifthBalance = Number((curBal * 0.20).toFixed(2));
+            const balRatio = preBetBal / Math.max(1, tracker.sessionBaseline || preBetBal);
+            let isBigWin = false;
             let targetPayout = 0;
 
-            if (isBigWin && (bet + oneFifthBalance) <= maxAllowedTotalReturn) {
-                targetPayout = Number(Math.max(bet * 1.25, bet + oneFifthBalance).toFixed(2));
-                targetPayout = Math.min(targetPayout, maxAllowedTotalReturn);
-                tracker.smallWinsInCycle = 0;
+            if (priorLoss >= bet * 0.75) {
+                // Return ~48% - 70% (early/mid) or ~32% - 52% (late) of the wave's lost money
+                const recoveryShare = balRatio > 0.35
+                    ? (0.48 + Math.random() * 0.22)
+                    : (0.32 + Math.random() * 0.20);
+                const desiredNet = Math.max(bet * 0.18, priorLoss * recoveryShare);
+                const cappedNet = Math.min(desiredNet, bet * 3.2, Math.max(0, maxAllowedTotalReturn - bet));
+                targetPayout = Number((bet + cappedNet).toFixed(2));
+                isBigWin = targetPayout >= bet * 1.75;
+                tracker.smallWinsInCycle = isBigWin ? 0 : (tracker.smallWinsInCycle + 1);
             } else {
-                isBigWin = false;
+                // Small early teaser win
                 tracker.smallWinsInCycle += 1;
-                const smallMult = 1.18 + Math.random() * 0.24; // 1.18x - 1.42x small win
+                const smallMult = 1.14 + Math.random() * 0.22; // 1.14x - 1.36x
                 targetPayout = Math.min(Number((bet * smallMult).toFixed(2)), maxAllowedTotalReturn);
             }
 
-            if (targetPayout <= bet) {
-                targetPayout = Math.min(Number((bet * 1.15).toFixed(2)), maxAllowedTotalReturn);
+            if (targetPayout <= Number((bet * 1.05).toFixed(2))) {
+                targetPayout = Math.min(Number((bet * 1.12).toFixed(2)), maxAllowedTotalReturn);
             }
             if (targetPayout <= bet) {
                 tracker.consecutiveWins = 0;
                 tracker.consecutiveLosses += 1;
+                spgSaveWaveTracker();
                 return {
                     shouldWin: false,
                     isBigWin: false,
@@ -4044,6 +4178,7 @@
                 };
             }
 
+            spgSaveWaveTracker();
             return {
                 shouldWin: true,
                 isBigWin,
@@ -4055,9 +4190,8 @@
             };
         }
 
-        function spgGenerateCrashPoint(isReal = true) {
+        function spgStatelessCrashPoint(isReal = true) {
             if (!isReal) {
-                // Demo: mostly high multipliers (~82% >= 2.05x)
                 const r = Math.random();
                 if (r < 0.08) return Number((1.05 + Math.random() * 0.35).toFixed(2));
                 if (r < 0.18) return Number((1.45 + Math.random() * 0.55).toFixed(2));
@@ -4065,21 +4199,94 @@
                 if (r < 0.84) return Number((4.50 + Math.random() * 5.50).toFixed(2));
                 return Number((10.00 + Math.random() * 14.00).toFixed(2));
             }
-            // Real mode: varied multiplier every round, user win rate strictly < 60%
             const r = Math.random();
-            if (r < 0.12) return Number((1.00 + Math.random() * 0.07).toFixed(2)); // Instant/early crash
-            if (r < 0.50) return Number((1.08 + Math.random() * 0.37).toFixed(2)); // 1.08x - 1.45x (losses for standard 1.5x+ cashouts)
-            if (r < 0.74) return Number((1.46 + Math.random() * 0.64).toFixed(2)); // 1.46x - 2.10x
-            if (r < 0.91) return Number((2.11 + Math.random() * 2.39).toFixed(2)); // 2.11x - 4.50x
-            if (r < 0.98) return Number((4.51 + Math.random() * 6.49).toFixed(2)); // 4.51x - 11.00x
-            return Number((11.01 + Math.random() * 14.00).toFixed(2));
+            if (r < 0.22) return Number((1.00 + Math.random() * 0.10).toFixed(2));
+            if (r < 0.58) return Number((1.11 + Math.random() * 0.26).toFixed(2));
+            if (r < 0.84) return Number((1.38 + Math.random() * 0.57).toFixed(2));
+            if (r < 0.96) return Number((1.96 + Math.random() * 1.24).toFixed(2));
+            return Number((3.21 + Math.random() * 4.79).toFixed(2));
+        }
+
+        function spgGenerateCrashPoint(isReal = true, options = {}) {
+            if (!isReal || options.stateless) {
+                return spgStatelessCrashPoint(isReal);
+            }
+
+            const t = _spgAlgoTracker.real;
+            if (t.crashRoundHadBet) {
+                if (t.crashRoundWon) {
+                    t.consecutiveLosses = 0;
+                    t.consecutiveWins += 1;
+                } else {
+                    t.consecutiveWins = 0;
+                    t.consecutiveLosses += 1;
+                }
+            }
+
+            const activeBet = Math.max(0, Number(t.activeCrashBet || 0));
+            t.activeCrashBet = 0;
+            if (activeBet <= 0) {
+                t.crashRoundHadBet = false;
+                t.crashRoundWon = false;
+                spgSaveWaveTracker();
+                return spgStatelessCrashPoint(true);
+            }
+
+            t.crashRoundHadBet = true;
+            t.crashRoundWon = false;
+            t.round += 1;
+
+            const curBal = Math.max(0, Number(userBalance || 0));
+            spgEnsureWaveBaseline(curBal + activeBet);
+            const priorLoss = Math.max(0, Number((Number(t.unrecoveredLoss || 0) - activeBet).toFixed(2)));
+            const baseRef = Math.max(t.sessionBaseline || (curBal + activeBet) || 100, 50);
+            const peakRef = Math.max(t.wavePeak || baseRef, 30);
+            const waveCeiling = Number(Math.max(25, Math.min(baseRef * 1.04, peakRef * 1.02 + activeBet * 0.30)).toFixed(2));
+            const balRatio = (curBal + activeBet) / Math.max(1, baseRef);
+
+            // If at/above wave peak or on a 2+ win streak, pull back with early crash
+            if (curBal >= waveCeiling || t.consecutiveWins >= 2) {
+                const r = Math.random();
+                spgSaveWaveTracker();
+                if (r < 0.42) return Number((1.00 + Math.random() * 0.08).toFixed(2));
+                if (r < 0.80) return Number((1.09 + Math.random() * 0.22).toFixed(2));
+                return Number((1.32 + Math.random() * 0.45).toFixed(2));
+            }
+
+            // If user has lost money or consecutive rounds, trigger realistic recovery flights so they can win back part of their losses
+            if (t.consecutiveLosses >= 2 || priorLoss >= activeBet * 1.3) {
+                let recoveryChance = 0.44;
+                if (t.consecutiveLosses >= 4) recoveryChance = 0.88;
+                else if (t.consecutiveLosses === 3) recoveryChance = 0.74;
+                else if (t.consecutiveLosses === 2) recoveryChance = 0.62;
+
+                if (Math.random() < recoveryChance) {
+                    const recoveryShare = balRatio > 0.35
+                        ? (0.45 + Math.random() * 0.22)
+                        : (0.30 + Math.random() * 0.18);
+                    const targetRecoveryProfit = Math.max(activeBet * 0.55, priorLoss * recoveryShare);
+                    const rawMult = 1 + (targetRecoveryProfit / Math.max(1, activeBet)) + (0.12 + Math.random() * 0.25);
+                    const clampedMult = Math.max(1.50, Math.min(3.50, rawMult));
+                    spgSaveWaveTracker();
+                    return Number(clampedMult.toFixed(2));
+                }
+            }
+
+            // Default wave flight: house-favored overall, with realistic playable flights mixed in
+            const r = Math.random();
+            spgSaveWaveTracker();
+            if (r < 0.28) return Number((1.00 + Math.random() * 0.08).toFixed(2));
+            if (r < 0.65) return Number((1.09 + Math.random() * 0.24).toFixed(2));
+            if (r < 0.87) return Number((1.34 + Math.random() * 0.50).toFixed(2));
+            if (r < 0.97) return Number((1.85 + Math.random() * 1.15).toFixed(2));
+            return Number((3.01 + Math.random() * 2.99).toFixed(2));
         }
 
         function spgGenerateCrashHistory(count = 40, isReal = true) {
             const total = Math.max(8, Math.min(80, Number(count) || 40));
             const arr = [];
             for (let i = 0; i < total; i++) {
-                arr.push(spgGenerateCrashPoint(isReal));
+                arr.push(spgGenerateCrashPoint(isReal, { stateless: true }));
             }
             return arr;
         }
@@ -4095,6 +4302,8 @@
             placeRealBet: (amount) => {
                 const betAmt = Number(amount) || 0;
                 if (betAmt <= 0 || userBalance < betAmt || userBalance <= 0) return false;
+                const preBetBal = Number(userBalance || 0);
+                spgRecordRealBet(betAmt, preBetBal);
                 const beforeTurnover = Number(remainingTurnover || 0);
                 userBalance = Math.max(0, Number((userBalance - betAmt).toFixed(2)));
                 vipState.totalBet += betAmt;
@@ -4112,6 +4321,7 @@
             refundRealBet: (amount) => {
                 const betAmt = Number(amount) || 0;
                 if (betAmt <= 0) return Number(userBalance || 0);
+                spgRecordRealRefund(betAmt);
                 userBalance = Number((Number(userBalance || 0) + betAmt).toFixed(2));
                 vipState.totalBet = Math.max(0, Number((vipState.totalBet - betAmt).toFixed(2)));
                 let refundTurnoverDelta = 0;
@@ -4138,15 +4348,19 @@
                 const activeGame = window.__SPG_ACTIVE_GAME || {};
                 const isCrashGame = ['skyward', 'flyx', 'ballooncrash'].includes(String(activeGame.id || ''));
                 if (!isCrashGame && activeGame.mode !== 'demo') {
-                    if (userBalance >= 500) {
+                    const waveCap = spgGetRealSafetyCap(winAmt);
+                    if (userBalance >= waveCap) {
                         return Number(userBalance || 0);
                     }
-                    if (userBalance + winAmt >= 500) {
-                        winAmt = Math.max(0, Number((498.5 - userBalance).toFixed(2)));
+                    if (userBalance + winAmt > waveCap) {
+                        winAmt = Math.max(0, Number((waveCap - userBalance).toFixed(2)));
                     }
                     if (winAmt <= 0) return Number(userBalance || 0);
                 }
                 userBalance = Number((userBalance + winAmt).toFixed(2));
+                if (activeGame.mode !== 'demo') {
+                    spgRecordRealWin(winAmt, userBalance);
+                }
                 reduceTurnover(winAmt);
                 updateBalanceUI();
                 if (window.SPG_CLOUD?.recordGameWin) {
@@ -5876,19 +6090,27 @@
                 btn.innerText = 'Downloading...';
             }
             try {
-                const res = await fetch('/api/download/apk', {
-                    method: 'GET',
-                    credentials: 'include',
-                    cache: 'no-store'
-                });
-                const ctype = (res.headers.get('content-type') || '').toLowerCase();
-                if (!res.ok || ctype.includes('text/html')) {
-                    throw new Error('APK ফাইলটি এখনও প্রস্তুত হচ্ছে বা ডাউনলোড লিংক পাওয়া যায়নি।');
+                const candidates = ['/api/download/apk', 'app-debug.apk'];
+                let buf = null;
+                for (const url of candidates) {
+                    try {
+                        const res = await fetch(url, {
+                            method: 'GET',
+                            credentials: 'include',
+                            cache: 'no-store'
+                        });
+                        const ctype = (res.headers.get('content-type') || '').toLowerCase();
+                        if (!res.ok || ctype.includes('text/html')) continue;
+                        const data = await res.arrayBuffer();
+                        const head = new Uint8Array(data.slice(0, 2));
+                        if (head.length >= 2 && head[0] === 0x50 && head[1] === 0x4b) {
+                            buf = data;
+                            break;
+                        }
+                    } catch (_) {}
                 }
-                const buf = await res.arrayBuffer();
-                const head = new Uint8Array(buf.slice(0, 2));
-                if (head.length < 2 || head[0] !== 0x50 || head[1] !== 0x4b) {
-                    throw new Error('সঠিক APK ফাইল পাওয়া যায়নি। অনুগ্রহ করে Shared/Published লিংক থেকে ডাউনলোড করুন।');
+                if (!buf) {
+                    throw new Error('APK ফাইলটি এখনও প্রস্তুত হচ্ছে বা ডাউনলোড করা যায়নি।');
                 }
                 const blob = new Blob([buf], { type: 'application/vnd.android.package-archive' });
                 const blobUrl = URL.createObjectURL(blob);

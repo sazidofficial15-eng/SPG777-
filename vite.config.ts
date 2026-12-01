@@ -7,6 +7,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
   return {
+    base: '/SPG777-/',
     plugins: [
       react(),
       tailwindcss(),
@@ -27,25 +28,25 @@ export default defineConfig(() => {
           background_color: '#050505',
           display: 'standalone',
           orientation: 'portrait',
-          scope: '/',
-          start_url: '/',
+          scope: '/SPG777-/',
+          start_url: '/SPG777-/',
           lang: 'bn',
           categories: ['games', 'entertainment'],
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: 'pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: 'pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: 'pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -55,11 +56,11 @@ export default defineConfig(() => {
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//, /^\/app-debug\.apk$/i],
+          navigateFallback: '/SPG777-/index.html',
+          navigateFallbackDenylist: [/^\/SPG777-\/api\//, /^\/api\//, /app-debug\.apk$/i],
           runtimeCaching: [
             {
-              urlPattern: /^\/assets\/aistudio\/.*\.html(\?.*)?$/i,
+              urlPattern: /\/assets\/aistudio\/.*\.html(\?.*)?$/i,
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'spg-games-cache',
@@ -85,7 +86,7 @@ export default defineConfig(() => {
         devOptions: {
           enabled: true,
           type: 'module',
-          navigateFallback: '/index.html',
+          navigateFallback: '/SPG777-/index.html',
         },
       }),
       // Copies src/assets into dist/ so root-relative URLs like
@@ -110,6 +111,15 @@ export default defineConfig(() => {
                 fs.rmSync(path.join(distAistudio, entry), { force: true });
               }
             }
+          }
+          const distIndex = path.join(distDir, 'index.html');
+          const dist404 = path.join(distDir, '404.html');
+          if (fs.existsSync(distIndex)) {
+            fs.copyFileSync(distIndex, dist404);
+          }
+          const rootApk = path.resolve(import.meta.dirname, 'app-debug.apk');
+          if (fs.existsSync(rootApk) && fs.statSync(rootApk).size > 1024) {
+            fs.copyFileSync(rootApk, path.join(distDir, 'app-debug.apk'));
           }
         },
       },

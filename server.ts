@@ -332,7 +332,9 @@ async function startServer(): Promise<void> {
   };
 
   app.get('/api/download/apk', serveApkDownload);
+  app.get('/SPG777-/api/download/apk', serveApkDownload);
   app.get('/app-debug.apk', serveApkDownload);
+  app.get('/SPG777-/app-debug.apk', serveApkDownload);
 
   app.get('/api/download/project.zip', (_req: Request, res: Response) => {
     const tmpZip = path.join(os.tmpdir(), `spg777-project-${Date.now()}.zip`);
@@ -633,14 +635,15 @@ async function startServer(): Promise<void> {
       appType: 'custom',
     });
 
-    app.get(['/admin', '/admin/', '/admin/*'], (_req: Request, res: Response) => {
+    app.get(['/admin', '/admin/', '/admin/*', '/SPG777-/admin', '/SPG777-/admin/*'], (_req: Request, res: Response) => {
       res.redirect(302, '/');
     });
 
     app.use(vite.middlewares);
+    app.use(express.static(path.resolve(process.cwd(), 'public'), { index: false }));
 
     app.get('*', async (req: Request, res: Response, next: NextFunction) => {
-      if (req.path.startsWith('/api/')) return next();
+      if (req.path.startsWith('/api/') || req.path.startsWith('/SPG777-/api/')) return next();
       try {
         const htmlPath = path.resolve(process.cwd(), 'index.html');
         const rawHtml = fs.readFileSync(htmlPath, 'utf-8');
@@ -652,14 +655,15 @@ async function startServer(): Promise<void> {
     });
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
+    app.use('/SPG777-', express.static(distDir, { index: false }));
     app.use(express.static(distDir, { index: false }));
 
-    app.get(['/admin', '/admin/', '/admin/*'], (_req: Request, res: Response) => {
+    app.get(['/admin', '/admin/', '/admin/*', '/SPG777-/admin', '/SPG777-/admin/*'], (_req: Request, res: Response) => {
       res.redirect(302, '/');
     });
 
     app.get('*', (req: Request, res: Response, next: NextFunction) => {
-      if (req.path.startsWith('/api/')) return next();
+      if (req.path.startsWith('/api/') || req.path.startsWith('/SPG777-/api/')) return next();
       res.sendFile(path.join(distDir, 'index.html'));
     });
   }

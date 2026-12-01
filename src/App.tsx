@@ -21,6 +21,12 @@ const GAME_ICON_EMOJI: Record<GameId, string> = {
   demonictemple: '👹',
 };
 
+function resolveAssetPath(assetPath: string): string {
+  const base = import.meta.env.BASE_URL || '/';
+  const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+  return `${normalizedBase}${assetPath.replace(/^\/+/, '')}`;
+}
+
 export default function App() {
   const [launcherGame, setLauncherGame] = useState<GameId | null>(null);
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
@@ -255,7 +261,7 @@ export default function App() {
               </div>
               <iframe
                 key={`${activeGame}-${mode}-${sessionKey}`}
-                src={`${activeMeta.iframePath}?mode=${mode}&v=${sessionKey}`}
+                src={`${resolveAssetPath(activeMeta.iframePath)}?mode=${mode}&v=${sessionKey}`}
                 title={activeMeta.title}
                 className="w-full flex-1 border-0 bg-[#050505]"
                 allow="autoplay"
