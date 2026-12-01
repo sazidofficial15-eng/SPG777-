@@ -1,0 +1,13 @@
+{
+	"appId": "com.spg777.app",
+	"appName": "SPG777",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https",
+		"cleartext": true
+	},
+	"android": {
+		"backgroundColor": "#050505",
+		"allowMixedContent": true
+	}
+}

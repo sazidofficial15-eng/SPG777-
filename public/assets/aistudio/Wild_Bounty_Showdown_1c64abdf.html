@@ -1,0 +1,3322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Wild Bounty Showdown</title>
+  <style>
+    :root {
+      --font-western: Georgia, "Times New Roman", "Palatino Linotype", serif;
+      --font-impact: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+      --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --gold-bright: #fff4b8;
+      --gold-mid: #f5b428;
+      --gold-deep: #9c5209;
+      --wood-dark: #281207;
+      --wood-mid: #4a2310;
+      --slate-teal: #182b2d;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #070504;
+      font-family: var(--font-ui);
+      color: #fff8e7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 450px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 8px 8px 8px;
+      gap: 4px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 8% 36%, rgba(255, 185, 65, 0.34), transparent 28%),
+        radial-gradient(circle at 92% 36%, rgba(255, 185, 65, 0.34), transparent 28%),
+        radial-gradient(circle at 50% 14%, rgba(245, 176, 39, 0.22), transparent 46%),
+        linear-gradient(180deg, #33190b 0%, #1a2a2b 46%, #132222 72%, #1a1109 100%);
+      box-shadow: 0 0 55px rgba(0, 0, 0, 0.96), inset 0 0 0 1.5px rgba(245, 176, 39, 0.3);
+      transition: background 0.5s ease;
+    }
+
+    #game-shell.free-spin-mode {
+      background:
+        radial-gradient(circle at 6% 35%, rgba(255, 200, 75, 0.55), transparent 32%),
+        radial-gradient(circle at 94% 35%, rgba(255, 200, 75, 0.55), transparent 32%),
+        radial-gradient(circle at 50% 18%, rgba(255, 195, 50, 0.35), transparent 52%),
+        linear-gradient(180deg, #4a220c 0%, #243734 48%, #2c1709 100%);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 10px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(18, 9, 4, 0.96), rgba(58, 27, 11, 0.92), rgba(18, 9, 4, 0.96));
+      border-bottom: 1.5px solid rgba(245, 176, 39, 0.45);
+      flex-shrink: 0;
+      z-index: 20;
+      min-height: 38px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #78350f, #3b1606);
+      border: 1px solid rgba(255, 220, 115, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 2px rgba(255, 240, 170, 0.35);
+    }
+
+    .game-title {
+      font-family: var(--font-western);
+      font-size: 15.5px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      line-height: 1.15;
+      background: linear-gradient(180deg, #fffce6 0%, #ffd859 45%, #d97706 88%, #78350f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.95));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .hdr-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(38, 17, 7, 0.92);
+      border: 1px solid rgba(255, 214, 110, 0.42);
+      color: #ffe885;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .hdr-btn:active {
+      transform: scale(0.92);
+    }
+
+    .live-clock {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f7d88b;
+      background: rgba(0, 0, 0, 0.48);
+      border: 1px solid rgba(245, 176, 39, 0.28);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .multiplier-wrap {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 8;
+      margin-top: 2px;
+    }
+
+    .banner-crown {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 34px;
+      height: 14px;
+      margin-bottom: -5px;
+      pointer-events: none;
+    }
+
+    .chain-link {
+      width: 8px;
+      height: 16px;
+      border-left: 2.5px dashed #b45309;
+      border-right: 2.5px dashed #fbbf24;
+    }
+
+    .curved-banner {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 50% 10%, rgba(255, 224, 115, 0.24), transparent 68%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.16) 0px,
+          rgba(0, 0, 0, 0.16) 2px,
+          transparent 2px,
+          transparent 10px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 205, 125, 0.04) 0px,
+          rgba(255, 205, 125, 0.04) 3px,
+          transparent 3px,
+          transparent 12px
+        ),
+        linear-gradient(180deg, #8a4218 0%, #56240b 48%, #2b1104 100%);
+      border: 2.5px solid #f5b428;
+      border-radius: 16px 16px 34px 34px;
+      padding: 9px 8px 10px 8px;
+      min-height: 58px;
+      display: flex;
+      align-items: center;
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.92),
+        0 0 18px rgba(245, 180, 40, 0.24),
+        inset 0 2px 3px rgba(255, 238, 155, 0.42),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.85);
+    }
+
+    .curved-banner::before,
+    .curved-banner::after {
+      content: "";
+      position: absolute;
+      bottom: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fffef0, #f5b428 65%, #78350f 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
+    }
+
+    .curved-banner::before {
+      left: 12px;
+    }
+
+    .curved-banner::after {
+      right: 12px;
+    }
+
+    .mult-track {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      align-items: center;
+      gap: 2px;
+    }
+
+    .mult-node {
+      position: relative;
+      text-align: center;
+      font-family: var(--font-western);
+      font-weight: 900;
+      font-size: 11px;
+      line-height: 1.1;
+      color: #d69a4c;
+      background: linear-gradient(180deg, rgba(64, 29, 10, 0.65), rgba(26, 11, 4, 0.82));
+      border: 1px solid rgba(245, 180, 40, 0.24);
+      border-radius: 8px;
+      text-shadow: 0 2px 2px rgba(0, 0, 0, 0.95);
+      padding: 5px 1px;
+      min-height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.24s cubic-bezier(0.22, 1.35, 0.36, 1), color 0.2s ease, filter 0.25s ease, opacity 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .mult-node:nth-child(1),
+    .mult-node:nth-child(10) {
+      transform: translateY(3px) scale(0.9);
+      font-size: 9px;
+      min-height: 24px;
+    }
+
+    .mult-node:nth-child(2),
+    .mult-node:nth-child(9) {
+      transform: translateY(1.5px) scale(0.95);
+      font-size: 9.5px;
+      min-height: 26px;
+    }
+
+    .mult-node:nth-child(3),
+    .mult-node:nth-child(8) {
+      transform: translateY(-0.5px) scale(1.0);
+      min-height: 28px;
+    }
+
+    .mult-node:nth-child(4),
+    .mult-node:nth-child(7) {
+      transform: translateY(-2px) scale(1.05);
+      font-size: 11.5px;
+      min-height: 31px;
+      border-color: rgba(251, 191, 36, 0.38);
+    }
+
+    .mult-node:nth-child(5),
+    .mult-node:nth-child(6) {
+      transform: translateY(-3.5px) scale(1.1);
+      font-size: 12px;
+      min-height: 33px;
+      border-color: rgba(253, 224, 71, 0.45);
+      background: linear-gradient(180deg, rgba(96, 44, 14, 0.78), rgba(36, 15, 5, 0.88));
+    }
+
+    .mult-node.cap-node {
+      color: #c76234;
+    }
+
+    .mult-node.active {
+      transform: translateY(-4px) scale(1.26);
+      color: #fffce6;
+      background: linear-gradient(180deg, rgba(180, 83, 9, 0.92), rgba(92, 34, 6, 0.96));
+      border-color: #fde047;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.75), inset 0 1px 2px rgba(255, 252, 220, 0.65);
+      text-shadow: 0 0 10px rgba(255, 215, 60, 1), 0 0 20px rgba(245, 110, 20, 0.95), 0 2px 0 #591c04;
+      z-index: 3;
+    }
+
+    .mult-node.scatter-zoom {
+      transform: translateY(-4px) scale(1.24) !important;
+      filter: brightness(1.5) drop-shadow(0 0 10px rgba(255, 224, 90, 0.85));
+    }
+
+    .mult-node.x1-shattered {
+      transform: translateY(2px) scale(0.45) rotate(-24deg) !important;
+      opacity: 0 !important;
+      filter: brightness(2.4) saturate(0.2);
+    }
+
+    .mult-node.x8-spotlight {
+      transform: translateY(-5px) scale(1.36) !important;
+      color: #fffef0 !important;
+      background: linear-gradient(180deg, #d97706 0%, #78350f 100%) !important;
+      border-color: #fef08a !important;
+      box-shadow: 0 0 22px rgba(255, 220, 60, 1), 0 0 36px rgba(245, 130, 20, 0.9), inset 0 1px 3px #ffffff !important;
+      text-shadow: 0 0 12px #fff9c4, 0 0 24px #f59e0b, 0 2px 0 #451a03 !important;
+      z-index: 5 !important;
+    }
+
+    .ways-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 5px;
+      padding: 0 2px;
+    }
+
+    .ways-badge {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffe28a;
+      background: linear-gradient(180deg, rgba(65, 32, 14, 0.85), rgba(32, 15, 6, 0.9));
+      border: 1px solid rgba(230, 168, 50, 0.45);
+      border-radius: 999px;
+      padding: 2px 10px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      letter-spacing: 0.3px;
+    }
+
+    .buy-feature-btn {
+      padding: 3px 13px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #6e3314 0%, #3b1908 100%);
+      border: 1.5px solid #ebb038;
+      color: #ffe694;
+      font-family: var(--font-ui);
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 232, 145, 0.35);
+    }
+
+    .buy-feature-btn:active {
+      transform: scale(0.95);
+    }
+
+    .board-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .lantern-glow {
+      position: absolute;
+      top: 10px;
+      width: 24px;
+      height: 36px;
+      pointer-events: none;
+      z-index: 6;
+      filter: drop-shadow(0 0 10px rgba(255, 190, 50, 0.95));
+    }
+
+    .lantern-glow.left {
+      left: -3px;
+    }
+
+    .lantern-glow.right {
+      right: -3px;
+    }
+
+    .reels-board {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      align-items: stretch;
+      background:
+        radial-gradient(circle at 0% 25%, rgba(255, 195, 70, 0.24), transparent 32%),
+        radial-gradient(circle at 100% 25%, rgba(255, 195, 70, 0.24), transparent 32%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.36) 0px,
+          rgba(255, 215, 140, 0.04) 2px,
+          rgba(26, 46, 47, 0.92) 4px,
+          rgba(20, 36, 38, 0.95) calc(100% / 6 - 2px),
+          rgba(0, 0, 0, 0.45) calc(100% / 6)
+        ),
+        linear-gradient(180deg, #1b3132 0%, #142527 52%, #1d2018 100%);
+      border-top: 2px solid rgba(235, 168, 52, 0.65);
+      border-bottom: 2px solid rgba(235, 168, 52, 0.65);
+      border-radius: 14px;
+      padding: 1px;
+      overflow: hidden;
+      box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.85), 0 8px 20px rgba(0, 0, 0, 0.85);
+    }
+
+    @keyframes boardTremor {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 2px); }
+      40% { transform: translate(3px, -2px); }
+      60% { transform: translate(-2.5px, -1.5px); }
+      80% { transform: translate(2.5px, 1.5px); }
+    }
+
+    .reels-board.tremor {
+      animation: boardTremor 0.11s linear infinite;
+    }
+
+    .reel-col {
+      position: relative;
+      height: 100%;
+      min-width: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: stretch;
+      align-items: stretch;
+    }
+
+    .reel-col.anticipation-glow {
+      background: linear-gradient(180deg, rgba(255, 215, 64, 0.08) 0%, rgba(255, 200, 45, 0.42) 50%, rgba(255, 215, 64, 0.08) 100%);
+      box-shadow: inset 0 0 22px rgba(255, 210, 55, 0.92);
+      animation: beamPulse 0.42s ease-in-out infinite alternate;
+    }
+
+    @keyframes beamPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.38); }
+    }
+
+    .reel-window {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reel-strip {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .symbol-cell {
+      position: relative;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      overflow: visible;
+      padding: 0;
+    }
+
+    .symbol-art {
+      position: relative;
+      width: 114%;
+      height: 114%;
+      max-width: none;
+      max-height: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.92));
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+
+    .symbol-art svg {
+      width: 104%;
+      height: 104%;
+      max-width: none;
+      max-height: none;
+      overflow: visible;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wood-gold-frame {
+      position: absolute;
+      inset: 3% 5%;
+      border-radius: 9px;
+      border: 2px solid #9c5218;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 210, 145, 0.05) 0px,
+          rgba(255, 210, 145, 0.05) 3px,
+          transparent 3px,
+          transparent 9px
+        ),
+        linear-gradient(180deg, rgba(66, 30, 11, 0.72), rgba(34, 14, 5, 0.85));
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.78), inset 0 1px 2px rgba(255, 216, 130, 0.28), inset 0 -2px 4px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .symbol-cell.matched .wood-gold-frame,
+    .symbol-cell.wild-morph .wood-gold-frame {
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(255, 205, 45, 0.9), inset 0 0 8px rgba(255, 240, 150, 0.65);
+    }
+
+    @keyframes scatterShimmer {
+      0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(255, 215, 55, 0.85)) brightness(1.05);
+        transform: scale(1) rotate(var(--scat-rot, 0deg));
+      }
+      50% {
+        filter: drop-shadow(0 0 20px rgba(255, 235, 110, 1)) brightness(1.38);
+        transform: scale(1.06) rotate(calc(var(--scat-rot, 0deg) * -1));
+      }
+    }
+
+    .symbol-cell.is-scatter .symbol-art {
+      animation: scatterShimmer var(--scat-dur, 1.3s) ease-in-out infinite;
+    }
+
+    @keyframes cascadeDrop {
+      0% { transform: translateY(-120%) scale(0.94); opacity: 0.35; }
+      78% { transform: translateY(4%) scale(1.02); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    .cascade-in {
+      animation: cascadeDrop 0.28s cubic-bezier(0.22, 1.18, 0.36, 1) both;
+    }
+
+    @keyframes winPulse {
+      0%, 100% {
+        transform: scale(1.04);
+        filter: brightness(1.25) drop-shadow(0 0 12px rgba(255, 215, 65, 1));
+      }
+      50% {
+        transform: scale(1.12);
+        filter: brightness(1.48) drop-shadow(0 0 20px rgba(255, 120, 20, 1));
+      }
+    }
+
+    @keyframes symTremor {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-3px, 1.5px) rotate(-2deg); }
+      50% { transform: translate(3px, -1.5px) rotate(2deg); }
+      75% { transform: translate(-2px, -1px) rotate(-1.5deg); }
+    }
+
+    @keyframes wildFlip {
+      0% { transform: scale(1) rotateY(0deg); filter: brightness(1.6); }
+      50% { transform: scale(1.16) rotateY(90deg); filter: brightness(2.2) drop-shadow(0 0 22px #fff); }
+      100% { transform: scale(1.04) rotateY(0deg); filter: brightness(1.2) drop-shadow(0 0 12px #fbbf24); }
+    }
+
+    .symbol-cell.matched .symbol-art {
+      animation: winPulse 0.42s ease-in-out infinite;
+    }
+
+    .symbol-cell.shattering .symbol-art {
+      animation: symTremor 0.09s linear infinite;
+    }
+
+    .symbol-cell.wild-morph .symbol-art {
+      animation: wildFlip 0.42s ease-out both;
+    }
+
+    #fx-canvas {
+      position: absolute;
+      pointer-events: none;
+      z-index: 12;
+      border-radius: 14px;
+    }
+
+    #mult-flash {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.2s ease, transform 0.26s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    #mult-flash.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    #mult-flash span {
+      font-family: var(--font-western);
+      font-size: 54px;
+      font-weight: 900;
+      color: #fffce6;
+      text-shadow: 0 0 20px rgba(255, 200, 40, 1), 0 0 42px rgba(235, 85, 15, 0.95), 0 4px 0 #5e1d04;
+    }
+
+    #win-tier-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 72;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 210, 80, 0.35) 0%, rgba(18, 9, 3, 0.88) 72%);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    #win-tier-overlay.open {
+      display: flex;
+      animation: winOverlayFade 0.28s ease-out both;
+    }
+
+    @keyframes winOverlayFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .win-rays-bg {
+      position: absolute;
+      width: 170vmax;
+      height: 170vmax;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 224, 102, 0.24) 0deg 10deg,
+        rgba(245, 158, 11, 0.03) 10deg 20deg
+      );
+      border-radius: 50%;
+      animation: raysSpin 14s linear infinite;
+      pointer-events: none;
+      transition: filter 0.35s ease, opacity 0.35s ease;
+    }
+
+    #win-tier-overlay.tier-mega .win-rays-bg {
+      filter: brightness(1.35) saturate(1.2);
+    }
+
+    #win-tier-overlay.tier-super .win-rays-bg {
+      filter: brightness(1.65) saturate(1.35) drop-shadow(0 0 25px rgba(255, 215, 64, 0.7));
+    }
+
+    #win-tier-overlay.tier-ultra .win-rays-bg {
+      filter: brightness(2.0) saturate(1.5) drop-shadow(0 0 40px rgba(255, 235, 130, 0.95));
+      animation-duration: 7s;
+    }
+
+    @keyframes raysSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .win-coins-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .gold-coin-fall {
+      position: absolute;
+      top: -40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fffef0 0%, #fde047 38%, #d97706 82%, #78350f 100%);
+      border: 1.5px solid #fef08a;
+      box-shadow: 0 0 10px rgba(255, 215, 60, 0.8), inset 0 0 4px rgba(120, 53, 15, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-western);
+      font-weight: 900;
+      color: #78350f;
+      animation: coinShower linear forwards;
+    }
+
+    @keyframes coinShower {
+      0% { transform: translate3d(0, -40px, 0) rotateY(0deg) scale(0.9); opacity: 0; }
+      12% { opacity: 1; }
+      88% { opacity: 1; }
+      100% { transform: translate3d(var(--drift-x, 18px), 108dvh, 0) rotateY(720deg) scale(1.05); opacity: 0; }
+    }
+
+    .wooden-win-plaque {
+      position: relative;
+      width: 100%;
+      max-width: 365px;
+      margin-top: 26px;
+      padding: 34px 18px 22px 18px;
+      border-radius: 22px;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.22) 0px,
+          rgba(0, 0, 0, 0.22) 2px,
+          transparent 2px,
+          transparent 22px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 210, 130, 0.04) 0px,
+          rgba(255, 210, 130, 0.04) 3px,
+          transparent 3px,
+          transparent 14px
+        ),
+        linear-gradient(180deg, #8b4519 0%, #5b290c 48%, #341505 100%);
+      border: 3px solid #f5b82e;
+      box-shadow: 0 16px 42px rgba(0, 0, 0, 0.95), 0 0 36px rgba(255, 195, 50, 0.45), inset 0 2px 4px rgba(255, 240, 175, 0.45), inset 0 -5px 12px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      z-index: 4;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+    }
+
+    #win-tier-overlay.tier-mega .wooden-win-plaque {
+      border-color: #fde047;
+      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.95), 0 0 48px rgba(255, 205, 45, 0.72);
+    }
+
+    #win-tier-overlay.tier-super .wooden-win-plaque {
+      border-color: #fff099;
+      box-shadow: 0 18px 52px rgba(0, 0, 0, 0.96), 0 0 64px rgba(255, 220, 60, 0.88);
+    }
+
+    #win-tier-overlay.tier-ultra .wooden-win-plaque {
+      border-color: #ffffff;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.98), 0 0 85px rgba(255, 235, 110, 1);
+    }
+
+    .plaque-rivet {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f8fafc, #94a3b8 65%, #334155);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+    }
+
+    .plaque-rivet.tl { top: 10px; left: 10px; }
+    .plaque-rivet.tr { top: 10px; right: 10px; }
+    .plaque-rivet.bl { bottom: 10px; left: 10px; }
+    .plaque-rivet.br { bottom: 10px; right: 10px; }
+
+    .plaque-cowboy-hat {
+      position: absolute;
+      top: -54px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-5deg);
+      width: 112px;
+      height: 64px;
+      filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.88));
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    @keyframes tierPop {
+      0% { transform: scale(0.75); filter: brightness(1.8); }
+      60% { transform: scale(1.14); filter: brightness(1.4); }
+      100% { transform: scale(1); filter: brightness(1.1); }
+    }
+
+    .win-tier-heading {
+      font-family: var(--font-western);
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #fffef2 0%, #fde047 45%, #d97706 88%, #78350f 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.95));
+      margin-bottom: 6px;
+    }
+
+    .win-tier-heading.upgrading {
+      animation: tierPop 0.36s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+    }
+
+    .win-tier-sub {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: #fde68a;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.95);
+    }
+
+    .win-live-counter {
+      font-family: var(--font-western);
+      font-size: 46px;
+      font-weight: 900;
+      line-height: 1.05;
+      color: #fffbe0;
+      text-shadow: 0 0 18px rgba(255, 215, 60, 0.95), 0 0 36px rgba(245, 130, 20, 0.75), 0 4px 0 #4a1904;
+      margin: 4px 0 14px 0;
+    }
+
+    .win-plaque-dismiss {
+      padding: 8px 24px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #7c3712 0%, #3b1706 100%);
+      border: 1.5px solid #fde047;
+      color: #fff6b8;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.85);
+    }
+
+    .win-banner-wrap {
+      position: relative;
+      margin-top: 11px;
+      padding: 6px 34px;
+      border-radius: 10px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 200, 120, 0.03) 0px,
+          rgba(255, 200, 120, 0.03) 3px,
+          transparent 3px,
+          transparent 12px
+        ),
+        linear-gradient(180deg, #632c10 0%, #3d1807 52%, #240d04 100%);
+      border: 2px solid #e6a832;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.9), inset 0 1px 2px rgba(255, 240, 180, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      flex-shrink: 0;
+    }
+
+    .bull-skull-svg {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 25px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .revolver-left,
+    .revolver-right {
+      position: absolute;
+      top: -8px;
+      width: 34px;
+      height: 44px;
+      pointer-events: none;
+      z-index: 6;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.85));
+    }
+
+    .revolver-left { left: -4px; }
+    .revolver-right { right: -4px; transform: scaleX(-1); }
+
+    .win-banner-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffe999;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.98);
+      text-align: center;
+      line-height: 1.2;
+      letter-spacing: 0.25px;
+    }
+
+    .win-banner-text .gold-num {
+      font-family: var(--font-western);
+      font-size: 17.5px;
+      font-weight: 900;
+      color: #fff6a8;
+      letter-spacing: 0.4px;
+    }
+
+    #fs-counter-bar {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 3px;
+      padding: 3px 12px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #5c260c, #2b1104);
+      border: 1.5px solid #fbbf24;
+      color: #ffe588;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-shadow: 0 2px 2px #000;
+      flex-shrink: 0;
+    }
+
+    #fs-counter-bar.active {
+      display: flex;
+    }
+
+    #fs-counter-bar .fs-big-num {
+      font-family: var(--font-western);
+      font-size: 20px;
+      font-weight: 900;
+      color: #fff9c4;
+    }
+
+    .bottom-controls {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 2px;
+    }
+
+    .readout-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .readout-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(24, 18, 12, 0.84);
+      border: 1px solid rgba(245, 176, 39, 0.28);
+      border-radius: 999px;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+
+    .pill-tag {
+      font-size: 9px;
+      font-weight: 800;
+      color: #b89b6a;
+      text-transform: uppercase;
+    }
+
+    .pill-num {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #f7d560;
+      white-space: nowrap;
+    }
+
+    .pill-num.highlight {
+      color: #fde047;
+    }
+
+    .buttons-dock {
+      display: grid;
+      grid-template-columns: 42px 42px 1fr 42px 42px;
+      align-items: center;
+      justify-items: center;
+      gap: 6px;
+    }
+
+    .round-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(18, 22, 20, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      font-size: 19px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.72);
+    }
+
+    .round-btn:active {
+      transform: scale(0.92);
+    }
+
+    .turbo-corner-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, rgba(54, 26, 11, 0.94), rgba(22, 12, 7, 0.96));
+      border: 1.5px solid rgba(245, 176, 39, 0.45);
+      color: #f7d88b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.78);
+      transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+    }
+
+    .turbo-corner-btn:active {
+      transform: scale(0.9);
+    }
+
+    .turbo-corner-btn.active-turbo {
+      border-color: #fde047;
+      color: #fff3a1;
+      background: linear-gradient(180deg, rgba(146, 64, 14, 0.96), rgba(69, 26, 3, 0.98));
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.85), inset 0 0 6px rgba(255, 240, 150, 0.45);
+    }
+
+    .spin-holder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 68px;
+    }
+
+    .main-spin-btn {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.18) 0px,
+          rgba(0, 0, 0, 0.18) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        radial-gradient(circle at 35% 30%, #965226 0%, #613012 58%, #361807 100%);
+      border: 3px solid #c98632;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.92), 0 0 16px rgba(245, 176, 39, 0.42), inset 0 2px 5px rgba(255, 225, 165, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .main-spin-btn:active:not(:disabled) {
+      transform: scale(0.91);
+    }
+
+    .main-spin-btn:disabled {
+      filter: grayscale(0.35) brightness(0.85);
+      cursor: not-allowed;
+    }
+
+    .spin-subtext {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #ffe89e;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
+      line-height: 1;
+      margin-top: -2px;
+    }
+
+    .auto-counter-text {
+      font-family: var(--font-western);
+      font-size: 19px;
+      font-weight: 900;
+      color: #fff3b0;
+      text-shadow: 0 2px 3px rgba(0, 0, 0, 0.95);
+      line-height: 1;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .feature-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, rgba(255, 200, 75, 0.92) 0%, rgba(140, 62, 12, 0.96) 55%, rgba(28, 12, 4, 0.98) 100%);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .feature-overlay.open {
+      display: flex;
+      animation: fadeScaleIn 0.35s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+    }
+
+    @keyframes fadeScaleIn {
+      from { opacity: 0; transform: scale(0.86); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .feature-card {
+      width: 100%;
+      max-width: 390px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .fs-hero-num {
+      font-family: var(--font-western);
+      font-size: 76px;
+      font-weight: 900;
+      line-height: 0.95;
+      background: linear-gradient(180deg, #fffef0 0%, #ffd54f 50%, #b45309 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 5px 4px rgba(0, 0, 0, 0.85));
+    }
+
+    .fs-hero-title {
+      font-family: var(--font-western);
+      font-size: 34px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      color: #fff7c2;
+      text-shadow: 0 3px 0 #78350f, 0 6px 14px rgba(0, 0, 0, 0.85);
+      line-height: 1.1;
+    }
+
+    .fs-hero-desc {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fef3c7;
+      background: rgba(45, 18, 5, 0.72);
+      border: 1.5px solid rgba(253, 224, 71, 0.6);
+      border-radius: 14px;
+      padding: 10px 14px;
+      line-height: 1.45;
+      text-shadow: 0 1px 2px #000;
+    }
+
+    .western-cta-btn {
+      margin-top: 6px;
+      padding: 12px 34px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #854018 0%, #451c07 100%);
+      border: 2.5px solid #fde047;
+      color: #fff6b3;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.85), 0 0 18px rgba(253, 224, 71, 0.65);
+    }
+
+    .western-cta-btn:active {
+      transform: scale(0.95);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 55;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 450px;
+      max-height: 78dvh;
+      background: linear-gradient(180deg, #2b1408 0%, #160a04 100%);
+      border-top: 2px solid #eab338;
+      border-radius: 22px 22px 0 0;
+      padding: 16px 18px 24px 18px;
+      overflow-y: auto;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.92);
+    }
+
+    .modal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(245, 176, 39, 0.25);
+    }
+
+    .modal-heading {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: #ffe885;
+    }
+
+    .modal-x-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 176, 39, 0.35);
+      color: #ffe885;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .choice-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .choice-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .opt-pill {
+      padding: 10px 6px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 176, 39, 0.3);
+      color: #f8dfa0;
+      font-weight: 800;
+      font-size: 13px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .opt-pill.selected {
+      background: linear-gradient(180deg, #ffcf48 0%, #c96a0b 100%);
+      color: #1b0a02;
+      border-color: #fff2a6;
+    }
+
+    .gold-action-btn {
+      width: 100%;
+      padding: 11px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #ffd452 0%, #d4760e 100%);
+      border: 1px solid #fff0a6;
+      color: #1c0b02;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .paytable-box {
+      font-size: 12.5px;
+      color: #fde68a;
+      line-height: 1.55;
+      background: rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(245, 176, 39, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    #toast-msg {
+      position: fixed;
+      top: 48px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: linear-gradient(90deg, #3a1908, #6b3110, #3a1908);
+      border: 1.5px solid #ffd54f;
+      color: #fff2b2;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    #toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <header class="top-bar">
+      <div class="brand-left">
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="#fde047">
+            <polygon points="12,2 15,9 22,9.5 16.5,14 18.2,21 12,17.2 5.8,21 7.5,14 2,9.5 9,9" />
+          </svg>
+        </div>
+        <div class="game-title">Wild Bounty Showdown</div>
+      </div>
+      <div class="header-right">
+        <button id="btn-menu" class="hdr-btn" type="button" aria-label="Game Rules">☰</button>
+        <button id="btn-sound" class="hdr-btn" type="button" aria-label="Toggle Sound">🔊</button>
+        <div id="live-clock" class="live-clock">03:36 PM</div>
+      </div>
+    </header>
+
+    <div id="toast-msg" role="status" aria-live="polite"></div>
+
+    <section class="multiplier-wrap" aria-label="Multiplier Banner">
+      <div class="banner-crown" aria-hidden="true">
+        <span class="chain-link"></span>
+        <span class="chain-link"></span>
+      </div>
+      <div class="curved-banner">
+        <div id="mult-track" class="mult-track">
+          <div class="mult-node cap-node" data-mult="512">x512</div>
+          <div class="mult-node cap-node" data-mult="1024">x1024</div>
+          <div class="mult-node active" data-mult="1">x1</div>
+          <div class="mult-node" data-mult="2">x2</div>
+          <div class="mult-node" data-mult="4">x4</div>
+          <div class="mult-node" data-mult="6">x6</div>
+          <div class="mult-node" data-mult="8">x8</div>
+          <div class="mult-node" data-mult="16">x16</div>
+          <div class="mult-node" data-mult="32">x32</div>
+          <div class="mult-node" data-mult="64">x64</div>
+        </div>
+      </div>
+      <div class="ways-row">
+        <span class="ways-badge">3600 WAYS</span>
+        <button id="btn-buy-feature" class="buy-feature-btn" type="button">BUY FEATURE</button>
+        <span class="ways-badge">3600 WAYS</span>
+      </div>
+    </section>
+
+    <main class="board-stage">
+      <svg class="lantern-glow left" viewBox="0 0 28 42" aria-hidden="true">
+        <rect x="6" y="4" width="16" height="4" rx="2" fill="#92400e" stroke="#fbbf24" stroke-width="1" />
+        <path d="M8 8 L20 8 L22 28 L6 28 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5" />
+        <circle cx="14" cy="18" r="5" fill="#ffffff" opacity="0.9" />
+        <rect x="7" y="28" width="14" height="5" rx="2" fill="#78350f" stroke="#fbbf24" stroke-width="1" />
+      </svg>
+      <svg class="lantern-glow right" viewBox="0 0 28 42" aria-hidden="true">
+        <rect x="6" y="4" width="16" height="4" rx="2" fill="#92400e" stroke="#fbbf24" stroke-width="1" />
+        <path d="M8 8 L20 8 L22 28 L6 28 Z" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5" />
+        <circle cx="14" cy="18" r="5" fill="#ffffff" opacity="0.9" />
+        <rect x="7" y="28" width="14" height="5" rx="2" fill="#78350f" stroke="#fbbf24" stroke-width="1" />
+      </svg>
+
+      <div id="reels-board" class="reels-board" role="grid" aria-label="Slot Reels"></div>
+      <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+      <div id="mult-flash">
+        <span id="mult-flash-val">x2</span>
+      </div>
+
+      <div id="win-tier-overlay" role="dialog" aria-modal="true" aria-label="Big Win Counter">
+        <div class="win-rays-bg" aria-hidden="true"></div>
+        <div id="win-coins-layer" class="win-coins-layer" aria-hidden="true"></div>
+        <div class="wooden-win-plaque" onclick="event.stopPropagation()">
+          <span class="plaque-rivet tl"></span>
+          <span class="plaque-rivet tr"></span>
+          <span class="plaque-rivet bl"></span>
+          <span class="plaque-rivet br"></span>
+          <svg class="plaque-cowboy-hat" viewBox="0 0 120 70" aria-hidden="true">
+            <ellipse cx="60" cy="48" rx="54" ry="13" fill="#4e2209" stroke="#f59e0b" stroke-width="2" />
+            <path d="M28 46 C31 12, 89 12, 92 46 Z" fill="#7c3610" stroke="#fbbf24" stroke-width="2" />
+            <path d="M30 37 Q60 44 90 37 L90 44 Q60 51 30 44 Z" fill="#3b1605" stroke="#fde047" stroke-width="1.2" />
+            <path d="M52 40 L68 40 L65 48 L60 52 L55 48 Z" fill="#fef08a" stroke="#78350f" stroke-width="1" />
+          </svg>
+          <div id="win-tier-title" class="win-tier-heading">BIG WIN</div>
+          <div id="win-tier-sub" class="win-tier-sub">BOUNTY PAYOUT</div>
+          <div id="win-live-counter-val" class="win-live-counter">0.00</div>
+          <button id="btn-dismiss-win-tier" class="win-plaque-dismiss" type="button">COLLECT</button>
+        </div>
+      </div>
+
+      <div class="win-banner-wrap" role="status" aria-live="polite">
+        <svg class="bull-skull-svg" viewBox="0 0 120 28" aria-hidden="true">
+          <rect x="26" y="13" width="68" height="7" rx="3" fill="#7f1d1d" stroke="#fbbf24" stroke-width="1" />
+          <line x1="34" y1="13" x2="34" y2="20" stroke="#fde047" stroke-width="2" />
+          <line x1="42" y1="13" x2="42" y2="20" stroke="#fde047" stroke-width="2" />
+          <line x1="78" y1="13" x2="78" y2="20" stroke="#fde047" stroke-width="2" />
+          <line x1="86" y1="13" x2="86" y2="20" stroke="#fde047" stroke-width="2" />
+          <path d="M48 11 C36 11, 30 5, 32 1 C35 5, 42 7, 52 7 Z" fill="#fef08a" stroke="#92400e" stroke-width="1" />
+          <path d="M72 11 C84 11, 90 5, 88 1 C85 5, 78 7, 68 7 Z" fill="#fef08a" stroke="#92400e" stroke-width="1" />
+          <path d="M51 7 L69 7 L65 21 L60 25 L55 21 Z" fill="#fde68a" stroke="#78350f" stroke-width="1.2" />
+          <circle cx="56" cy="13" r="1.6" fill="#451a03" />
+          <circle cx="64" cy="13" r="1.6" fill="#451a03" />
+        </svg>
+        <svg class="revolver-left" viewBox="0 0 36 48" aria-hidden="true">
+          <rect x="6" y="4" width="7" height="22" rx="2" transform="rotate(-24 10 15)" fill="#fde047" stroke="#78350f" stroke-width="1.2" />
+          <circle cx="16" cy="24" r="5" fill="#f59e0b" stroke="#78350f" stroke-width="1.2" />
+          <path d="M16 26 L26 28 L29 43 L19 44 Z" fill="#7c2d12" stroke="#fbbf24" stroke-width="1.2" />
+        </svg>
+        <div id="win-banner-text" class="win-banner-text">WIN UP TO 3600 WAYS!</div>
+        <svg class="revolver-right" viewBox="0 0 36 48" aria-hidden="true">
+          <rect x="6" y="4" width="7" height="22" rx="2" transform="rotate(-24 10 15)" fill="#fde047" stroke="#78350f" stroke-width="1.2" />
+          <circle cx="16" cy="24" r="5" fill="#f59e0b" stroke="#78350f" stroke-width="1.2" />
+          <path d="M16 26 L26 28 L29 43 L19 44 Z" fill="#7c2d12" stroke="#fbbf24" stroke-width="1.2" />
+        </svg>
+      </div>
+
+      <div id="fs-counter-bar">
+        <span id="fs-label-text">FREE SPINS LEFT:</span>
+        <span id="fs-rem-num" class="fs-big-num">10</span>
+      </div>
+    </main>
+
+    <footer class="bottom-controls">
+      <div class="readout-pills">
+        <div class="readout-pill" id="pill-balance">
+          <span class="pill-tag">BAL</span>
+          <span id="val-balance" class="pill-num">৳1000.00</span>
+        </div>
+        <div class="readout-pill" id="pill-win">
+          <span class="pill-tag">WIN</span>
+          <span id="val-win" class="pill-num">৳0.00</span>
+        </div>
+        <div class="readout-pill" id="pill-bet">
+          <span id="val-bet" class="pill-num">৳2.40</span>
+          <span class="pill-tag">BET</span>
+        </div>
+      </div>
+
+      <div class="buttons-dock">
+        <button id="btn-turbo" class="turbo-corner-btn" type="button" aria-label="Turbo Spin" title="Turbo Spin">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+          </svg>
+        </button>
+        <button id="btn-bet-minus" class="round-btn" type="button" aria-label="Decrease Bet">−</button>
+        <div class="spin-holder">
+          <button id="btn-spin" class="main-spin-btn" type="button" aria-label="Spin">
+            <svg id="spin-horns-svg" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+              <path d="M12 12 C9 12, 8 9, 9 7 C10 9, 12 10, 14 10 L22 10 C24 10, 26 9, 27 7 C28 9, 27 12, 24 12 L22 25 L18 28 L14 25 Z" fill="#3b1606" opacity="0.75" />
+              <path d="M27 13 A10 10 0 0 1 11 25" stroke="#ffe57f" stroke-width="2.6" stroke-linecap="round" />
+              <polygon points="27,9 31,15 24,15" fill="#ffe57f" />
+              <path d="M9 23 A10 10 0 0 1 25 11" stroke="#ffe57f" stroke-width="2.6" stroke-linecap="round" />
+              <polygon points="9,27 5,21 12,21" fill="#ffe57f" />
+            </svg>
+            <span id="auto-count-display" class="auto-counter-text hidden">10</span>
+            <span id="spin-sub-label" class="spin-subtext">SPIN</span>
+          </button>
+        </div>
+        <button id="btn-bet-plus" class="round-btn" type="button" aria-label="Increase Bet">+</button>
+        <button id="btn-auto" class="round-btn" type="button" aria-label="Auto Spin" title="Auto Spin">↻</button>
+      </div>
+    </footer>
+
+    <div id="overlay-fs-intro" class="feature-overlay" role="dialog" aria-modal="true" aria-label="Free Spins Intro">
+      <div class="feature-card">
+        <div class="fs-hero-num">10</div>
+        <div class="fs-hero-title">FREE SPINS</div>
+        <div class="fs-hero-desc">
+          All Free Spins start at x8 multiplier!<br />
+          Consecutive wins climb across x8, x16, x32, and x64!
+        </div>
+        <button id="btn-start-fs" class="western-cta-btn" type="button">START</button>
+      </div>
+    </div>
+
+    <div id="overlay-fs-outro" class="feature-overlay" role="dialog" aria-modal="true" aria-label="Free Spins Summary">
+      <div class="feature-card">
+        <div class="fs-hero-title">TOTAL WIN</div>
+        <div class="fs-hero-num">৳<span id="fs-final-win-num">0.00</span></div>
+        <div class="fs-hero-desc">Total payout awarded from your 10 Free Spins!</div>
+        <button id="btn-collect-fs" class="western-cta-btn" type="button">COLLECT</button>
+      </div>
+    </div>
+
+    <div id="modal-auto" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Select Auto Spin Count">
+      <div class="modal-card">
+        <div class="modal-top">
+          <div class="modal-heading">Select Auto Spin Count</div>
+          <button class="modal-x-btn" type="button" data-close="modal-auto" aria-label="Close">✕</button>
+        </div>
+        <div id="auto-choices" class="choice-grid-5">
+          <button class="opt-pill selected" type="button" data-count="10">10</button>
+          <button class="opt-pill" type="button" data-count="30">30</button>
+          <button class="opt-pill" type="button" data-count="50">50</button>
+          <button class="opt-pill" type="button" data-count="80">80</button>
+          <button class="opt-pill" type="button" data-count="100">100</button>
+        </div>
+        <button id="btn-start-auto" class="gold-action-btn" type="button">START AUTO SPIN</button>
+      </div>
+    </div>
+
+    <div id="modal-bet" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Select Bet Amount">
+      <div class="modal-card">
+        <div class="modal-top">
+          <div class="modal-heading">Select Bet Amount</div>
+          <button class="modal-x-btn" type="button" data-close="modal-bet" aria-label="Close">✕</button>
+        </div>
+        <div id="bet-choices" class="choice-grid-3"></div>
+        <button id="btn-confirm-bet" class="gold-action-btn" type="button">CONFIRM</button>
+      </div>
+    </div>
+
+    <div id="modal-feature" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Buy Feature">
+      <div class="modal-card">
+        <div class="modal-top">
+          <div class="modal-heading">Buy Feature (10 Free Spins)</div>
+          <button class="modal-x-btn" type="button" data-close="modal-feature" aria-label="Close">✕</button>
+        </div>
+        <div class="paytable-box" style="margin-bottom: 14px;">
+          Trigger 3 SCATTER symbols directly to blast x1 into x8 and launch 10 Free Spins!<br />
+          Price (25x Bet): <strong id="feature-price-text">৳60.00</strong>
+        </div>
+        <button id="btn-confirm-feature" class="gold-action-btn" type="button">BUY FREE SPINS</button>
+      </div>
+    </div>
+
+    <div id="modal-menu" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Game Rules & Symbols">
+      <div class="modal-card">
+        <div class="modal-top">
+          <div class="modal-heading">Game Rules & Symbols</div>
+          <button class="modal-x-btn" type="button" data-close="modal-menu" aria-label="Close">✕</button>
+        </div>
+        <div class="paytable-box">
+          • <strong>3600 Ways (3-4-5-5-4-3):</strong> Wins pay for matching symbols on adjacent reels from left to right.<br />
+          • <strong>Normal Cascades:</strong> 1st match pays at x1, 2nd cascade at x2, 3rd at x4, then x6, x8, x16, x32, up to x64. No match = clean dead spin.<br />
+          • <strong>Scatter & Free Spins:</strong> 2 scatters trigger golden anticipation on remaining reels; 3+ scatters blast x1 to x8 for 10 Free Spins (1st match at x8, then x16 -> x32 -> x64).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Synthesizes Western slot audio effects via Web Audio API with zero external files.
+     */
+    class WesternSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      ensure() {
+        if (this.muted) return null;
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(function () {});
+          }
+          return this.ctx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      playClick() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(580, now);
+        osc.frequency.exponentialRampToValueAtTime(210, now + 0.045);
+        gain.gain.setValueAtTime(0.11, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      }
+
+      playReelStopTick(colIdx) {
+        if (typeof colIdx !== "number") colIdx = 0;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(145 + colIdx * 14, now);
+        osc.frequency.exponentialRampToValueAtTime(46, now + 0.065);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.075);
+      }
+
+      playScatterChime(scatterIndex) {
+        if (typeof scatterIndex !== "number") scatterIndex = 1;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freqs = scatterIndex === 1 ? [660, 990] : scatterIndex === 2 ? [784, 1175] : [880, 1320, 1760];
+        freqs.forEach(function (f, idx) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.36);
+        });
+      }
+
+      playRealisticGunshot() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const triggerSingleBlast = function (offsetSec, pitchScale) {
+          if (typeof pitchScale !== "number") pitchScale = 1.0;
+          const now = ctx.currentTime + offsetSec;
+          const crackLen = Math.floor(ctx.sampleRate * 0.34);
+          const crackBuf = ctx.createBuffer(1, crackLen, ctx.sampleRate);
+          const crackData = crackBuf.getChannelData(0);
+          for (let i = 0; i < crackLen; i++) {
+            const t = i / ctx.sampleRate;
+            const env = t < 0.012 ? 1.0 : Math.exp(-(t - 0.012) * 16) + 0.16 * Math.exp(-t * 6.5);
+            crackData[i] = (Math.random() * 2 - 1) * env;
+          }
+          const noiseSrc = ctx.createBufferSource();
+          noiseSrc.buffer = crackBuf;
+          const hpFilter = ctx.createBiquadFilter();
+          hpFilter.type = "highpass";
+          hpFilter.frequency.setValueAtTime(400 * pitchScale, now);
+          const blastGain = ctx.createGain();
+          blastGain.gain.setValueAtTime(0.56, now);
+          blastGain.gain.exponentialRampToValueAtTime(0.001, now + 0.33);
+          noiseSrc.connect(hpFilter);
+          hpFilter.connect(blastGain);
+          blastGain.connect(ctx.destination);
+          noiseSrc.start(now);
+
+          const cannon = ctx.createOscillator();
+          const cannonGain = ctx.createGain();
+          cannon.type = "sine";
+          cannon.frequency.setValueAtTime(225 * pitchScale, now);
+          cannon.frequency.exponentialRampToValueAtTime(28, now + 0.16);
+          cannonGain.gain.setValueAtTime(0.5, now);
+          cannonGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          cannon.connect(cannonGain);
+          cannonGain.connect(ctx.destination);
+          cannon.start(now);
+          cannon.stop(now + 0.18);
+        };
+        triggerSingleBlast(0.0, 1.0);
+        triggerSingleBlast(0.115, 1.08);
+      }
+
+      playWinTierUpgrade(tierLevel) {
+        if (typeof tierLevel !== "number") tierLevel = 1;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const baseChord = [440, 554.37, 659.25, 880, 1108.73];
+        const boost = 1 + (tierLevel - 1) * 0.12;
+        baseChord.forEach(function (freq, idx) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = idx % 2 === 0 ? "triangle" : "sine";
+          osc.frequency.setValueAtTime(freq * boost, now + idx * 0.055);
+          gain.gain.setValueAtTime(0.15, now + idx * 0.055);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.055);
+          osc.stop(now + idx * 0.055 + 0.36);
+        });
+      }
+
+      playThreeSecondScatterDrama(isWinTrigger) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const dur = 2.1;
+        const bass = ctx.createOscillator();
+        const lead = ctx.createOscillator();
+        const gain = ctx.createGain();
+        bass.type = "sawtooth";
+        lead.type = "triangle";
+        if (isWinTrigger) {
+          const notes = [293.66, 369.99, 440.0, 587.33, 739.99, 880.0];
+          notes.forEach(function (freq, idx) {
+            const t = now + idx * 0.32;
+            lead.frequency.setValueAtTime(freq, t);
+            bass.frequency.setValueAtTime(freq * 0.5, t);
+          });
+        } else {
+          bass.frequency.setValueAtTime(110, now);
+          bass.frequency.exponentialRampToValueAtTime(293.66, now + dur);
+          lead.frequency.setValueAtTime(220, now);
+          lead.frequency.exponentialRampToValueAtTime(659.25, now + dur);
+        }
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(600, now);
+        filter.frequency.exponentialRampToValueAtTime(3400, now + dur);
+        gain.gain.setValueAtTime(0.04, now);
+        gain.gain.linearRampToValueAtTime(0.22, now + dur * 0.85);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        bass.connect(filter);
+        lead.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        bass.start(now);
+        lead.start(now);
+        bass.stop(now + dur + 0.02);
+        lead.stop(now + dur + 0.02);
+      }
+
+      playCoinTally(step) {
+        if (typeof step !== "number") step = 1;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const base = 540 + Math.min(step, 7) * 75;
+        [0, 0.065].forEach(function (offset, i) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(base * (i === 0 ? 1 : 1.25), now + offset);
+          gain.gain.setValueAtTime(0.13, now + offset);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + 0.17);
+        });
+      }
+    }
+
+    /**
+     * Renders inline SVG artwork for each Western symbol and rank.
+     */
+    function getSymbolSVG(type) {
+      switch (type) {
+        case "WILD":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs><linearGradient id="wildRib" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#fff9c4" /><stop offset="48%" stop-color="#f59e0b" /><stop offset="100%" stop-color="#7c2d12" />' +
+              '</linearGradient></defs>' +
+              '<ellipse cx="32" cy="17" rx="23" ry="5.5" fill="#fef3c7" stroke="#92400e" stroke-width="1.6" />' +
+              '<path d="M17 16 C19 5, 45 5, 47 16 Z" fill="#fde68a" stroke="#92400e" stroke-width="1.6" />' +
+              '<polygon points="32,7 33.4,10.2 36.8,10.5 34.2,12.7 35,16 32,14.2 29,16 29.8,12.7 27.2,10.5 30.6,10.2" fill="#f59e0b" stroke="#78350f" stroke-width="0.7" />' +
+              '<path d="M19 23 Q16 35 20 42 L44 42 Q48 35 45 23 Z" fill="#d97706" />' +
+              '<circle cx="32" cy="28.5" r="9.5" fill="#fde2c4" stroke="#92400e" stroke-width="1.2" />' +
+              '<circle cx="28.5" cy="27.5" r="1.5" fill="#1e293b" />' +
+              '<circle cx="35.5" cy="27.5" r="1.5" fill="#1e293b" />' +
+              '<path d="M29 32.5 Q32 35 35 32.5" fill="none" stroke="#be123c" stroke-width="1.6" stroke-linecap="round" />' +
+              '<rect x="4" y="42" width="56" height="17" rx="5" fill="url(#wildRib)" stroke="#fff8cc" stroke-width="1.8" />' +
+              '<text x="32" y="54.5" text-anchor="middle" font-family="Georgia, serif" font-weight="900" font-size="12.5" fill="#290d02">WILD</text>' +
+            '</svg>'
+          );
+        case "SCATTER":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs><linearGradient id="goldIngot" x1="0" y1="0" x2="1" y2="1">' +
+                '<stop offset="0%" stop-color="#fffef0" /><stop offset="45%" stop-color="#fde047" /><stop offset="100%" stop-color="#b45309" />' +
+              '</linearGradient></defs>' +
+              '<circle cx="32" cy="31" r="24" fill="rgba(255, 224, 90, 0.24)" />' +
+              '<polygon points="32,4 35,23 54,14 39,28 58,34 39,36 49,52 33,40 22,55 27,37 8,38 25,29 12,15 29,24" fill="rgba(255, 240, 140, 0.42)" />' +
+              '<polygon points="7,43 26,32 39,39 20,50" fill="url(#goldIngot)" stroke="#78350f" stroke-width="1.4" />' +
+              '<polygon points="24,45 43,34 57,41 38,52" fill="url(#goldIngot)" stroke="#78350f" stroke-width="1.4" />' +
+              '<polygon points="16,31 35,20 49,27 30,38" fill="url(#goldIngot)" stroke="#78350f" stroke-width="1.5" />' +
+              '<rect x="3" y="47" width="58" height="14" rx="4" fill="#7f1d1d" stroke="#fde047" stroke-width="1.6" />' +
+              '<text x="32" y="57" text-anchor="middle" font-family="Impact, sans-serif" font-size="9.5" letter-spacing="0.5" fill="#fef08a">SCATTER</text>' +
+            '</svg>'
+          );
+        case "LOG":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs>' +
+                '<linearGradient id="barkOuter" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#8b4513" /><stop offset="50%" stop-color="#5c2c0c" /><stop offset="100%" stop-color="#2e1404" /></linearGradient>' +
+                '<radialGradient id="woodEndGrain" cx="45%" cy="45%" r="55%"><stop offset="0%" stop-color="#fef3c7" /><stop offset="55%" stop-color="#eab308" /><stop offset="88%" stop-color="#b45309" /><stop offset="100%" stop-color="#78350f" /></radialGradient>' +
+              '</defs>' +
+              '<path d="M13 18 L47 18 C54 18, 54 46, 47 46 L13 46 Z" fill="url(#barkOuter)" stroke="#2c1204" stroke-width="1.8" />' +
+              '<path d="M18 24 L48 24 M16 32 L51 32 M18 40 L48 40" stroke="#3b1906" stroke-width="1.6" stroke-linecap="round" />' +
+              '<ellipse cx="14" cy="32" rx="8.5" ry="14" fill="url(#woodEndGrain)" stroke="#5c2c0c" stroke-width="1.8" />' +
+              '<ellipse cx="14" cy="32" rx="5" ry="8.5" fill="none" stroke="#92400e" stroke-width="1" />' +
+              '<ellipse cx="14" cy="32" rx="2.2" ry="3.8" fill="none" stroke="#92400e" stroke-width="0.9" />' +
+            '</svg>'
+          );
+        case "REVOLVER":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<rect x="15" y="16" width="41" height="8.5" rx="2" fill="#e2e8f0" stroke="#334155" stroke-width="1.6" />' +
+              '<line x1="22" y1="19.5" x2="52" y2="19.5" stroke="#64748b" stroke-width="1.5" />' +
+              '<rect x="48" y="14.5" width="7" height="11" rx="1.5" fill="#94a3b8" stroke="#1e293b" stroke-width="1.3" />' +
+              '<circle cx="33" cy="26.5" r="7" fill="#cbd5e1" stroke="#334155" stroke-width="1.6" />' +
+              '<circle cx="33" cy="26.5" r="2.2" fill="#475569" />' +
+              '<path d="M16 24 L28 24 L20 51 L8 47 Z" fill="#7c2d12" stroke="#f59e0b" stroke-width="1.6" />' +
+              '<path d="M27 26 Q35 36 25 39" fill="none" stroke="#e2e8f0" stroke-width="2.2" />' +
+            '</svg>'
+          );
+        case "CLOCK":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs>' +
+                '<linearGradient id="woodClockBody" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a85524" /><stop offset="52%" stop-color="#6e3210" /><stop offset="100%" stop-color="#381605" /></linearGradient>' +
+                '<radialGradient id="clockFaceGrad" cx="50%" cy="45%" r="55%"><stop offset="0%" stop-color="#fffef5" /><stop offset="80%" stop-color="#fde68a" /><stop offset="100%" stop-color="#d97706" /></radialGradient>' +
+              '</defs>' +
+              '<rect x="15" y="53" width="8" height="5" rx="2" fill="#451a03" stroke="#d97706" stroke-width="1" />' +
+              '<rect x="41" y="53" width="8" height="5" rx="2" fill="#451a03" stroke="#d97706" stroke-width="1" />' +
+              '<circle cx="32" cy="8.5" r="4" fill="#fbbf24" stroke="#78350f" stroke-width="1.3" />' +
+              '<path d="M21 15 L32 10 L43 15 Z" fill="url(#woodClockBody)" stroke="#f59e0b" stroke-width="1.4" />' +
+              '<rect x="12" y="15" width="40" height="39" rx="9" fill="url(#woodClockBody)" stroke="#f59e0b" stroke-width="1.8" />' +
+              '<circle cx="32" cy="34.5" r="14.5" fill="url(#clockFaceGrad)" stroke="#78350f" stroke-width="1.8" />' +
+              '<line x1="32" y1="22" x2="32" y2="24.5" stroke="#451a03" stroke-width="1.8" stroke-linecap="round" />' +
+              '<line x1="32" y1="44.5" x2="32" y2="47" stroke="#451a03" stroke-width="1.8" stroke-linecap="round" />' +
+              '<line x1="19.5" y1="34.5" x2="22" y2="34.5" stroke="#451a03" stroke-width="1.8" stroke-linecap="round" />' +
+              '<line x1="42" y1="34.5" x2="44.5" y2="34.5" stroke="#451a03" stroke-width="1.8" stroke-linecap="round" />' +
+              '<line x1="32" y1="34.5" x2="26.5" y2="28.5" stroke="#290d02" stroke-width="2.4" stroke-linecap="round" />' +
+              '<line x1="32" y1="34.5" x2="40.5" y2="29.5" stroke="#991b1b" stroke-width="2" stroke-linecap="round" />' +
+              '<circle cx="32" cy="34.5" r="2.2" fill="#78350f" />' +
+            '</svg>'
+          );
+        case "HAT":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs><linearGradient id="pinkHatGrad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#f472b6" /><stop offset="50%" stop-color="#d64b8a" /><stop offset="100%" stop-color="#831843" />' +
+              '</linearGradient></defs>' +
+              '<ellipse cx="32" cy="42" rx="26" ry="9" fill="#9d174d" stroke="#fbcfe8" stroke-width="1.7" />' +
+              '<path d="M15 41 C18 13, 46 13, 49 41 Z" fill="url(#pinkHatGrad)" stroke="#fbcfe8" stroke-width="1.7" />' +
+              '<path d="M16 33.5 Q32 38 48 33.5 L48 38.5 Q32 43 16 38.5 Z" fill="#78350f" stroke="#fbbf24" stroke-width="1" />' +
+              '<polygon points="32,20 33.7,23.8 37.8,24.2 34.7,26.9 35.6,30.8 32,28.7 28.4,30.8 29.3,26.9 26.2,24.2 30.3,23.8" fill="#fde047" stroke="#78350f" stroke-width="0.8" />' +
+            '</svg>'
+          );
+        case "A":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs><linearGradient id="goldA" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#fffbeb" /><stop offset="48%" stop-color="#f5b82e" /><stop offset="100%" stop-color="#92400e" />' +
+              '</linearGradient></defs>' +
+              '<text x="32" y="52" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="47" fill="url(#goldA)" stroke="#78350f" stroke-width="3" paint-order="stroke">A</text>' +
+            '</svg>'
+          );
+        case "K":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs><linearGradient id="redK" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#fee2e2" /><stop offset="45%" stop-color="#c82333" /><stop offset="100%" stop-color="#7f1d1d" />' +
+              '</linearGradient></defs>' +
+              '<text x="32" y="52" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="46" fill="url(#redK)" stroke="#fde047" stroke-width="2.6" paint-order="stroke">K</text>' +
+            '</svg>'
+          );
+        case "Q":
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs><linearGradient id="deepGreenQ" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#6ee7b7" /><stop offset="42%" stop-color="#0e7a3e" /><stop offset="100%" stop-color="#052e16" />' +
+              '</linearGradient></defs>' +
+              '<text x="32" y="50" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="45" fill="url(#deepGreenQ)" stroke="#fde047" stroke-width="2.6" paint-order="stroke">Q</text>' +
+            '</svg>'
+          );
+        case "J":
+        default:
+          return (
+            '<svg viewBox="0 0 64 64">' +
+              '<defs><linearGradient id="skyBlueJ" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#e0f7ff" /><stop offset="45%" stop-color="#5ce1e6" /><stop offset="100%" stop-color="#0284c7" />' +
+              '</linearGradient></defs>' +
+              '<text x="32" y="52" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-weight="900" font-size="46" fill="url(#skyBlueJ)" stroke="#fde047" stroke-width="2.6" paint-order="stroke">J</text>' +
+            '</svg>'
+          );
+      }
+    }
+
+    const COL_COUNTS = [3, 4, 5, 5, 4, 3];
+    const BET_OPTIONS = [1.20, 2.40, 4.80, 9.60, 18.00, 36.00];
+    const BASE_MULT_STEPS = [1, 2, 4, 6, 8, 16, 32, 64, 512, 1024];
+    const NORMAL_TUMBLE_LADDER = [1, 2, 4, 6, 8, 16, 32, 64];
+    const FREE_TUMBLE_LADDER = [8, 16, 32, 64];
+    const REGULAR_SYMBOLS = ["LOG", "REVOLVER", "CLOCK", "HAT", "A", "K", "Q", "J"];
+    const spgSearch = new URLSearchParams(window.location.search);
+    const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+    const isRealMode = spgSearch.get("mode") === "real" && !!spgBridge;
+
+    const state = {
+      balance: 1000.00,
+      lastWin: 0.00,
+      betIdx: 1,
+      turbo: false,
+      spinning: false,
+      autoLeft: 0,
+      selectedAuto: 10,
+      multIdx: 0,
+      freeSpinsLeft: 0,
+      freeSpinTotalWin: 0,
+      inFreeSpinMode: false,
+      grid: [],
+      spinCounter: 0,
+      postBigWinCooldown: 0,
+      spinsSinceThreeScatter: 14,
+      recentMicroCycle: 0
+    };
+
+    const audio = new WesternSoundEngine();
+
+    function fmtMoney(val) {
+      return "৳" + Number(val || 0).toFixed(2);
+    }
+
+    function fmtPlainNum(val) {
+      return Number(val || 0).toFixed(2);
+    }
+
+    function currentBet() {
+      return BET_OPTIONS[state.betIdx] || 2.40;
+    }
+
+    function currentMult() {
+      return BASE_MULT_STEPS[state.multIdx] || 1;
+    }
+
+    let toastTimer = null;
+    function showToast(text) {
+      const el = document.getElementById("toast-msg");
+      if (!el) return;
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () {
+        el.classList.remove("show");
+      }, 2000);
+    }
+
+    function updateClock() {
+      const el = document.getElementById("live-clock");
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true
+      });
+    }
+
+    function updateReadouts() {
+      const bet = currentBet();
+      document.getElementById("val-balance").textContent = fmtMoney(state.balance);
+      const winEl = document.getElementById("val-win");
+      winEl.textContent = fmtMoney(state.lastWin);
+      winEl.classList.toggle("highlight", state.lastWin > 0);
+      document.getElementById("val-bet").textContent = fmtMoney(bet);
+      document.getElementById("feature-price-text").textContent = fmtMoney(bet * 25);
+    }
+
+    function updateMultiplierUI() {
+      const activeVal = currentMult();
+      document.querySelectorAll("#mult-track .mult-node").forEach(function (el) {
+        el.classList.toggle("active", Number(el.dataset.mult) === activeVal);
+      });
+    }
+
+    function flashMultiplier(val) {
+      if (val <= 1) return;
+      const box = document.getElementById("mult-flash");
+      const txt = document.getElementById("mult-flash-val");
+      txt.textContent = "x" + val;
+      box.classList.add("show");
+      setTimeout(function () {
+        box.classList.remove("show");
+      }, state.turbo ? 280 : 520);
+    }
+
+    function updateSpinBtnUI() {
+      const btn = document.getElementById("btn-spin");
+      const horns = document.getElementById("spin-horns-svg");
+      const countEl = document.getElementById("auto-count-display");
+      const subEl = document.getElementById("spin-sub-label");
+
+      if (state.inFreeSpinMode) {
+        horns.classList.remove("hidden");
+        countEl.classList.add("hidden");
+        subEl.textContent = "FREE";
+        btn.disabled = true;
+        return;
+      }
+
+      if (state.autoLeft > 0) {
+        horns.classList.add("hidden");
+        countEl.classList.remove("hidden");
+        countEl.textContent = String(state.autoLeft);
+        subEl.textContent = "STOP";
+        btn.disabled = false;
+      } else {
+        horns.classList.remove("hidden");
+        countEl.classList.add("hidden");
+        subEl.textContent = "SPIN";
+        btn.disabled = Boolean(state.spinning);
+      }
+    }
+
+    function createCell(colIdx, forcedType) {
+      let type = forcedType || null;
+      if (!type) {
+        const r = Math.random();
+        if (r < 0.11) type = "LOG";
+        else if (r < 0.23) type = "REVOLVER";
+        else if (r < 0.36) type = "CLOCK";
+        else if (r < 0.49) type = "HAT";
+        else if (r < 0.62) type = "A";
+        else if (r < 0.75) type = "K";
+        else if (r < 0.88) type = "Q";
+        else type = "J";
+      }
+      const canFrame = colIdx >= 1 && colIdx <= 4 && REGULAR_SYMBOLS.indexOf(type) !== -1;
+      const framed = canFrame && Math.random() < 0.22;
+      return {
+        type: type,
+        framed: framed,
+        shimmerRot: ((Math.random() - 0.5) * 6).toFixed(1) + "deg",
+        shimmerDur: (1.0 + Math.random() * 0.7).toFixed(2) + "s",
+        anim: ""
+      };
+    }
+
+    function decideDesiredScatters(forceThreeScatters, isFreeSpin) {
+      if (isFreeSpin) {
+        const r = Math.random();
+        if (r < 0.14) return 2;
+        if (r < 0.36) return 1;
+        return 0;
+      }
+      if (forceThreeScatters) {
+        state.spinsSinceThreeScatter = 0;
+        return 3;
+      }
+      state.spinsSinceThreeScatter++;
+      if (state.postBigWinCooldown > 0) {
+        state.postBigWinCooldown--;
+        return 0;
+      }
+      const canDropThree = state.spinsSinceThreeScatter >= 16 && (!isRealMode || Number(spgBridge?.getRealBalance() || 0) < 430);
+      const roll = Math.random();
+      if (canDropThree && roll < 0.055) {
+        state.spinsSinceThreeScatter = 0;
+        return 3;
+      }
+      if (roll < 0.15) return 2;
+      if (roll < 0.34) return 1;
+      return 0;
+    }
+
+    function generateSpinTargetGrid(forceThreeScatters, isFreeSpin) {
+      const target = [];
+      const desiredScatters = decideDesiredScatters(Boolean(forceThreeScatters), Boolean(isFreeSpin));
+      const scatterCols = new Set();
+      while (scatterCols.size < desiredScatters) {
+        scatterCols.add(Math.floor(Math.random() * COL_COUNTS.length));
+      }
+      for (let c = 0; c < COL_COUNTS.length; c++) {
+        const col = [];
+        const scatterRow = scatterCols.has(c) ? Math.floor(Math.random() * COL_COUNTS[c]) : -1;
+        for (let r = 0; r < COL_COUNTS[c]; r++) {
+          if (r === scatterRow) {
+            col.push(createCell(c, "SCATTER"));
+          } else {
+            col.push(createCell(c));
+          }
+        }
+        target.push(col);
+      }
+      return { target: target, scatterCount: desiredScatters };
+    }
+
+    function buildInitialBoard() {
+      const generated = generateSpinTargetGrid(false, false);
+      state.grid = generated.target;
+    }
+
+    function createCellDOM(cellData, colIdx, rowIdx, matchedSet, shattering, morphingSet) {
+      const key = colIdx + "," + rowIdx;
+      const cellDiv = document.createElement("div");
+      cellDiv.className = "symbol-cell";
+      cellDiv.dataset.coord = key;
+
+      if (cellData.type === "SCATTER") {
+        cellDiv.classList.add("is-scatter");
+        cellDiv.style.setProperty("--scat-rot", cellData.shimmerRot);
+        cellDiv.style.setProperty("--scat-dur", cellData.shimmerDur);
+      }
+      if (matchedSet && matchedSet.has(key)) cellDiv.classList.add("matched");
+      if (shattering && matchedSet && matchedSet.has(key)) cellDiv.classList.add("shattering");
+      if (morphingSet && morphingSet.has(key)) cellDiv.classList.add("wild-morph");
+      if (cellData.anim) cellDiv.classList.add(cellData.anim);
+
+      const artDiv = document.createElement("div");
+      artDiv.className = "symbol-art";
+      if (cellData.framed) {
+        const frameDiv = document.createElement("div");
+        frameDiv.className = "wood-gold-frame";
+        artDiv.appendChild(frameDiv);
+      }
+      artDiv.insertAdjacentHTML("beforeend", getSymbolSVG(cellData.type));
+      cellDiv.appendChild(artDiv);
+      return cellDiv;
+    }
+
+    /**
+     * Populates each 3-4-5-5-4-3 column with overlapping top and bottom edge buffer symbols
+     * so no empty green gaps appear at top, bottom, or stepped edges.
+     */
+    function renderBoard(matchedSet, shattering, morphingSet) {
+      if (!matchedSet) matchedSet = new Set();
+      if (!shattering) shattering = false;
+      if (!morphingSet) morphingSet = new Set();
+
+      const boardEl = document.getElementById("reels-board");
+      if (!boardEl) return;
+      boardEl.innerHTML = "";
+
+      for (let c = 0; c < COL_COUNTS.length; c++) {
+        const colDiv = document.createElement("div");
+        colDiv.className = "reel-col";
+        colDiv.dataset.col = String(c);
+        colDiv.dataset.rows = String(COL_COUNTS[c]);
+
+        const winDiv = document.createElement("div");
+        winDiv.className = "reel-window";
+
+        const stripDiv = document.createElement("div");
+        stripDiv.className = "reel-strip";
+
+        const rows = COL_COUNTS[c];
+        const bufferCount = 2;
+        const visibleCount = rows + bufferCount * 2;
+        const cellShare = 100 / visibleCount;
+
+        for (let b = 0; b < bufferCount; b++) {
+          const topBuffer = createCellDOM(createCell(c), c, -1 - b);
+          topBuffer.style.height = cellShare + "%";
+          topBuffer.style.flexBasis = cellShare + "%";
+          topBuffer.style.flexShrink = "0";
+          stripDiv.appendChild(topBuffer);
+        }
+
+        for (let r = 0; r < rows; r++) {
+          const cellObj = state.grid[c] && state.grid[c][r] ? state.grid[c][r] : createCell(c);
+          const cellEl = createCellDOM(cellObj, c, r, matchedSet, shattering, morphingSet);
+          cellEl.style.height = cellShare + "%";
+          cellEl.style.flexBasis = cellShare + "%";
+          cellEl.style.flexShrink = "0";
+          stripDiv.appendChild(cellEl);
+        }
+
+        for (let b = 0; b < bufferCount; b++) {
+          const bottomBuffer = createCellDOM(createCell(c), c, rows + b);
+          bottomBuffer.style.height = cellShare + "%";
+          bottomBuffer.style.flexBasis = cellShare + "%";
+          bottomBuffer.style.flexShrink = "0";
+          stripDiv.appendChild(bottomBuffer);
+        }
+
+        stripDiv.style.height = (visibleCount / rows) * 100 + "%";
+        stripDiv.style.transform = "translate3d(0, " + (-((bufferCount - 0.35) / visibleCount) * 100) + "%, 0)";
+
+        winDiv.appendChild(stripDiv);
+        colDiv.appendChild(winDiv);
+        boardEl.appendChild(colDiv);
+      }
+    }
+
+    function animateColumnScroll(colIdx, finalColCells, durationMs, easingCurve) {
+      if (!easingCurve) easingCurve = "cubic-bezier(0.16, 0.9, 0.28, 1)";
+      return new Promise(function (resolve) {
+        const boardEl = document.getElementById("reels-board");
+        const colDiv = boardEl ? boardEl.querySelector('.reel-col[data-col="' + colIdx + '"]') : null;
+        if (!colDiv) {
+          state.grid[colIdx] = finalColCells.map(function (cell) {
+            return Object.assign({}, cell, { anim: "" });
+          });
+          resolve();
+          return;
+        }
+        const winDiv = colDiv.querySelector(".reel-window");
+        const rows = COL_COUNTS[colIdx];
+        const bufferCount = 2;
+        const fillerCount = state.turbo ? 8 : 14;
+        const totalItems = bufferCount + rows + fillerCount + rows + bufferCount;
+        const itemHeightPct = 100 / totalItems;
+
+        const strip = document.createElement("div");
+        strip.className = "reel-strip";
+        strip.style.top = "0";
+        strip.style.height = (totalItems / rows) * 100 + "%";
+
+        for (let b = 0; b < bufferCount; b++) {
+          const el = createCellDOM(createCell(colIdx), colIdx, -1 - b);
+          el.style.height = itemHeightPct + "%";
+          el.style.flexBasis = itemHeightPct + "%";
+          el.style.flexShrink = "0";
+          strip.appendChild(el);
+        }
+        for (let r = 0; r < rows; r++) {
+          const el = createCellDOM(finalColCells[r], colIdx, r);
+          el.style.height = itemHeightPct + "%";
+          el.style.flexBasis = itemHeightPct + "%";
+          el.style.flexShrink = "0";
+          strip.appendChild(el);
+        }
+        for (let f = 0; f < fillerCount; f++) {
+          const el = createCellDOM(createCell(colIdx), colIdx, f);
+          el.style.height = itemHeightPct + "%";
+          el.style.flexBasis = itemHeightPct + "%";
+          el.style.flexShrink = "0";
+          strip.appendChild(el);
+        }
+        for (let r = 0; r < rows; r++) {
+          const prevCell = state.grid[colIdx] && state.grid[colIdx][r] ? state.grid[colIdx][r] : createCell(colIdx);
+          const el = createCellDOM(prevCell, colIdx, r);
+          el.style.height = itemHeightPct + "%";
+          el.style.flexBasis = itemHeightPct + "%";
+          el.style.flexShrink = "0";
+          strip.appendChild(el);
+        }
+        for (let b = 0; b < bufferCount; b++) {
+          const el = createCellDOM(createCell(colIdx), colIdx, rows + b);
+          el.style.height = itemHeightPct + "%";
+          el.style.flexBasis = itemHeightPct + "%";
+          el.style.flexShrink = "0";
+          strip.appendChild(el);
+        }
+
+        const startPct = -((bufferCount + rows + fillerCount) / totalItems) * 100;
+        const endPct = -((bufferCount - 0.35) / totalItems) * 100;
+        strip.style.transform = "translate3d(0, " + startPct + "%, 0)";
+        winDiv.innerHTML = "";
+        winDiv.appendChild(strip);
+
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            strip.style.transition = "transform " + durationMs + "ms " + easingCurve;
+            strip.style.transform = "translate3d(0, " + endPct + "%, 0)";
+          });
+        });
+
+        setTimeout(function () {
+          state.grid[colIdx] = finalColCells.map(function (cell) {
+            return Object.assign({}, cell, { anim: "" });
+          });
+          const cleanStrip = document.createElement("div");
+          cleanStrip.className = "reel-strip";
+
+          const visibleCount = rows + bufferCount * 2;
+          const cellShare = 100 / visibleCount;
+
+          for (let b = 0; b < bufferCount; b++) {
+            const topBuf = createCellDOM(createCell(colIdx), colIdx, -1 - b);
+            topBuf.style.height = cellShare + "%";
+            topBuf.style.flexBasis = cellShare + "%";
+            topBuf.style.flexShrink = "0";
+            cleanStrip.appendChild(topBuf);
+          }
+
+          for (let r = 0; r < rows; r++) {
+            const cellEl = createCellDOM(state.grid[colIdx][r], colIdx, r);
+            cellEl.style.height = cellShare + "%";
+            cellEl.style.flexBasis = cellShare + "%";
+            cellEl.style.flexShrink = "0";
+            cleanStrip.appendChild(cellEl);
+          }
+
+          for (let b = 0; b < bufferCount; b++) {
+            const botBuf = createCellDOM(createCell(colIdx), colIdx, rows + b);
+            botBuf.style.height = cellShare + "%";
+            botBuf.style.flexBasis = cellShare + "%";
+            botBuf.style.flexShrink = "0";
+            cleanStrip.appendChild(botBuf);
+          }
+
+          cleanStrip.style.height = (visibleCount / rows) * 100 + "%";
+          cleanStrip.style.transform = "translate3d(0, " + (-((bufferCount - 0.35) / visibleCount) * 100) + "%, 0)";
+
+          winDiv.innerHTML = "";
+          winDiv.appendChild(cleanStrip);
+
+          const hasScatter = state.grid[colIdx].some(function (cell) {
+            return cell.type === "SCATTER";
+          });
+          if (hasScatter) {
+            const currentScatters = state.grid
+              .slice(0, colIdx + 1)
+              .flat()
+              .filter(function (cell) {
+                return cell.type === "SCATTER";
+              }).length;
+            audio.playScatterChime(currentScatters);
+          } else {
+            audio.playReelStopTick(colIdx);
+          }
+          resolve();
+        }, durationMs + 15);
+      });
+    }
+
+    function resizeFxCanvas() {
+      const boardEl = document.getElementById("reels-board");
+      const canvas = document.getElementById("fx-canvas");
+      if (!boardEl || !canvas) return;
+      const rect = boardEl.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width));
+      canvas.height = Math.max(1, Math.floor(rect.height));
+      canvas.style.left = boardEl.offsetLeft + "px";
+      canvas.style.top = boardEl.offsetTop + "px";
+      canvas.style.width = rect.width + "px";
+      canvas.style.height = rect.height + "px";
+    }
+
+    function triggerBulletShatterFX(matchedSet, turbo) {
+      resizeFxCanvas();
+      const boardEl = document.getElementById("reels-board");
+      const canvas = document.getElementById("fx-canvas");
+      const ctx = canvas ? canvas.getContext("2d") : null;
+      if (!ctx || !boardEl) return;
+      const boardRect = boardEl.getBoundingClientRect();
+      const shards = [];
+      const bulletHoles = [];
+
+      matchedSet.forEach(function (coord) {
+        const slotEl = boardEl.querySelector('[data-coord="' + coord + '"]');
+        if (!slotEl) return;
+        const r = slotEl.getBoundingClientRect();
+        const cx = r.left - boardRect.left + r.width / 2;
+        const cy = r.top - boardRect.top + r.height / 2;
+        for (let h = 0; h < 3; h++) {
+          bulletHoles.push({
+            x: cx + (Math.random() - 0.5) * (r.width * 0.48),
+            y: cy + (Math.random() - 0.5) * (r.height * 0.48),
+            rad: 3.6 + Math.random() * 2.4
+          });
+        }
+        const count = turbo ? 12 : 18;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const spd = (turbo ? 2.5 : 1.9) + Math.random() * 4.0;
+          shards.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.3,
+            size: 2.5 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.35,
+            color: i % 3 === 0 ? "#fff3a1" : i % 3 === 1 ? "#f59e0b" : "#ef4444"
+          });
+        }
+      });
+
+      let flash = 0.62;
+      let frame = 0;
+      const totalFrames = turbo ? 14 : 22;
+
+      function animateFX() {
+        frame++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (flash > 0.02) {
+          ctx.fillStyle = "rgba(255, 232, 145, " + flash + ")";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          flash *= 0.68;
+        }
+        const alpha = Math.max(0, 1 - frame / totalFrames);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        for (let h = 0; h < bulletHoles.length; h++) {
+          const hole = bulletHoles[h];
+          ctx.beginPath();
+          ctx.arc(hole.x, hole.y, hole.rad + 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = "#f97316";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(hole.x, hole.y, hole.rad, 0, Math.PI * 2);
+          ctx.fillStyle = "#090503";
+          ctx.fill();
+        }
+        ctx.restore();
+
+        for (let i = 0; i < shards.length; i++) {
+          const s = shards[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.22;
+          s.rot += s.vRot;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.rot);
+          ctx.fillStyle = s.color;
+          ctx.beginPath();
+          ctx.moveTo(0, -s.size);
+          ctx.lineTo(s.size * 0.85, s.size * 0.75);
+          ctx.lineTo(-s.size * 0.85, s.size * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+        if (frame < totalFrames) {
+          requestAnimationFrame(animateFX);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(animateFX);
+    }
+
+    function computePacedWinAmount(bet, mult, isFreeSpin, tumbleStepIndex) {
+      const spinNum = state.spinCounter;
+      const phase = state.recentMicroCycle % 8;
+      state.recentMicroCycle++;
+
+      const payoutMult = mult <= 8 ? mult : 8 + (mult - 8) * 0.34;
+
+      if (isFreeSpin) {
+        if (tumbleStepIndex === 0) {
+          const fsFirstHitWave = [0.22, 0.0, 0.34, 0.14, 0.45, 0.0, 0.28, 0.18];
+          const pick = fsFirstHitWave[(spinNum + phase) % fsFirstHitWave.length];
+          return pick > 0 ? Number((bet * pick * (payoutMult * 0.14)).toFixed(2)) : 0;
+        }
+        const fsFollowWave = [0.26, 0.42, 0.16, 0.58, 0.24, 0.72, 0.12, 0.38];
+        const fFactor = fsFollowWave[(spinNum + tumbleStepIndex + phase) % fsFollowWave.length];
+        return Number((bet * fFactor * (payoutMult * 0.13)).toFixed(2));
+      }
+
+      if (tumbleStepIndex === 0 && state.postBigWinCooldown > 0) {
+        if (phase === 3) {
+          return Number((bet * 0.1).toFixed(2));
+        }
+        return 0;
+      }
+
+      if (tumbleStepIndex === 0) {
+        const baseWave = [0.46, 0.0, 0.12, 0.62, 0.0, 0.54, 0.08, 0.74];
+        const factor = baseWave[(spinNum + phase) % baseWave.length];
+        if (factor <= 0) return 0;
+        const taper = Math.max(0.62, 1 - Math.max(0, spinNum - 12) * 0.004);
+        return Number((bet * factor * taper * payoutMult * 0.52).toFixed(2));
+      }
+
+      const cascadeWave = [0.32, 0.52, 0.15, 0.68, 0.24, 0.85, 0.18, 0.64];
+      const cFactor = cascadeWave[(spinNum + tumbleStepIndex * 2 + phase) % cascadeWave.length];
+      return Number((bet * cFactor * (payoutMult * 0.36)).toFixed(2));
+    }
+
+    function getSequentialLadderMultiplier(isFreeSpin, consecutiveMatchCount) {
+      const ladder = isFreeSpin ? FREE_TUMBLE_LADDER : NORMAL_TUMBLE_LADDER;
+      const idx = Math.max(0, Math.min(ladder.length - 1, consecutiveMatchCount - 1));
+      return ladder[idx];
+    }
+
+    function setMultiplierFromValue(multValue) {
+      const targetIdx = BASE_MULT_STEPS.indexOf(multValue);
+      if (targetIdx !== -1) {
+        state.multIdx = targetIdx;
+      }
+      updateMultiplierUI();
+    }
+
+    function shouldContinueTumbleInSpin(isFreeSpin, consecutiveMatchCount) {
+      const ladder = isFreeSpin ? FREE_TUMBLE_LADDER : NORMAL_TUMBLE_LADDER;
+      if (consecutiveMatchCount >= ladder.length) return false;
+
+      const r = Math.random();
+      if (isFreeSpin) {
+        if (consecutiveMatchCount === 1) return r < 0.58;
+        if (consecutiveMatchCount === 2) return r < 0.26;
+        if (consecutiveMatchCount === 3) return r < 0.09;
+        return false;
+      }
+
+      if (consecutiveMatchCount === 1) return r < 0.52;
+      if (consecutiveMatchCount === 2) return r < 0.28;
+      if (consecutiveMatchCount === 3) return r < 0.15;
+      if (consecutiveMatchCount === 4) return r < 0.08;
+      return r < 0.04;
+    }
+
+    function pickWinningCellsForDisplay(targetAmount, bet) {
+      const matchedSet = new Set();
+      const targetSym = REGULAR_SYMBOLS[Math.floor(Math.random() * REGULAR_SYMBOLS.length)];
+      const matchCols = targetAmount >= bet * 1.2 ? 4 : 3;
+      for (let c = 0; c < matchCols; c++) {
+        const rowIdx = Math.floor(Math.random() * COL_COUNTS[c]);
+        if (state.grid[c][rowIdx].type !== "SCATTER") {
+          state.grid[c][rowIdx] = createCell(c, targetSym);
+        }
+        matchedSet.add(c + "," + rowIdx);
+      }
+      return matchedSet;
+    }
+
+    function getWinTierInfo(amount) {
+      if (amount >= 100) {
+        return { key: "ultra", level: 4, label: "ULTRA WIN", sub: "GRAND BOUNTY" };
+      }
+      if (amount >= 80) {
+        return { key: "super", level: 3, label: "SUPER WIN", sub: "HIGH PAYOUT" };
+      }
+      if (amount >= 60) {
+        return { key: "mega", level: 2, label: "MEGA WIN", sub: "BIG SCORE" };
+      }
+      return { key: "big", level: 1, label: "BIG WIN", sub: "BOUNTY PAYOUT" };
+    }
+
+    function spawnGoldCoinsShower(count) {
+      if (!count) count = 24;
+      const layer = document.getElementById("win-coins-layer");
+      if (!layer) return;
+      for (let i = 0; i < count; i++) {
+        const coin = document.createElement("div");
+        coin.className = "gold-coin-fall";
+        const size = 20 + Math.floor(Math.random() * 14);
+        coin.style.width = size + "px";
+        coin.style.height = size + "px";
+        coin.style.fontSize = Math.max(9, Math.floor(size * 0.42)) + "px";
+        coin.style.left = Math.random() * 94 + "%";
+        coin.style.setProperty("--drift-x", ((Math.random() - 0.5) * 70).toFixed(1) + "px");
+        const dur = (1.35 + Math.random() * 1.15).toFixed(2) + "s";
+        coin.style.animationDuration = dur;
+        coin.style.animationDelay = (Math.random() * 0.65).toFixed(2) + "s";
+        coin.textContent = "৳";
+        layer.appendChild(coin);
+        setTimeout(function () {
+          coin.remove();
+        }, 2800);
+      }
+    }
+
+    function playBigWinPlaqueAnimation(finalAmount) {
+      return new Promise(function (resolve) {
+        const overlay = document.getElementById("win-tier-overlay");
+        const titleEl = document.getElementById("win-tier-title");
+        const subEl = document.getElementById("win-tier-sub");
+        const counterEl = document.getElementById("win-live-counter-val");
+        const dismissBtn = document.getElementById("btn-dismiss-win-tier");
+        const coinsLayer = document.getElementById("win-coins-layer");
+        if (!overlay || !titleEl || !subEl || !counterEl) {
+          resolve();
+          return;
+        }
+        coinsLayer.innerHTML = "";
+        let currentTier = getWinTierInfo(0);
+        overlay.className = "open tier-big";
+        titleEl.textContent = currentTier.label;
+        subEl.textContent = currentTier.sub;
+        counterEl.textContent = "0.00";
+        audio.playWinTierUpgrade(1);
+        spawnGoldCoinsShower(22);
+
+        let finished = false;
+        let autoCloseTimer = null;
+        let rafId = null;
+
+        const finishAndClose = function () {
+          if (finished) return;
+          finished = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          clearTimeout(autoCloseTimer);
+          counterEl.textContent = fmtPlainNum(finalAmount);
+          const finalTier = getWinTierInfo(finalAmount);
+          overlay.className = "open tier-" + finalTier.key;
+          titleEl.textContent = finalTier.label;
+          subEl.textContent = finalTier.sub;
+          autoCloseTimer = setTimeout(function () {
+            overlay.classList.remove("open");
+            resolve();
+          }, 1150);
+        };
+
+        const onManualDismiss = function () {
+          audio.playClick();
+          finished = true;
+          if (rafId) cancelAnimationFrame(rafId);
+          clearTimeout(autoCloseTimer);
+          overlay.classList.remove("open");
+          dismissBtn.removeEventListener("click", onManualDismiss);
+          overlay.removeEventListener("click", onManualDismiss);
+          resolve();
+        };
+
+        dismissBtn.addEventListener("click", onManualDismiss);
+        overlay.addEventListener("click", onManualDismiss);
+
+        const duration = Math.min(3400, Math.max(1500, finalAmount * 22));
+        const startTime = performance.now();
+        let coinTick = 0;
+
+        const stepCount = function (now) {
+          if (finished) return;
+          const elapsed = now - startTime;
+          const progress = Math.min(1, elapsed / duration);
+          const eased = 1 - Math.pow(1 - progress, 2.35);
+          const liveVal = finalAmount * eased;
+          counterEl.textContent = fmtPlainNum(liveVal);
+
+          const nextTier = getWinTierInfo(liveVal);
+          if (nextTier.level > currentTier.level) {
+            currentTier = nextTier;
+            overlay.className = "open tier-" + nextTier.key;
+            titleEl.textContent = nextTier.label;
+            subEl.textContent = nextTier.sub;
+            titleEl.classList.remove("upgrading");
+            void titleEl.offsetWidth;
+            titleEl.classList.add("upgrading");
+            audio.playWinTierUpgrade(nextTier.level);
+            spawnGoldCoinsShower(nextTier.level * 10);
+          }
+
+          coinTick++;
+          if (coinTick % 18 === 0 && progress < 0.85) {
+            spawnGoldCoinsShower(4);
+          }
+
+          if (progress < 1) {
+            rafId = requestAnimationFrame(stepCount);
+          } else {
+            finishAndClose();
+          }
+        };
+
+        rafId = requestAnimationFrame(stepCount);
+      });
+    }
+
+    function wait(ms) {
+      return new Promise(function (res) {
+        setTimeout(res, ms);
+      });
+    }
+
+    /**
+     * Runs a normal or free spin with scatter anticipation, 3-scatter x1-to-x8 bullet blast,
+     * and sequential cascade multiplier progression.
+     */
+    async function runSpin(forceThreeScatters) {
+      if (state.spinning) return;
+      const bet = currentBet();
+      const isFree = state.inFreeSpinMode;
+      const cost = isFree ? 0 : forceThreeScatters ? Number((bet * 25).toFixed(2)) : bet;
+
+      if (!isFree && state.balance < cost) {
+        state.autoLeft = 0;
+        updateSpinBtnUI();
+        showToast("Insufficient balance!");
+        return;
+      }
+
+      if (!isFree && isRealMode) {
+        if (!spgBridge.placeRealBet(cost)) {
+          state.autoLeft = 0;
+          updateSpinBtnUI();
+          showToast("Insufficient balance!");
+          return;
+        }
+      }
+
+      state.spinning = true;
+      state.spinCounter++;
+      if (!isFree) {
+        state.balance = isRealMode
+          ? (Number(spgBridge.getRealBalance()) || 0)
+          : Number((state.balance - cost).toFixed(2));
+        state.lastWin = 0;
+        state.multIdx = 0;
+      } else {
+        const idx8 = BASE_MULT_STEPS.indexOf(8);
+        if (state.multIdx < idx8) state.multIdx = idx8;
+      }
+      updateReadouts();
+      updateMultiplierUI();
+      updateSpinBtnUI();
+
+      const bannerEl = document.getElementById("win-banner-text");
+      const boardEl = document.getElementById("reels-board");
+
+      try {
+        audio.playClick();
+        bannerEl.innerHTML = isFree ? "MULTIPLIER CLIMBS ON WINS!" : "WIN UP TO 3600 WAYS!";
+        const generated = generateSpinTargetGrid(Boolean(forceThreeScatters), isFree);
+        const target = generated.target;
+        const targetScatterCount = target.flat().filter(function (cell) {
+          return cell.type === "SCATTER";
+        }).length;
+
+        if (state.turbo || isFree || targetScatterCount >= 3 || targetScatterCount < 2) {
+          const spinDur = state.turbo ? 210 : 540;
+          const spinEase = state.turbo
+            ? "cubic-bezier(0.22, 0.96, 0.32, 1.01)"
+            : "cubic-bezier(0.16, 0.9, 0.28, 1)";
+          await Promise.all(
+            COL_COUNTS.map(function (_, c) {
+              return animateColumnScroll(c, target[c], spinDur, spinEase);
+            })
+          );
+        } else {
+          const scatterCols = [];
+          for (let c = 0; c < COL_COUNTS.length; c++) {
+            if (target[c].some(function (cell) {
+              return cell.type === "SCATTER";
+            })) {
+              scatterCols.push(c);
+            }
+          }
+
+          const stopAtCol = scatterCols.length === 2 ? scatterCols[1] : COL_COUNTS.length - 1;
+          const initialPromises = [];
+          for (let c = 0; c <= stopAtCol; c++) {
+            initialPromises.push(
+              animateColumnScroll(c, target[c], 520, "cubic-bezier(0.16, 0.9, 0.28, 1)")
+            );
+          }
+          await Promise.all(initialPromises);
+
+          const stoppedScatters = target
+            .slice(0, stopAtCol + 1)
+            .flat()
+            .filter(function (cell) {
+              return cell.type === "SCATTER";
+            }).length;
+
+          if (stoppedScatters === 2 && stopAtCol + 1 < COL_COUNTS.length) {
+            bannerEl.innerHTML = 'WAITING FOR ONE MORE <span class="gold-num">SCATTER</span>...';
+            audio.playThreeSecondScatterDrama(false);
+
+            for (let c = stopAtCol + 1; c < COL_COUNTS.length; c++) {
+              const curCol = boardEl.querySelector('.reel-col[data-col="' + c + '"]');
+              if (curCol) curCol.classList.add("anticipation-glow");
+              await animateColumnScroll(c, target[c], 1250, "cubic-bezier(0.14, 0.92, 0.25, 1)");
+              if (curCol) curCol.classList.remove("anticipation-glow");
+            }
+          }
+        }
+
+        boardEl.querySelectorAll(".reel-col").forEach(function (el) {
+          el.classList.remove("anticipation-glow");
+        });
+        renderBoard(new Set(), false);
+
+        const totalScatters = state.grid.flat().filter(function (cell) {
+          return cell.type === "SCATTER";
+        }).length;
+
+        if (totalScatters >= 3 && !isFree) {
+          bannerEl.innerHTML = '3 SCATTERS TRIGGER <span class="gold-num">10</span> FREE SPINS!';
+          audio.playThreeSecondScatterDrama(true);
+
+          const multNodes = document.querySelectorAll("#mult-track .mult-node");
+          multNodes.forEach(function (n) {
+            n.classList.add("scatter-zoom");
+          });
+          await wait(360);
+
+          boardEl.classList.add("tremor");
+          audio.playRealisticGunshot();
+
+          const x1Node = document.querySelector('#mult-track .mult-node[data-mult="1"]');
+          const x8Node = document.querySelector('#mult-track .mult-node[data-mult="8"]');
+          const boardRect = boardEl.getBoundingClientRect();
+          const fxCanvas = document.getElementById("fx-canvas");
+          const fxCtx = fxCanvas ? fxCanvas.getContext("2d") : null;
+
+          if (x1Node && fxCtx && fxCanvas) {
+            resizeFxCanvas();
+            const r1 = x1Node.getBoundingClientRect();
+            const cx = r1.left - boardRect.left + r1.width / 2;
+            const cy = Math.max(8, r1.top - boardRect.top + r1.height / 2);
+            const shards = [];
+            for (let i = 0; i < 28; i++) {
+              const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.35;
+              const spd = 2.4 + Math.random() * 4.5;
+              shards.push({
+                x: cx,
+                y: cy,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd - 1.2,
+                size: 3 + Math.random() * 4.5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.4,
+                color: i % 3 === 0 ? "#fff9c4" : i % 3 === 1 ? "#fbbf24" : "#ef4444"
+              });
+            }
+            let blastFrames = 0;
+            const maxBlastFrames = 20;
+            const drawNodeBlast = function () {
+              blastFrames++;
+              fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+              const alpha = Math.max(0, 1 - blastFrames / maxBlastFrames);
+              fxCtx.save();
+              fxCtx.globalAlpha = alpha;
+              for (let i = 0; i < shards.length; i++) {
+                const s = shards[i];
+                s.x += s.vx;
+                s.y += s.vy;
+                s.vy += 0.24;
+                s.rot += s.vRot;
+                fxCtx.save();
+                fxCtx.translate(s.x, s.y);
+                fxCtx.rotate(s.rot);
+                fxCtx.fillStyle = s.color;
+                fxCtx.beginPath();
+                fxCtx.moveTo(0, -s.size);
+                fxCtx.lineTo(s.size * 0.85, s.size * 0.75);
+                fxCtx.lineTo(-s.size * 0.85, s.size * 0.55);
+                fxCtx.closePath();
+                fxCtx.fill();
+                fxCtx.restore();
+              }
+              fxCtx.restore();
+              if (blastFrames < maxBlastFrames) {
+                requestAnimationFrame(drawNodeBlast);
+              } else {
+                fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+              }
+            };
+            requestAnimationFrame(drawNodeBlast);
+            x1Node.classList.add("x1-shattered");
+          }
+
+          await wait(320);
+          boardEl.classList.remove("tremor");
+
+          state.multIdx = BASE_MULT_STEPS.indexOf(8);
+          updateMultiplierUI();
+          multNodes.forEach(function (n) {
+            n.classList.remove("scatter-zoom");
+          });
+          if (x8Node) {
+            x8Node.classList.add("x8-spotlight");
+          }
+          flashMultiplier(8);
+
+          await wait(780);
+          multNodes.forEach(function (n) {
+            n.classList.remove("scatter-zoom", "x1-shattered", "x8-spotlight");
+          });
+          openFreeSpinsIntro();
+          return;
+        }
+
+        let spinPlan = null;
+        if (!isFree) {
+          const curBal = isRealMode && spgBridge ? Number(spgBridge.getRealBalance() || 0) : Number(state.balance || 0);
+          spinPlan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === "function")
+            ? spgBridge.planNormalRoundOutcome(bet, { isReal: isRealMode, balance: curBal, postBetDeducted: true })
+            : {
+                shouldWin: Math.random() < 0.82,
+                isBigWin: Math.random() < 0.25,
+                targetPayout: Number((bet * (1.4 + Math.random() * 2.2)).toFixed(2)),
+                maxAllowedTotalReturn: 999999
+              };
+        }
+        const plannedSteps = spinPlan && spinPlan.shouldWin
+          ? (spinPlan.isBigWin ? (Math.random() < 0.5 ? 3 : 2) : (Math.random() < 0.35 ? 2 : 1))
+          : 0;
+
+        let consecutiveMatches = 0;
+        let tumbleStepIndex = 0;
+        let spinTotalWin = 0;
+
+        while (true) {
+          let stepWin = 0;
+          if (!isFree && spinPlan) {
+            if (!spinPlan.shouldWin || tumbleStepIndex >= plannedSteps) {
+              stepWin = 0;
+            } else if (tumbleStepIndex + 1 >= plannedSteps) {
+              stepWin = Number(Math.max(0, spinPlan.targetPayout - spinTotalWin).toFixed(2));
+            } else {
+              const part = spinPlan.isBigWin ? (0.34 + Math.random() * 0.20) : (0.45 + Math.random() * 0.20);
+              stepWin = Number(Math.max(0.1, (spinPlan.targetPayout - spinTotalWin) * part).toFixed(2));
+            }
+            if (isRealMode) {
+              const room = Math.max(0, Number((spinPlan.maxAllowedTotalReturn - spinTotalWin).toFixed(2)));
+              stepWin = Math.min(stepWin, room);
+            }
+          } else {
+            stepWin = computePacedWinAmount(bet, currentMult(), isFree, tumbleStepIndex);
+            if (isFree && !isRealMode && tumbleStepIndex === 0 && stepWin <= 0 && Math.random() < 0.80) {
+              stepWin = Number((bet * (1.2 + Math.random() * 1.8)).toFixed(2));
+            }
+            if (isRealMode && spgBridge) {
+              const liveBal = Number(spgBridge.getRealBalance() || 0);
+              const room = Math.max(0, Number((495.5 - liveBal - state.freeSpinTotalWin).toFixed(2)));
+              stepWin = Math.min(stepWin, room);
+            }
+          }
+          if (stepWin <= 0.05) {
+            if (consecutiveMatches === 0) {
+              renderBoard(new Set(), false);
+            }
+            break;
+          }
+
+          consecutiveMatches++;
+          const activeStepMult = getSequentialLadderMultiplier(isFree, consecutiveMatches);
+          setMultiplierFromValue(activeStepMult);
+          if (consecutiveMatches > 1) {
+            flashMultiplier(activeStepMult);
+          }
+
+          const matchedSet = pickWinningCellsForDisplay(stepWin, bet);
+          spinTotalWin = Number((spinTotalWin + stepWin).toFixed(2));
+
+          if (isFree) {
+            state.freeSpinTotalWin = Number((state.freeSpinTotalWin + stepWin).toFixed(2));
+            state.lastWin = state.freeSpinTotalWin;
+          } else {
+            state.lastWin = spinTotalWin;
+          }
+          updateReadouts();
+          audio.playCoinTally(consecutiveMatches);
+
+          renderBoard(matchedSet, false);
+          bannerEl.innerHTML = 'WIN <span class="gold-num">' + fmtPlainNum(stepWin) + "</span> (x" + activeStepMult + ")";
+          await wait(state.turbo ? 170 : 340);
+
+          boardEl.classList.add("tremor");
+          renderBoard(matchedSet, true);
+          await wait(state.turbo ? 120 : 230);
+
+          boardEl.classList.remove("tremor");
+          audio.playRealisticGunshot();
+          triggerBulletShatterFX(matchedSet, state.turbo);
+          await wait(state.turbo ? 110 : 210);
+
+          const morphingSet = new Set();
+          for (let c = 0; c < COL_COUNTS.length; c++) {
+            const nextCol = [];
+            for (let r = 0; r < COL_COUNTS[c]; r++) {
+              const key = c + "," + r;
+              const cell = state.grid[c][r];
+              if (cell.type === "SCATTER") {
+                nextCol.push(Object.assign({}, cell, { anim: "" }));
+              } else if (matchedSet.has(key)) {
+                if (cell.framed) {
+                  nextCol.push({ type: "WILD", framed: false, shimmerRot: "0deg", shimmerDur: "1.2s", anim: "cascade-in" });
+                } else {
+                  const nc = createCell(c);
+                  nc.anim = "cascade-in";
+                  nextCol.push(nc);
+                }
+              } else {
+                nextCol.push(Object.assign({}, cell, { anim: "" }));
+              }
+            }
+            state.grid[c] = nextCol.slice(0, COL_COUNTS[c]);
+            state.grid[c].forEach(function (item, idx) {
+              if (item.type === "WILD" && matchedSet.has(c + "," + idx)) {
+                morphingSet.add(c + "," + idx);
+              }
+            });
+          }
+
+          renderBoard(new Set(), false, morphingSet);
+          audio.playReelStopTick(2);
+          await wait(state.turbo ? 150 : 300);
+
+          tumbleStepIndex++;
+          if (!isFree && spinPlan) {
+            if (tumbleStepIndex >= plannedSteps || spinTotalWin >= spinPlan.targetPayout - 0.05) {
+              break;
+            }
+          } else if (!shouldContinueTumbleInSpin(isFree, consecutiveMatches)) {
+            break;
+          }
+        }
+
+        if (spinTotalWin > 0) {
+          if (!isFree) {
+            if (isRealMode) {
+              spgBridge.creditRealWin(
+                spinTotalWin,
+                "Wild Bounty Showdown Win",
+                `${bet.toFixed(2)} Bet`
+              );
+              state.balance = Number(spgBridge.getRealBalance()) || 0;
+            } else {
+              state.balance = Number((state.balance + spinTotalWin).toFixed(2));
+            }
+            if (spinTotalWin >= Math.max(25, bet * 12)) {
+              state.postBigWinCooldown = 12;
+            }
+          }
+          updateReadouts();
+          bannerEl.innerHTML = 'TOTAL WIN <span class="gold-num">' + fmtPlainNum(spinTotalWin) + "</span>";
+          if (spinTotalWin >= Math.max(25, bet * 12)) {
+            await playBigWinPlaqueAnimation(spinTotalWin);
+          }
+        }
+      } catch (err) {
+        console.error("Spin error:", err);
+        renderBoard(new Set(), false);
+      } finally {
+        if (boardEl) boardEl.classList.remove("tremor");
+        state.spinning = false;
+        if (state.inFreeSpinMode) {
+          await handleFreeSpinStepFinished();
+        } else {
+          state.multIdx = 0;
+          updateMultiplierUI();
+          if (state.autoLeft > 0) {
+            state.autoLeft--;
+            updateSpinBtnUI();
+            if (state.autoLeft > 0) {
+              setTimeout(function () {
+                if (!state.spinning && state.autoLeft > 0 && !state.inFreeSpinMode) {
+                  runSpin(false);
+                }
+              }, state.turbo ? 140 : 300);
+            } else {
+              showToast("Auto Spin completed");
+            }
+          } else {
+            updateSpinBtnUI();
+          }
+        }
+      }
+    }
+
+    function openFreeSpinsIntro() {
+      state.autoLeft = 0;
+      updateSpinBtnUI();
+      document.getElementById("overlay-fs-intro").classList.add("open");
+    }
+
+    async function startTenFreeSpins() {
+      document.getElementById("overlay-fs-intro").classList.remove("open");
+      state.inFreeSpinMode = true;
+      state.freeSpinsLeft = 10;
+      state.freeSpinTotalWin = 0;
+      state.lastWin = 0;
+      state.multIdx = BASE_MULT_STEPS.indexOf(8);
+      document.getElementById("game-shell").classList.add("free-spin-mode");
+      const fsBar = document.getElementById("fs-counter-bar");
+      fsBar.classList.add("active");
+      document.getElementById("fs-label-text").textContent = "FREE SPINS LEFT:";
+      document.getElementById("fs-rem-num").textContent = "10";
+      updateReadouts();
+      updateMultiplierUI();
+      updateSpinBtnUI();
+      await wait(450);
+      runSpin(false);
+    }
+
+    async function handleFreeSpinStepFinished() {
+      state.freeSpinsLeft--;
+      const fsLabel = document.getElementById("fs-label-text");
+      const fsNum = document.getElementById("fs-rem-num");
+      if (state.freeSpinsLeft > 1) {
+        fsLabel.textContent = "FREE SPINS LEFT:";
+        fsNum.textContent = String(state.freeSpinsLeft);
+        await wait(state.turbo ? 240 : 500);
+        runSpin(false);
+      } else if (state.freeSpinsLeft === 1) {
+        fsLabel.textContent = "FINAL FREE SPIN";
+        fsNum.textContent = "1";
+        await wait(state.turbo ? 240 : 500);
+        runSpin(false);
+      } else {
+        if (state.freeSpinTotalWin <= 0) {
+          const fallbackBonus = Number((currentBet() * 4).toFixed(2));
+          if (isRealMode && spgBridge) {
+            const room = Math.max(0, Number((495.5 - Number(spgBridge.getRealBalance() || 0)).toFixed(2)));
+            state.freeSpinTotalWin = Math.min(fallbackBonus, room);
+          } else {
+            state.freeSpinTotalWin = fallbackBonus;
+          }
+        }
+        audio.playThreeSecondScatterDrama(true);
+        document.getElementById("fs-final-win-num").textContent = fmtPlainNum(state.freeSpinTotalWin);
+        document.getElementById("overlay-fs-outro").classList.add("open");
+      }
+    }
+
+    function collectFreeSpinsReward() {
+      document.getElementById("overlay-fs-outro").classList.remove("open");
+      if (isRealMode) {
+        if (state.freeSpinTotalWin > 0) {
+          spgBridge.creditRealWin(
+            state.freeSpinTotalWin,
+            "Wild Bounty Free Spins",
+            "10 Free Spins Bonus"
+          );
+        }
+        state.balance = Number(spgBridge.getRealBalance()) || 0;
+      } else {
+        state.balance = Number((state.balance + state.freeSpinTotalWin).toFixed(2));
+      }
+      state.lastWin = state.freeSpinTotalWin;
+      state.inFreeSpinMode = false;
+      state.freeSpinsLeft = 0;
+      state.multIdx = 0;
+      document.getElementById("game-shell").classList.remove("free-spin-mode");
+      document.getElementById("fs-counter-bar").classList.remove("active");
+      document.getElementById("win-banner-text").innerHTML = 'TOTAL WIN <span class="gold-num">' + fmtPlainNum(state.freeSpinTotalWin) + "</span>";
+      updateReadouts();
+      updateMultiplierUI();
+      updateSpinBtnUI();
+      audio.playCoinTally(4);
+    }
+
+    function initGame() {
+      if (isRealMode) {
+        state.balance = Number(spgBridge.getRealBalance()) || 0;
+        if (spgBridge.subscribeBalance) {
+          spgBridge.subscribeBalance(function (newBal) {
+            if (!state.spinning && !state.inFreeSpinMode) {
+              state.balance = Number(newBal) || 0;
+              updateReadouts();
+            }
+          });
+        }
+      }
+      updateClock();
+      setInterval(updateClock, 30000);
+      buildInitialBoard();
+      renderBoard();
+      resizeFxCanvas();
+      window.addEventListener("resize", resizeFxCanvas);
+      updateReadouts();
+      updateMultiplierUI();
+      updateSpinBtnUI();
+
+      const openModal = function (id) {
+        audio.playClick();
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      };
+      const closeModal = function (id) {
+        audio.playClick();
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      };
+
+      document.querySelectorAll("[data-close]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          closeModal(btn.dataset.close);
+        });
+      });
+      document.querySelectorAll(".modal-overlay").forEach(function (ov) {
+        ov.addEventListener("click", function (e) {
+          if (e.target === ov) closeModal(ov.id);
+        });
+      });
+
+      const soundBtn = document.getElementById("btn-sound");
+      soundBtn.addEventListener("click", function () {
+        audio.muted = !audio.muted;
+        soundBtn.textContent = audio.muted ? "🔇" : "🔊";
+        if (!audio.muted) audio.playClick();
+        showToast(audio.muted ? "Sound muted" : "Sound enabled");
+      });
+
+      const turboBtn = document.getElementById("btn-turbo");
+      turboBtn.addEventListener("click", function () {
+        audio.playClick();
+        state.turbo = !state.turbo;
+        turboBtn.classList.toggle("active-turbo", state.turbo);
+        showToast(state.turbo ? "Turbo Spin ON" : "Turbo Spin OFF");
+      });
+
+      document.getElementById("btn-spin").addEventListener("click", function () {
+        if (state.inFreeSpinMode) return;
+        if (state.autoLeft > 0) {
+          audio.playClick();
+          state.autoLeft = 0;
+          updateSpinBtnUI();
+          showToast("Auto Spin stopped");
+          return;
+        }
+        runSpin(false);
+      });
+
+      document.getElementById("btn-bet-minus").addEventListener("click", function () {
+        if (state.spinning || state.inFreeSpinMode) return;
+        audio.playClick();
+        if (state.betIdx > 0) {
+          state.betIdx--;
+          updateReadouts();
+        } else {
+          showToast("Minimum bet ৳1.20");
+        }
+      });
+
+      document.getElementById("btn-bet-plus").addEventListener("click", function () {
+        if (state.spinning || state.inFreeSpinMode) return;
+        audio.playClick();
+        if (state.betIdx < BET_OPTIONS.length - 1) {
+          state.betIdx++;
+          updateReadouts();
+        } else {
+          showToast("Maximum bet ৳36.00");
+        }
+      });
+
+      const renderBetChoices = function () {
+        const grid = document.getElementById("bet-choices");
+        grid.innerHTML = "";
+        BET_OPTIONS.forEach(function (val, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-pill" + (idx === state.betIdx ? " selected" : "");
+          btn.textContent = fmtMoney(val);
+          btn.addEventListener("click", function () {
+            audio.playClick();
+            state.betIdx = idx;
+            renderBetChoices();
+          });
+          grid.appendChild(btn);
+        });
+      };
+
+      document.getElementById("pill-bet").addEventListener("click", function () {
+        if (state.spinning || state.inFreeSpinMode) return;
+        renderBetChoices();
+        openModal("modal-bet");
+      });
+
+      document.getElementById("btn-confirm-bet").addEventListener("click", function () {
+        updateReadouts();
+        closeModal("modal-bet");
+        showToast("Bet set to " + fmtMoney(currentBet()));
+      });
+
+      document.getElementById("btn-auto").addEventListener("click", function () {
+        if (state.inFreeSpinMode) return;
+        if (state.autoLeft > 0) {
+          audio.playClick();
+          state.autoLeft = 0;
+          updateSpinBtnUI();
+          showToast("Auto Spin stopped");
+          return;
+        }
+        if (state.spinning) return;
+        openModal("modal-auto");
+      });
+
+      document.querySelectorAll("#auto-choices .opt-pill").forEach(function (pill) {
+        pill.addEventListener("click", function () {
+          audio.playClick();
+          document.querySelectorAll("#auto-choices .opt-pill").forEach(function (p) {
+            p.classList.remove("selected");
+          });
+          pill.classList.add("selected");
+          state.selectedAuto = Number(pill.dataset.count);
+        });
+      });
+
+      document.getElementById("btn-start-auto").addEventListener("click", function () {
+        closeModal("modal-auto");
+        state.autoLeft = state.selectedAuto;
+        updateSpinBtnUI();
+        runSpin(false);
+      });
+
+      document.getElementById("btn-buy-feature").addEventListener("click", function () {
+        if (state.spinning || state.inFreeSpinMode) return;
+        updateReadouts();
+        openModal("modal-feature");
+      });
+
+      document.getElementById("btn-confirm-feature").addEventListener("click", function () {
+        closeModal("modal-feature");
+        runSpin(true);
+      });
+
+      document.getElementById("btn-start-fs").addEventListener("click", function () {
+        audio.playClick();
+        startTenFreeSpins();
+      });
+
+      document.getElementById("btn-collect-fs").addEventListener("click", function () {
+        audio.playClick();
+        collectFreeSpinsReward();
+      });
+
+      document.getElementById("btn-menu").addEventListener("click", function () {
+        openModal("modal-menu");
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initGame);
+    } else {
+      initGame();
+    }
+  </script>
+</body>
+</html>

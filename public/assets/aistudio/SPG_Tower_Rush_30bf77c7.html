@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPG Tower Rush — Lunar Crane Stacker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* Base Luxury Dark-Black & Metallic-Gold Theme */
+        :root {
+            --bg-obsidian: #06070a;
+            --bg-panel: #0e1117;
+            --bg-panel-elevated: #151922;
+            --gold-bright: #fde047;
+            --gold-main: #eab308;
+            --gold-mid: #ca8a04;
+            --gold-bronze: #92400e;
+            --gold-dark: #451a03;
+            --border-gold: rgba(234, 179, 8, 0.34);
+            --border-gold-strong: rgba(253, 224, 71, 0.72);
+            --text-primary: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-obsidian);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Subtle Metallic Gold Shimmer Accent */
+        @keyframes goldShimmer {
+            0% { background-position: -220% center; }
+            100% { background-position: 220% center; }
+        }
+
+        .gold-shimmer-text {
+            background: linear-gradient(
+                105deg,
+                #ca8a04 0%,
+                #fef08a 24%,
+                #eab308 48%,
+                #fef9c3 62%,
+                #a16207 82%,
+                #eab308 100%
+            );
+            background-size: 240% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: goldShimmer 4.5s linear infinite;
+        }
+
+        .gold-shimmer-border {
+            position: relative;
+        }
+
+        .gold-shimmer-border::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1px;
+            background: linear-gradient(
+                115deg,
+                rgba(234, 179, 8, 0.15) 15%,
+                rgba(254, 240, 138, 0.65) 50%,
+                rgba(234, 179, 8, 0.15) 85%
+            );
+            background-size: 220% 220%;
+            animation: goldShimmer 5s linear infinite;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+        }
+
+        /* Main App Shell */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100dvh;
+            max-width: 1120px;
+            margin: 0 auto;
+            background: radial-gradient(circle at 50% 0%, rgba(202, 138, 4, 0.08), transparent 55%), var(--bg-obsidian);
+            overflow: hidden;
+        }
+
+        /* Compact Header */
+        .top-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding: 0.45rem 0.75rem;
+            background: linear-gradient(180deg, rgba(21, 25, 34, 0.96), rgba(10, 13, 19, 0.96));
+            border-bottom: 1px solid var(--border-gold);
+            z-index: 20;
+            flex-shrink: 0;
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            min-width: 0;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #fde047, #ca8a04 55%, #78350f);
+            color: #090a0f;
+            font-weight: 900;
+            font-size: 0.72rem;
+            letter-spacing: -0.03em;
+            box-shadow: 0 0 14px rgba(234, 179, 8, 0.35);
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            font-weight: 900;
+            font-size: clamp(0.88rem, 2.5vw, 1.12rem);
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .balance-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.32rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--border-gold);
+            font-size: clamp(0.75rem, 2vw, 0.88rem);
+            white-space: nowrap;
+        }
+
+        .icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 0.55rem;
+            border-radius: 9px;
+            background: rgba(21, 25, 34, 0.95);
+            border: 1px solid var(--border-gold);
+            color: #fde047;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--border-gold-strong);
+            background: rgba(30, 36, 49, 0.98);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Telemetry Strip */
+        .telemetry-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.4rem;
+            padding: 0.4rem 0.75rem;
+            background: rgba(9, 11, 16, 0.92);
+            border-bottom: 1px solid rgba(234, 179, 8, 0.18);
+            flex-shrink: 0;
+        }
+
+        .telemetry-card {
+            background: linear-gradient(180deg, rgba(22, 27, 38, 0.9), rgba(12, 15, 22, 0.95));
+            border: 1px solid rgba(234, 179, 8, 0.24);
+            border-radius: 10px;
+            padding: 0.3rem 0.55rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 0;
+        }
+
+        .telemetry-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+        }
+
+        .telemetry-value {
+            font-size: clamp(0.82rem, 2.3vw, 1.02rem);
+            font-weight: 800;
+            color: #fef08a;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Middle Arena: Left Ladder + Canvas Stage */
+        .arena-row {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+            gap: 0.45rem;
+            padding: 0.45rem 0.6rem;
+        }
+
+        /* Scrollable STEPS Multiplier Ladder */
+        .ladder-panel {
+            width: clamp(86px, 22vw, 128px);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(180deg, rgba(16, 20, 29, 0.96), rgba(9, 12, 18, 0.98));
+            border: 1px solid var(--border-gold);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .ladder-header {
+            padding: 0.38rem 0.45rem;
+            text-align: center;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: #fde047;
+            background: rgba(234, 179, 8, 0.1);
+            border-bottom: 1px solid rgba(234, 179, 8, 0.24);
+            flex-shrink: 0;
+        }
+
+        .ladder-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 0.32rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(234, 179, 8, 0.45) rgba(15, 23, 42, 0.5);
+        }
+
+        .ladder-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .ladder-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.45);
+            border-radius: 999px;
+        }
+
+        .ladder-scroll::-webkit-scrollbar-thumb {
+            background: rgba(234, 179, 8, 0.5);
+            border-radius: 999px;
+        }
+
+        .ladder-step {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.25rem;
+            padding: 0.28rem 0.42rem;
+            border-radius: 7px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            background: rgba(20, 25, 36, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            color: #cbd5e1;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+        }
+
+        .ladder-step .step-idx {
+            font-size: 0.6rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .ladder-step .step-mult {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ladder-step.cleared {
+            background: rgba(202, 138, 4, 0.2);
+            border-color: rgba(250, 204, 21, 0.45);
+            color: #fde047;
+        }
+
+        .ladder-step.cleared .step-idx {
+            color: #facc15;
+        }
+
+        .ladder-step.next-active {
+            background: linear-gradient(90deg, rgba(234, 179, 8, 0.34), rgba(253, 224, 71, 0.18));
+            border-color: #fde047;
+            color: #ffffff;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.28);
+            transform: scale(1.02);
+        }
+
+        .ladder-step.next-active .step-idx {
+            color: #fef08a;
+            font-weight: 800;
+        }
+
+        /* Canvas Stage */
+        .stage-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 0;
+            height: 100%;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-gold);
+            background: #04060c;
+            cursor: pointer;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .stage-hud-top {
+            position: absolute;
+            top: 0.5rem;
+            left: 0.55rem;
+            right: 0.55rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            pointer-events: none;
+            z-index: 6;
+        }
+
+        .stage-pill {
+            padding: 0.24rem 0.55rem;
+            border-radius: 999px;
+            background: rgba(6, 9, 15, 0.76);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            backdrop-filter: blur(6px);
+            font-size: 0.66rem;
+            font-weight: 700;
+            color: #fef08a;
+            letter-spacing: 0.04em;
+            white-space: nowrap;
+        }
+
+        .toast-banner {
+            position: absolute;
+            top: 2.3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.32rem 0.8rem;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid #fde047;
+            color: #fef08a;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 8;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+        }
+
+        .toast-banner.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(2px);
+        }
+
+        /* Bottom Control Dock */
+        .control-dock {
+            flex-shrink: 0;
+            background: linear-gradient(180deg, rgba(16, 20, 29, 0.97), rgba(8, 10, 15, 0.99));
+            border-top: 1px solid var(--border-gold);
+            padding: 0.45rem 0.7rem 0.55rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.42rem;
+            z-index: 20;
+        }
+
+        .dock-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.45rem;
+        }
+
+        .diff-group {
+            display: inline-flex;
+            background: rgba(8, 11, 17, 0.95);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            border-radius: 10px;
+            padding: 2px;
+            gap: 2px;
+        }
+
+        .diff-btn {
+            padding: 0.32rem 0.65rem;
+            border-radius: 8px;
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            font-size: 0.7rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+
+        .diff-btn.active {
+            background: linear-gradient(135deg, #fde047, #ca8a04);
+            color: #090a0f;
+            box-shadow: 0 0 10px rgba(250, 204, 21, 0.32);
+        }
+
+        .bet-controls-wrap {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .stepper-btn {
+            min-width: 34px;
+            height: 32px;
+            padding: 0 0.45rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-gold);
+            background: rgba(22, 27, 38, 0.95);
+            color: #fde047;
+            font-weight: 800;
+            font-size: 0.76rem;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .stepper-btn:hover:not(:disabled) {
+            border-color: #fde047;
+            background: rgba(34, 41, 56, 0.98);
+        }
+
+        .stepper-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .bet-input {
+            width: 72px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            background: rgba(6, 9, 15, 0.95);
+            color: #fef08a;
+            text-align: center;
+            font-weight: 800;
+            font-size: 0.82rem;
+            outline: none;
+        }
+
+        .bet-input:focus {
+            border-color: #fde047;
+            box-shadow: 0 0 0 2px rgba(253, 224, 71, 0.22);
+        }
+
+        .preset-btn {
+            height: 30px;
+            padding: 0 0.5rem;
+            border-radius: 7px;
+            border: 1px solid rgba(234, 179, 8, 0.26);
+            background: rgba(16, 20, 29, 0.9);
+            color: #cbd5e1;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .preset-btn:hover:not(:disabled) {
+            border-color: #fde047;
+            color: #fde047;
+        }
+
+        .preset-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Action Row: Drop/Start, Hold to Autoplay, Bright Yellow Cashout */
+        .dock-action-row {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr 1.2fr;
+            gap: 0.45rem;
+        }
+
+        .primary-drop-btn {
+            height: 44px;
+            border-radius: 11px;
+            border: 1px solid #fef08a;
+            background: linear-gradient(135deg, #fde047 0%, #eab308 55%, #b45309 100%);
+            color: #090a0f;
+            font-weight: 900;
+            font-size: clamp(0.76rem, 2.1vw, 0.9rem);
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(234, 179, 8, 0.35);
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        .primary-drop-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .primary-drop-btn:active {
+            transform: scale(0.97);
+        }
+
+        .autoplay-hold-btn {
+            height: 44px;
+            border-radius: 11px;
+            border: 1px solid rgba(250, 204, 21, 0.65);
+            background: linear-gradient(180deg, rgba(30, 36, 50, 0.96), rgba(14, 18, 27, 0.98));
+            color: #fef08a;
+            font-weight: 800;
+            font-size: clamp(0.68rem, 1.8vw, 0.8rem);
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            box-shadow: inset 0 1px 0 rgba(254, 240, 138, 0.2);
+            transition: all 0.12s ease;
+        }
+
+        .autoplay-hold-btn.holding {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #090a0f;
+            border-color: #fef9c3;
+            transform: scale(0.98);
+        }
+
+        /* Bright Yellow Cashout with Crisp Black Text */
+        .cashout-btn {
+            height: 44px;
+            border-radius: 11px;
+            border: 1px solid #fef9c3;
+            background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+            color: #050608;
+            font-weight: 900;
+            font-size: clamp(0.72rem, 1.9vw, 0.84rem);
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.12;
+            box-shadow: 0 4px 18px rgba(250, 204, 21, 0.42);
+            transition: transform 0.1s ease, opacity 0.15s ease, filter 0.15s ease;
+        }
+
+        .cashout-btn:hover:not(:disabled) {
+            filter: brightness(1.05);
+        }
+
+        .cashout-btn:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .cashout-btn:disabled {
+            opacity: 0.36;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .cashout-sub {
+            font-size: 0.66rem;
+            font-weight: 900;
+            color: #050608;
+        }
+
+        /* Modals (You Lost Crane-Drop Modal & Rules Modal) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 8, 0.82);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 410px;
+            background: linear-gradient(180deg, #161b26 0%, #0b0e14 100%);
+            border: 1px solid rgba(250, 204, 21, 0.65);
+            border-radius: 18px;
+            padding: 1.15rem 1.2rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 28px rgba(234, 179, 8, 0.22);
+            text-align: center;
+        }
+
+        /* Animated Crane & Block Drop Preview inside 'You Lost' Modal */
+        .crane-drop-preview {
+            position: relative;
+            width: 100%;
+            height: 132px;
+            margin: 0.65rem auto 0.8rem;
+            border-radius: 12px;
+            background: radial-gradient(circle at 50% 15%, rgba(250, 204, 21, 0.14), rgba(6, 9, 16, 0.96) 72%);
+            border: 1px solid rgba(234, 179, 8, 0.3);
+            overflow: hidden;
+        }
+
+        @keyframes hookDrop {
+            0%, 16% { transform: translateY(0px); }
+            52% { transform: translateY(46px); }
+            72% { transform: translateY(42px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes blockFallSpin {
+            0%, 16% {
+                transform: translate(-50%, 0px) rotate(0deg);
+                opacity: 1;
+            }
+            56% {
+                transform: translate(-50%, 66px) rotate(16deg);
+                opacity: 1;
+            }
+            76% {
+                transform: translate(-50%, 76px) rotate(24deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translate(-50%, 76px) rotate(24deg);
+                opacity: 0;
+            }
+        }
+
+        .preview-cable-wrap {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: hookDrop 2.1s cubic-bezier(0.35, 0, 0.65, 1) infinite;
+        }
+
+        .preview-trolley {
+            width: 38px;
+            height: 9px;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #b45309, #fde047, #b45309);
+            border: 1px solid #fef08a;
+        }
+
+        .preview-wire {
+            width: 2px;
+            height: 30px;
+            background: #fde047;
+        }
+
+        .preview-hook {
+            width: 12px;
+            height: 10px;
+            border: 2px solid #fef08a;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .preview-falling-block {
+            position: absolute;
+            top: 38px;
+            left: 50%;
+            width: 58px;
+            height: 34px;
+            border-radius: 3px;
+            background: linear-gradient(180deg, #eab308, #b45309 65%, #451a03);
+            border: 1.5px solid #fef08a;
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+            animation: blockFallSpin 2.1s cubic-bezier(0.45, 0.05, 0.8, 0.9) infinite;
+        }
+
+        .preview-falling-block::before {
+            content: '';
+            position: absolute;
+            top: -3px;
+            left: -2px;
+            right: -2px;
+            height: 4px;
+            background: #fde047;
+            border-radius: 2px;
+        }
+
+        .preview-lunar-floor {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 14px;
+            background: linear-gradient(180deg, #475569, #1e293b);
+            border-top: 1px solid rgba(250, 204, 21, 0.45);
+        }
+
+        .play-again-btn {
+            width: 100%;
+            height: 44px;
+            border-radius: 11px;
+            border: 1px solid #fef08a;
+            background: linear-gradient(135deg, #fde047 0%, #eab308 60%, #b45309 100%);
+            color: #090a0f;
+            font-weight: 900;
+            font-size: 0.92rem;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(234, 179, 8, 0.35);
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+
+        .play-again-btn:hover {
+            filter: brightness(1.06);
+        }
+
+        .play-again-btn:active {
+            transform: scale(0.98);
+        }
+
+        .rules-list {
+            text-align: left;
+            font-size: 0.78rem;
+            line-height: 1.48;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin: 0.75rem 0 1rem;
+            max-height: 58dvh;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .rules-list li strong {
+            color: #fde047;
+        }
+
+        @media (max-width: 540px) {
+            .preset-btn.extra-preset {
+                display: none;
+            }
+            .bet-input {
+                width: 64px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Compact Header -->
+        <header class="top-header gold-shimmer-border">
+            <div class="brand-mark">
+                <div class="brand-badge">SPG</div>
+                <span class="brand-title gold-shimmer-text">SPG TOWER RUSH</span>
+            </div>
+            <div class="header-right">
+                <div class="balance-pill">
+                    <span style="color:#94a3b8;font-weight:700;">BAL</span>
+                    <span id="balanceDisplay" style="color:#fde047;font-weight:900;">1000.00</span>
+                </div>
+                <button type="button" id="soundToggleBtn" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">SFX ON</button>
+                <button type="button" id="rulesOpenBtn" class="icon-btn" title="Game Rules" aria-label="Game Rules">RULES</button>
+            </div>
+        </header>
+
+        <!-- Telemetry Strip: Bet, Multiplier, Live Cash -->
+        <section class="telemetry-strip" aria-label="Round Telemetry">
+            <div class="telemetry-card">
+                <span class="telemetry-label">Bet</span>
+                <span id="telemetryBet" class="telemetry-value">10.00</span>
+            </div>
+            <div class="telemetry-card">
+                <span class="telemetry-label">Multiplier</span>
+                <span id="telemetryMult" class="telemetry-value">1.00x</span>
+            </div>
+            <div class="telemetry-card">
+                <span class="telemetry-label">Live Cash</span>
+                <span id="telemetryLiveCash" class="telemetry-value">0.00</span>
+            </div>
+        </section>
+
+        <!-- Middle Arena: Left Scrollable STEPS Ladder + Lunar Space Stage -->
+        <main class="arena-row">
+            <aside class="ladder-panel gold-shimmer-border" aria-label="Multiplier Steps">
+                <div class="ladder-header">STEPS</div>
+                <div id="ladderScroll" class="ladder-scroll"></div>
+            </aside>
+
+            <section id="stageWrap" class="stage-wrap gold-shimmer-border" aria-label="Lunar Crane Arena">
+                <canvas id="gameCanvas"></canvas>
+                <div class="stage-hud-top">
+                    <span id="floorBadge" class="stage-pill">FLOOR 0</span>
+                    <span id="phaseBadge" class="stage-pill">READY</span>
+                </div>
+                <div id="toastBanner" class="toast-banner"></div>
+            </section>
+        </main>
+
+        <!-- Bottom Control Dock -->
+        <footer class="control-dock">
+            <div class="dock-top-row">
+                <div class="diff-group" role="group" aria-label="Difficulty Mode">
+                    <button type="button" class="diff-btn active" data-mode="EASY">EASY</button>
+                    <button type="button" class="diff-btn" data-mode="MEDIUM">MEDIUM</button>
+                    <button type="button" class="diff-btn" data-mode="HARD">HARD</button>
+                </div>
+
+                <div class="bet-controls-wrap">
+                    <button type="button" id="betMinusBtn" class="stepper-btn" aria-label="Decrease Bet by 5">-5</button>
+                    <input type="number" id="betInput" class="bet-input" min="5" step="1" value="10" aria-label="Bet Amount">
+                    <button type="button" id="betPlusBtn" class="stepper-btn" aria-label="Increase Bet by 5">+5</button>
+                    <button type="button" class="preset-btn" data-bet="5">5</button>
+                    <button type="button" class="preset-btn" data-bet="10">10</button>
+                    <button type="button" class="preset-btn extra-preset" data-bet="25">25</button>
+                    <button type="button" class="preset-btn extra-preset" data-bet="50">50</button>
+                </div>
+            </div>
+
+            <div class="dock-action-row">
+                <button type="button" id="dropActionBtn" class="primary-drop-btn">START / DROP</button>
+                <button type="button" id="autoplayHoldBtn" class="autoplay-hold-btn">HOLD TO AUTOPLAY</button>
+                <button type="button" id="cashoutBtn" class="cashout-btn" disabled>
+                    <span>CASHOUT</span>
+                    <span id="cashoutAmountText" class="cashout-sub">0.00</span>
+                </button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 'You Lost' Crane-Drop Modal -->
+    <div id="lostModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="lostModalTitle">
+        <div class="modal-card">
+            <div style="font-size:0.68rem;font-weight:800;letter-spacing:0.1em;color:#eab308;text-transform:uppercase;">SPG TOWER RUSH</div>
+            <h2 id="lostModalTitle" class="gold-shimmer-text" style="font-size:1.55rem;font-weight:900;margin-top:0.15rem;">You Lost</h2>
+            <p id="lostReasonText" style="font-size:0.8rem;color:#cbd5e1;margin-top:0.25rem;">The block missed the tower and fell to the lunar surface.</p>
+
+            <div class="crane-drop-preview" aria-hidden="true">
+                <div class="preview-cable-wrap">
+                    <div class="preview-trolley"></div>
+                    <div class="preview-wire"></div>
+                    <div class="preview-hook"></div>
+                </div>
+                <div class="preview-falling-block"></div>
+                <div class="preview-lunar-floor"></div>
+            </div>
+
+            <button type="button" id="playAgainBtn" class="play-again-btn">PLAY AGAIN</button>
+        </div>
+    </div>
+
+    <!-- Rules Modal -->
+    <div id="rulesModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="rulesModalTitle">
+        <div class="modal-card" style="text-align:left;">
+            <div class="flex items-center justify-between">
+                <h2 id="rulesModalTitle" class="gold-shimmer-text" style="font-size:1.15rem;font-weight:900;">SPG TOWER RUSH — RULES</h2>
+                <button type="button" id="rulesCloseBtn" class="icon-btn">CLOSE</button>
+            </div>
+            <ul class="rules-list">
+                <li><strong>Objective:</strong> Stack boxy single-story gold-and-bronze building blocks on the lunar launchpad to climb multipliers and press <strong>CASHOUT</strong> before losing.</li>
+                <li><strong>Payout Formula:</strong> <strong>Live Cash = Bet &times; Current Multiplier</strong>. Cashing out adds <strong>Balance + Live Cash</strong>. Once at least 1 floor is stacked, <strong>CASHOUT</strong> becomes active.</li>
+                <li><strong>Crane Release:</strong> The overhead crane moves along a pendular arc across the upper lunar sky with velocity tilt. Tap the arena, press <strong>START / DROP</strong>, or press <strong>Space</strong> to release the cable and drop straight down with zero horizontal drift mid-fall.</li>
+                <li><strong>No Slicing or Shrinking:</strong> Blocks keep their full boxy building dimensions. If a block misses alignment or triggers a collapse, it tips and falls all the way to the lunar surface, opening the <strong>You Lost</strong> popup.</li>
+                <li><strong>Difficulty Ladders:</strong> <strong>EASY</strong> runs from <strong>1.01x</strong> up to <strong>500.00x</strong>; <strong>MEDIUM</strong> runs from <strong>1.17x</strong> up to <strong>1700.00x</strong>; <strong>HARD</strong> runs from <strong>1.95x</strong> through <strong>22.00x+</strong> up to <strong>128,000.00x</strong> with rare occasional <strong>43x–64x</strong> peak windows and <strong>128,000.00x</strong> kept practically unreachable.</li>
+                <li><strong>Hold to Autoplay:</strong> Press and hold <strong>HOLD TO AUTOPLAY</strong> to automatically start rounds and drop blocks until released or balance is insufficient.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =========================================================================
+             * 1. CONSTANTS & DIFFICULTY MULTIPLIER LADDERS
+             * ========================================================================= */
+            const MIN_BET = 5;
+            const DEFAULT_BET = 10;
+            const INITIAL_BALANCE = 1000;
+
+            // Single-story boxy building proportions matching the screen recording
+            const BLOCK_WIDTH = 92;
+            const BLOCK_HEIGHT = 56;
+            const FLOOR_PITCH = 56; // Exact height step per floor so blocks sit flush
+
+            const MODE_CONFIG = {
+                EASY: {
+                    id: 'EASY',
+                    start: 1.01,
+                    max: 500.00,
+                    steps: 140,
+                    swingSpeed: 1.35,
+                    swingAmpRatio: 0.34,
+                    dropSpeed: 760
+                },
+                MEDIUM: {
+                    id: 'MEDIUM',
+                    start: 1.17,
+                    max: 1700.00,
+                    steps: 160,
+                    swingSpeed: 1.75,
+                    swingAmpRatio: 0.38,
+                    dropSpeed: 880
+                },
+                HARD: {
+                    id: 'HARD',
+                    start: 1.95,
+                    max: 128000.00,
+                    steps: 190,
+                    swingSpeed: 2.2,
+                    swingAmpRatio: 0.42,
+                    dropSpeed: 1020
+                }
+            };
+
+            /**
+             * Generates the multiplier ladder array for a difficulty mode.
+             * Floor index 0 is before the 1st floor is stacked (1.00x baseline).
+             * ladder[floorNumber] (1-based floorNumber) gives the multiplier achieved upon stacking that floor.
+             */
+            function buildLadder(modeKey) {
+                const cfg = MODE_CONFIG[modeKey];
+                const ladder = [1.00];
+
+                if (modeKey === 'EASY') {
+                    // Starts at 1.01x and climbs smoothly up to 500.00x
+                    const total = cfg.steps;
+                    for (let i = 1; i <= total; i++) {
+                        const t = (i - 1) / (total - 1);
+                        const val = cfg.start * Math.pow(cfg.max / cfg.start, Math.pow(t, 1.12));
+                        ladder.push(Number(val.toFixed(2)));
+                    }
+                    ladder[ladder.length - 1] = 500.00;
+                } else if (modeKey === 'MEDIUM') {
+                    // Starts at 1.17x and climbs up to 1700.00x
+                    const total = cfg.steps;
+                    for (let i = 1; i <= total; i++) {
+                        const t = (i - 1) / (total - 1);
+                        const val = cfg.start * Math.pow(cfg.max / cfg.start, Math.pow(t, 1.16));
+                        ladder.push(Number(val.toFixed(2)));
+                    }
+                    ladder[ladder.length - 1] = 1700.00;
+                } else {
+                    // HARD: Starts at 1.95x through 22.00x+ up to 128,000.00x
+                    // Includes structured steps around 22x, rare 43x-64x windows, and top cap 128,000.00x
+                    const total = cfg.steps;
+                    for (let i = 1; i <= total; i++) {
+                        const t = (i - 1) / (total - 1);
+                        let val;
+                        if (t < 0.45) {
+                            // 1.95x -> ~22.00x
+                            const p = t / 0.45;
+                            val = 1.95 * Math.pow(22.00 / 1.95, Math.pow(p, 1.08));
+                        } else if (t < 0.72) {
+                            // ~22.00x -> ~64.00x rare peak band
+                            const p = (t - 0.45) / 0.27;
+                            val = 22.00 * Math.pow(64.00 / 22.00, Math.pow(p, 1.25));
+                        } else {
+                            // 64.00x -> 128,000.00x steep upper ladder
+                            const p = (t - 0.72) / 0.28;
+                            val = 64.00 * Math.pow(128000.00 / 64.00, Math.pow(p, 1.55));
+                        }
+                        ladder.push(Number(val.toFixed(2)));
+                    }
+                    ladder[ladder.length - 1] = 128000.00;
+                }
+
+                return ladder;
+            }
+
+            const LADDERS = {
+                EASY: buildLadder('EASY'),
+                MEDIUM: buildLadder('MEDIUM'),
+                HARD: buildLadder('HARD')
+            };
+
+            /* =========================================================================
+             * 2. WEB AUDIO API SOUND EFFECTS
+             * ========================================================================= */
+            class SoundEngine {
+                constructor() {
+                    this.ctx = null;
+                    this.muted = false;
+                }
+
+                ensureContext() {
+                    if (this.muted) return null;
+                    try {
+                        if (!this.ctx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) {
+                                this.ctx = new AudioCtx();
+                            }
+                        }
+                        if (this.ctx && this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(() => {});
+                        }
+                        return this.ctx;
+                    } catch (err) {
+                        return null;
+                    }
+                }
+
+                playDrop() {
+                    const ctx = this.ensureContext();
+                    if (!ctx) return;
+                    try {
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(520, now);
+                        osc.frequency.exponentialRampToValueAtTime(160, now + 0.14);
+
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.16);
+                    } catch (err) {}
+                }
+
+                playStack(floorIndex) {
+                    const ctx = this.ensureContext();
+                    if (!ctx) return;
+                    try {
+                        const now = ctx.currentTime;
+                        const baseFreq = 260 + Math.min(floorIndex * 18, 420);
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(baseFreq, now);
+                        osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.25, now + 0.09);
+
+                        gain.gain.setValueAtTime(0.11, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.13);
+                    } catch (err) {}
+                }
+
+                playCashout() {
+                    const ctx = this.ensureContext();
+                    if (!ctx) return;
+                    try {
+                        const now = ctx.currentTime;
+                        const notes = [523.25, 659.25, 783.99, 1046.5];
+                        notes.forEach((freq, idx) => {
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'triangle';
+                            const t0 = now + idx * 0.055;
+                            osc.frequency.setValueAtTime(freq, t0);
+                            gain.gain.setValueAtTime(0.1, t0);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(t0);
+                            osc.stop(t0 + 0.19);
+                        });
+                    } catch (err) {}
+                }
+
+                playCollapse() {
+                    const ctx = this.ensureContext();
+                    if (!ctx) return;
+                    try {
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(155, now);
+                        osc.frequency.exponentialRampToValueAtTime(42, now + 0.36);
+
+                        gain.gain.setValueAtTime(0.14, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.4);
+                    } catch (err) {}
+                }
+            }
+
+            const soundEngine = new SoundEngine();
+
+            /* =========================================================================
+             * 3. GRADUAL HOUSE-RECOVERY & ROUND/BET-TIER PACING ALGORITHM
+             * ========================================================================= */
+            const pacingState = {
+                roundCounter: 0,
+                consecutiveWins: 0,
+                houseReserve: 0, // Positive means house gained; negative means player net positive
+                recentPeakCap: 64.0
+            };
+
+            /**
+             * Evaluates whether a newly dropped block should collapse based on:
+             * - Round progression & periodic opportunity windows (every ~15 rounds)
+             * - Bet tier (low bets 5-10 vs higher bets 20+)
+             * - Post-win streak pressure
+             * - Gradual house-recovery balance
+             * - Difficulty mode (EASY / MEDIUM / HARD) & Hard rare 43x-64x peak cap
+             */
+            function evaluateCollapseOutcome(state, nextFloor, nextMult, alignmentDelta) {
+                const maxTolerance = BLOCK_WIDTH * 0.56;
+                const isMissedAlignment = Math.abs(alignmentDelta) > maxTolerance;
+
+                if (isMissedAlignment) {
+                    return { shouldLose: true, reason: 'The block missed the supporting floor and fell.' };
+                }
+
+                const nextCash = Number((state.bet * nextMult).toFixed(2));
+                const plan = state.roundPlan;
+
+                if (isRealMode && spgBridge) {
+                    const liveBal = Number(spgBridge.getRealBalance() || 0);
+                    if (liveBal >= 500 || (liveBal + nextCash) >= 498.5) {
+                        return { shouldLose: true, reason: 'Lunar gravitational surge destabilized the tower.' };
+                    }
+                    if (plan && nextCash > Number(plan.maxAllowedTotalReturn || 0)) {
+                        return { shouldLose: true, reason: 'High-altitude lunar wind destabilized the tower.' };
+                    }
+                }
+
+                if (plan) {
+                    if (!plan.shouldWin) {
+                        return {
+                            shouldLose: true,
+                            reason: state.mode === 'HARD'
+                                ? 'High-risk lunar floor shifted and collapsed.'
+                                : 'The stacked floor lost balance and collapsed to the moon.'
+                        };
+                    }
+                    // Allow safe stacking up to planned target payout (with slight buffer for 1st floor)
+                    const allowedTarget = Math.max(Number(plan.targetPayout || state.bet * 1.25), state.bet * LADDERS[state.mode][1]);
+                    if (nextFloor === 1 || nextCash <= allowedTarget * 1.05) {
+                        return { shouldLose: false, reason: '' };
+                    }
+                    // Beyond planned target payout: risk rises quickly to prevent unbounded streaks
+                    const overRatio = (nextCash - allowedTarget) / Math.max(1, allowedTarget);
+                    const collapseChance = isRealMode
+                        ? Math.min(0.95, 0.52 + overRatio * 0.55)
+                        : Math.min(0.85, 0.25 + overRatio * 0.40);
+                    if (Math.random() < collapseChance) {
+                        return { shouldLose: true, reason: 'Structural tremor broke the upper floor.' };
+                    }
+                    return { shouldLose: false, reason: '' };
+                }
+
+                // Fallback
+                return { shouldLose: nextFloor > 1 && Math.random() < 0.35, reason: 'The stacked floor lost balance and collapsed to the moon.' };
+            }
+
+            /* =========================================================================
+             * 4. GAME STATE & DOM REFERENCES
+             * ========================================================================= */
+            const spgSearch = new URLSearchParams(window.location.search);
+            const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+            const isRealMode = spgSearch.get('mode') === 'real' && !!spgBridge;
+
+            const state = {
+                balance: isRealMode ? spgBridge.getRealBalance() : INITIAL_BALANCE,
+                bet: DEFAULT_BET,
+                mode: 'EASY',
+                floors: 0,
+                currentMultiplier: 1.00,
+                phase: 'IDLE', // 'IDLE' | 'SWINGING' | 'DROPPING' | 'FALLING_LOSS' | 'CASHED_OUT'
+                roundActive: false,
+                roundLostThisTurn: false,
+
+                // Crane & active block physics
+                swingTime: 0,
+                blockX: 0,
+                blockY: 0,
+                blockVx: 0,
+                blockVy: 0,
+                blockAngle: 0,
+                blockVAngle: 0,
+                cableReleased: false,
+
+                // Smooth vertical camera offset (pixels scrolled upward as tower grows)
+                cameraY: 0,
+                targetCameraY: 0,
+
+                // Stacked blocks & falling debris blocks
+                stackedBlocks: [], // { floor, x, y, w, h, tilt }
+                fallingBlocks: [], // { x, y, w, h, vx, vy, angle, vAngle, settled }
+                particles: [],     // { x, y, vx, vy, size, alpha, life, maxLife, color, kind }
+
+                // Autoplay hold state
+                autoplayHolding: false,
+                autoplayTimer: 0,
+
+                // Ambient lunar space objects (initialized on resize)
+                stars: [],
+                dustMotes: [],
+                craters: []
+            };
+
+            const dom = {
+                balanceDisplay: document.getElementById('balanceDisplay'),
+                soundToggleBtn: document.getElementById('soundToggleBtn'),
+                rulesOpenBtn: document.getElementById('rulesOpenBtn'),
+                rulesCloseBtn: document.getElementById('rulesCloseBtn'),
+                rulesModal: document.getElementById('rulesModal'),
+                lostModal: document.getElementById('lostModal'),
+                lostReasonText: document.getElementById('lostReasonText'),
+                playAgainBtn: document.getElementById('playAgainBtn'),
+                telemetryBet: document.getElementById('telemetryBet'),
+                telemetryMult: document.getElementById('telemetryMult'),
+                telemetryLiveCash: document.getElementById('telemetryLiveCash'),
+                ladderScroll: document.getElementById('ladderScroll'),
+                stageWrap: document.getElementById('stageWrap'),
+                canvas: document.getElementById('gameCanvas'),
+                floorBadge: document.getElementById('floorBadge'),
+                phaseBadge: document.getElementById('phaseBadge'),
+                toastBanner: document.getElementById('toastBanner'),
+                betMinusBtn: document.getElementById('betMinusBtn'),
+                betPlusBtn: document.getElementById('betPlusBtn'),
+                betInput: document.getElementById('betInput'),
+                dropActionBtn: document.getElementById('dropActionBtn'),
+                autoplayHoldBtn: document.getElementById('autoplayHoldBtn'),
+                cashoutBtn: document.getElementById('cashoutBtn'),
+                cashoutAmountText: document.getElementById('cashoutAmountText')
+            };
+
+            const ctx = dom.canvas.getContext('2d');
+            let canvasW = 600;
+            let canvasH = 420;
+            let dpr = 1;
+            let toastTimer = null;
+
+            /* =========================================================================
+             * 5. UI SYNCHRONIZATION, LADDER & FORMATTING
+             * ========================================================================= */
+            function formatMoney(val) {
+                return Number(val || 0).toFixed(2);
+            }
+
+            function formatMult(val) {
+                if (val >= 10000) {
+                    return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + 'x';
+                }
+                return Number(val).toFixed(2) + 'x';
+            }
+
+            function getLiveCash() {
+                if (state.floors < 1) return 0;
+                return Number((state.bet * state.currentMultiplier).toFixed(2));
+            }
+
+            function showToast(message) {
+                dom.toastBanner.textContent = message;
+                dom.toastBanner.classList.add('show');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    dom.toastBanner.classList.remove('show');
+                }, 1800);
+            }
+
+            function setBetAmount(rawVal) {
+                if (state.roundActive) {
+                    showToast('Finish or cash out the active round first.');
+                    return;
+                }
+                let parsed = parseFloat(rawVal);
+                if (!Number.isFinite(parsed)) parsed = MIN_BET;
+                parsed = Math.max(MIN_BET, Math.round(parsed * 100) / 100);
+                state.bet = parsed;
+                dom.betInput.value = parsed;
+                syncUI();
+            }
+
+            function renderLadder() {
+                const ladder = LADDERS[state.mode];
+                const frag = document.createDocumentFragment();
+                const nextFloorIdx = state.floors + 1;
+
+                // Show steps from 1 up to the end of the active difficulty ladder
+                for (let f = 1; f < ladder.length; f++) {
+                    const row = document.createElement('div');
+                    row.className = 'ladder-step';
+                    row.dataset.floor = String(f);
+
+                    if (f <= state.floors) {
+                        row.classList.add('cleared');
+                    } else if (f === nextFloorIdx) {
+                        row.classList.add('next-active');
+                    }
+
+                    const idxSpan = document.createElement('span');
+                    idxSpan.className = 'step-idx';
+                    idxSpan.textContent = '#' + f;
+
+                    const multSpan = document.createElement('span');
+                    multSpan.className = 'step-mult';
+                    multSpan.textContent = formatMult(ladder[f]);
+
+                    row.appendChild(idxSpan);
+                    row.appendChild(multSpan);
+                    frag.appendChild(row);
+                }
+
+                dom.ladderScroll.innerHTML = '';
+                dom.ladderScroll.appendChild(frag);
+
+                const activeEl = dom.ladderScroll.querySelector('.ladder-step.next-active');
+                if (activeEl) {
+                    activeEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                }
+            }
+
+            function syncUI() {
+                dom.balanceDisplay.textContent = formatMoney(state.balance);
+                dom.telemetryBet.textContent = formatMoney(state.bet);
+                dom.telemetryMult.textContent = formatMult(state.currentMultiplier);
+
+                const liveCash = getLiveCash();
+                dom.telemetryLiveCash.textContent = formatMoney(liveCash);
+                dom.cashoutAmountText.textContent = formatMoney(liveCash);
+
+                // Cashout enabled once at least 1 floor is stacked during an active round
+                const canCashout = state.roundActive && state.floors >= 1 && (state.phase === 'SWINGING');
+                dom.cashoutBtn.disabled = !canCashout;
+
+                // Bet & mode controls locked while a round is actively in progress
+                const lockBetControls = state.roundActive;
+                dom.betInput.disabled = lockBetControls;
+                dom.betMinusBtn.disabled = lockBetControls;
+                dom.betPlusBtn.disabled = lockBetControls;
+                document.querySelectorAll('.preset-btn').forEach((btn) => {
+                    btn.disabled = lockBetControls;
+                });
+                document.querySelectorAll('.diff-btn').forEach((btn) => {
+                    btn.disabled = lockBetControls;
+                    btn.classList.toggle('active', btn.dataset.mode === state.mode);
+                });
+
+                dom.floorBadge.textContent = 'FLOOR ' + state.floors;
+
+                if (!state.roundActive) {
+                    dom.dropActionBtn.textContent = 'START / DROP';
+                    dom.phaseBadge.textContent = state.phase === 'CASHED_OUT' ? 'CASHED OUT' : 'READY';
+                } else if (state.phase === 'SWINGING') {
+                    dom.dropActionBtn.textContent = 'DROP BLOCK';
+                    dom.phaseBadge.textContent = 'CRANE SWING';
+                } else if (state.phase === 'DROPPING') {
+                    dom.dropActionBtn.textContent = 'DROPPING...';
+                    dom.phaseBadge.textContent = 'FREE DROP';
+                } else if (state.phase === 'FALLING_LOSS') {
+                    dom.dropActionBtn.textContent = 'COLLAPSE';
+                    dom.phaseBadge.textContent = 'COLLAPSING';
+                }
+            }
+
+            /* =========================================================================
+             * 6. LUNAR SPACE SCENE, CRANE RIG & BOX-SHAPED BUILDING RENDERER
+             * ========================================================================= */
+            function getLunarSurfaceScreenY() {
+                // Base lunar launchpad surface sits near bottom of viewport, shifting down as camera rises
+                return canvasH - 46 + state.cameraY;
+            }
+
+            function getTowerTopScreenY() {
+                return getLunarSurfaceScreenY() - state.floors * FLOOR_PITCH;
+            }
+
+            function getCraneHookScreenY() {
+                // Keep crane hook clearly visible in the upper-middle viewport even at high floors
+                const desiredTop = getTowerTopScreenY() - BLOCK_HEIGHT - 84;
+                const minVisibleY = 66;
+                return Math.max(minVisibleY, Math.min(desiredTop, canvasH * 0.28));
+            }
+
+            function initSpaceBackdrop() {
+                state.stars = [];
+                for (let i = 0; i < 95; i++) {
+                    state.stars.push({
+                        rx: Math.random(),
+                        ry: Math.random() * 0.72,
+                        r: 0.7 + Math.random() * 1.6,
+                        phase: Math.random() * Math.PI * 2,
+                        speed: 1.2 + Math.random() * 2.5
+                    });
+                }
+
+                state.dustMotes = [];
+                for (let i = 0; i < 28; i++) {
+                    state.dustMotes.push({
+                        rx: Math.random(),
+                        ry: Math.random() * 0.78,
+                        vx: (Math.random() - 0.5) * 10,
+                        vy: (Math.random() - 0.5) * 6,
+                        size: 1.5 + Math.random() * 2.2,
+                        alpha: 0.2 + Math.random() * 0.45
+                    });
+                }
+
+                state.craters = [
+                    { dx: -0.34, rw: 44, rh: 9 },
+                    { dx: -0.14, rw: 26, rh: 6 },
+                    { dx: 0.16, rw: 36, rh: 7 },
+                    { dx: 0.36, rw: 52, rh: 10 }
+                ];
+            }
+
+            function resizeCanvas() {
+                const rect = dom.stageWrap.getBoundingClientRect();
+                canvasW = Math.max(220, Math.floor(rect.width));
+                canvasH = Math.max(240, Math.floor(rect.height));
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                dom.canvas.width = Math.floor(canvasW * dpr);
+                dom.canvas.height = Math.floor(canvasH * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                if (state.phase === 'IDLE' || state.phase === 'CASHED_OUT') {
+                    state.blockX = canvasW * 0.5;
+                    state.blockY = getCraneHookScreenY() + 14;
+                }
+            }
+
+            function spawnParticles(x, y, count, kind) {
+                for (let i = 0; i < count; i++) {
+                    const angle = Math.random() * Math.PI * 2;
+                    const speed = 35 + Math.random() * (kind === 'collapse' ? 190 : 110);
+                    const maxLife = 0.38 + Math.random() * 0.45;
+                    let color = '#fef08a';
+                    if (kind === 'dust') {
+                        color = i % 2 === 0 ? '#cbd5e1' : '#eab308';
+                    } else if (kind === 'collapse') {
+                        color = i % 3 === 0 ? '#94a3b8' : (i % 3 === 1 ? '#f59e0b' : '#fde047');
+                    } else {
+                        color = i % 2 === 0 ? '#fde047' : '#fbbf24';
+                    }
+
+                    state.particles.push({
+                        x,
+                        y,
+                        vx: Math.cos(angle) * speed,
+                        vy: Math.sin(angle) * speed - (kind === 'collapse' ? 60 : 25),
+                        size: kind === 'collapse' ? (3 + Math.random() * 4.5) : (2 + Math.random() * 3),
+                        alpha: 1,
+                        life: 0,
+                        maxLife,
+                        color,
+                        kind
+                    });
+                }
+            }
+
+            function drawLunarSpaceBackdrop(timeSec) {
+                // Deep space gradient
+                const skyGrad = ctx.createLinearGradient(0, 0, 0, canvasH);
+                skyGrad.addColorStop(0, '#03050a');
+                skyGrad.addColorStop(0.55, '#090e1c');
+                skyGrad.addColorStop(1, '#121829');
+                ctx.fillStyle = skyGrad;
+                ctx.fillRect(0, 0, canvasW, canvasH);
+
+                // Subtle cosmic nebula glow
+                const nebGrad = ctx.createRadialGradient(
+                    canvasW * 0.24,
+                    canvasH * 0.22,
+                    10,
+                    canvasW * 0.24,
+                    canvasH * 0.22,
+                    Math.max(canvasW, canvasH) * 0.55
+                );
+                nebGrad.addColorStop(0, 'rgba(202, 138, 4, 0.11)');
+                nebGrad.addColorStop(0.5, 'rgba(30, 58, 138, 0.09)');
+                nebGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                ctx.fillStyle = nebGrad;
+                ctx.fillRect(0, 0, canvasW, canvasH);
+
+                // Twinkling stars
+                for (let i = 0; i < state.stars.length; i++) {
+                    const s = state.stars[i];
+                    const twinkle = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(timeSec * s.speed + s.phase));
+                    ctx.fillStyle = `rgba(248, 250, 252, ${twinkle.toFixed(3)})`;
+                    ctx.beginPath();
+                    ctx.arc(s.rx * canvasW, s.ry * canvasH, s.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Glowing Earth in space (upper-right background)
+                const earthX = canvasW * 0.8;
+                const earthY = Math.max(66, canvasH * 0.18);
+                const earthR = Math.min(28, canvasW * 0.055);
+
+                const halo = ctx.createRadialGradient(earthX, earthY, earthR * 0.7, earthX, earthY, earthR * 2.1);
+                halo.addColorStop(0, 'rgba(56, 189, 248, 0.32)');
+                halo.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                ctx.fillStyle = halo;
+                ctx.beginPath();
+                ctx.arc(earthX, earthY, earthR * 2.1, 0, Math.PI * 2);
+                ctx.fill();
+
+                const earthGrad = ctx.createLinearGradient(earthX - earthR, earthY - earthR, earthX + earthR, earthY + earthR);
+                earthGrad.addColorStop(0, '#38bdf8');
+                earthGrad.addColorStop(0.55, '#1d4ed8');
+                earthGrad.addColorStop(1, '#0f172a');
+                ctx.fillStyle = earthGrad;
+                ctx.beginPath();
+                ctx.arc(earthX, earthY, earthR, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Subtle Earth landmass patches
+                ctx.fillStyle = 'rgba(74, 222, 128, 0.42)';
+                ctx.beginPath();
+                ctx.arc(earthX - earthR * 0.22, earthY - earthR * 0.1, earthR * 0.34, 0, Math.PI * 2);
+                ctx.arc(earthX + earthR * 0.25, earthY + earthR * 0.22, earthR * 0.26, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Cosmic dust motes
+                for (let i = 0; i < state.dustMotes.length; i++) {
+                    const m = state.dustMotes[i];
+                    ctx.fillStyle = `rgba(253, 224, 71, ${m.alpha})`;
+                    ctx.beginPath();
+                    ctx.arc(m.rx * canvasW, m.ry * canvasH, m.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Cratered Lunar Surface & Launchpad
+                const surfaceY = getLunarSurfaceScreenY();
+                if (surfaceY < canvasH + 40) {
+                    const moonGrad = ctx.createLinearGradient(0, surfaceY - 8, 0, canvasH + 40);
+                    moonGrad.addColorStop(0, '#475569');
+                    moonGrad.addColorStop(0.25, '#334155');
+                    moonGrad.addColorStop(1, '#0f172a');
+                    ctx.fillStyle = moonGrad;
+
+                    ctx.beginPath();
+                    ctx.moveTo(0, canvasH + 40);
+                    ctx.lineTo(0, surfaceY);
+                    ctx.quadraticCurveTo(canvasW * 0.5, surfaceY - 12, canvasW, surfaceY);
+                    ctx.lineTo(canvasW, canvasH + 40);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Gold rim accent on lunar horizon
+                    ctx.strokeStyle = 'rgba(250, 204, 21, 0.36)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(0, surfaceY);
+                    ctx.quadraticCurveTo(canvasW * 0.5, surfaceY - 12, canvasW, surfaceY);
+                    ctx.stroke();
+
+                    // Craters along lunar ground
+                    for (let i = 0; i < state.craters.length; i++) {
+                        const c = state.craters[i];
+                        const cx = canvasW * 0.5 + c.dx * canvasW;
+                        const cy = surfaceY + 14;
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+                        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.ellipse(cx, cy, c.rw * 0.5, c.rh * 0.5, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+
+                    // Lunar Launchpad Base at center
+                    const padW = BLOCK_WIDTH + 26;
+                    const padH = 10;
+                    const padX = canvasW * 0.5 - padW * 0.5;
+                    const padY = surfaceY - padH;
+
+                    ctx.fillStyle = '#1e293b';
+                    ctx.strokeStyle = '#eab308';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.roundRect(padX, padY, padW, padH, 3);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+
+            /**
+             * Draws a boxy single-story building block in rich gold, bronze, and brass-amber
+             * matching the screen-recorded proportions and twin multi-pane windows with sills.
+             */
+            function drawBoxyBuildingBlock(cx, cy, w, h, angle, isBase) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                if (angle) ctx.rotate(angle);
+
+                const x = -w * 0.5;
+                const y = -h * 0.5;
+
+                // Main boxy single-story body in metallic gold / bronze / brass-amber
+                const bodyGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+                if (isBase) {
+                    bodyGrad.addColorStop(0, '#ca8a04');
+                    bodyGrad.addColorStop(0.5, '#92400e');
+                    bodyGrad.addColorStop(1, '#451a03');
+                } else {
+                    bodyGrad.addColorStop(0, '#eab308');
+                    bodyGrad.addColorStop(0.5, '#b45309');
+                    bodyGrad.addColorStop(1, '#78350f');
+                }
+
+                ctx.fillStyle = bodyGrad;
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 1.6;
+                ctx.beginPath();
+                ctx.roundRect(x, y, w, h, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Subtle horizontal course lines matching screen-recorded block texture
+                ctx.strokeStyle = 'rgba(69, 26, 3, 0.34)';
+                ctx.lineWidth = 1;
+                const courseCount = 4;
+                for (let i = 1; i < courseCount; i++) {
+                    const lineY = y + (h / courseCount) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(x + 3, lineY);
+                    ctx.lineTo(x + w - 3, lineY);
+                    ctx.stroke();
+                }
+
+                // Roof parapet / cornice trim across top
+                ctx.fillStyle = '#fde047';
+                ctx.strokeStyle = '#fef9c3';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(x - 2, y - 2, w + 4, 6, 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Twin multi-pane windows with sills
+                const winW = 24;
+                const winH = 22;
+                const winY = y + Math.round((h - winH) * 0.58);
+                const leftWinX = Math.round(x + w * 0.25 - winW * 0.5);
+                const rightWinX = Math.round(x + w * 0.75 - winW * 0.5);
+
+                [leftWinX, rightWinX].forEach((wx) => {
+                    ctx.fillStyle = '#090d16';
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 1.4;
+                    ctx.beginPath();
+                    ctx.roundRect(wx, winY, winW, winH, 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Glass sheen
+                    const glassGrad = ctx.createLinearGradient(wx, winY, wx + winW, winY + winH);
+                    glassGrad.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
+                    glassGrad.addColorStop(0.55, 'rgba(234, 179, 8, 0.14)');
+                    glassGrad.addColorStop(1, 'rgba(15, 23, 42, 0.55)');
+                    ctx.fillStyle = glassGrad;
+                    ctx.fillRect(wx + 1.5, winY + 1.5, winW - 3, winH - 3);
+
+                    // Window mullions (crossbar)
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(wx + winW * 0.5, winY + 1);
+                    ctx.lineTo(wx + winW * 0.5, winY + winH - 1);
+                    ctx.moveTo(wx + 1, winY + winH * 0.5);
+                    ctx.lineTo(wx + winW - 1, winY + winH * 0.5);
+                    ctx.stroke();
+
+                    // Bottom window sill
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillRect(wx - 2, winY + winH, winW + 4, 2.5);
+                });
+
+                // Foundation plinth band at bottom edge
+                ctx.fillStyle = isBase ? 'rgba(253, 224, 71, 0.28)' : 'rgba(250, 204, 21, 0.16)';
+                ctx.fillRect(x + 2, y + h - 5, w - 4, 4);
+
+                ctx.restore();
+            }
+
+            function drawOverheadCraneAndGuides(hookX, hookY, blockCenterX, blockTopY, attached) {
+                const railY = 34;
+
+                // Overhead crane beam rail across upper sky
+                ctx.strokeStyle = 'rgba(234, 179, 8, 0.45)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(16, railY);
+                ctx.lineTo(canvasW - 16, railY);
+                ctx.stroke();
+
+                // Trolley on rail above hookX
+                const trolleyW = 42;
+                const trolleyH = 12;
+                const trolleyGrad = ctx.createLinearGradient(hookX - trolleyW * 0.5, railY - 6, hookX + trolleyW * 0.5, railY + 6);
+                trolleyGrad.addColorStop(0, '#92400e');
+                trolleyGrad.addColorStop(0.5, '#fde047');
+                trolleyGrad.addColorStop(1, '#92400e');
+
+                ctx.fillStyle = trolleyGrad;
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.roundRect(hookX - trolleyW * 0.5, railY - trolleyH * 0.5, trolleyW, trolleyH, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                if (attached) {
+                    // Cable from trolley down to hook
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(hookX, railY + trolleyH * 0.5);
+                    ctx.lineTo(hookX, hookY);
+                    ctx.stroke();
+
+                    // Crane hook
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.lineWidth = 2.4;
+                    ctx.beginPath();
+                    ctx.arc(hookX, hookY + 4, 5, 0, Math.PI * 0.85);
+                    ctx.stroke();
+
+                    // Subtle vertical alignment guides down to tower top
+                    const towerTopY = getTowerTopScreenY();
+                    if (towerTopY > blockTopY + BLOCK_HEIGHT) {
+                        ctx.save();
+                        ctx.setLineDash([4, 5]);
+                        ctx.strokeStyle = 'rgba(253, 224, 71, 0.25)';
+                        ctx.lineWidth = 1;
+
+                        const leftGuideX = blockCenterX - BLOCK_WIDTH * 0.5;
+                        const rightGuideX = blockCenterX + BLOCK_WIDTH * 0.5;
+
+                        ctx.beginPath();
+                        ctx.moveTo(leftGuideX, blockTopY + BLOCK_HEIGHT);
+                        ctx.lineTo(leftGuideX, towerTopY);
+                        ctx.moveTo(rightGuideX, blockTopY + BLOCK_HEIGHT);
+                        ctx.lineTo(rightGuideX, towerTopY);
+                        ctx.stroke();
+                        ctx.restore();
+                    }
+                } else {
+                    // Cable retracted slightly after clean release
+                    const retractedY = Math.min(hookY, railY + 26);
+                    ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(hookX, railY + trolleyH * 0.5);
+                    ctx.lineTo(hookX, retractedY);
+                    ctx.stroke();
+                }
+            }
+
+            function renderScene(timeSec) {
+                drawLunarSpaceBackdrop(timeSec);
+
+                const surfaceY = getLunarSurfaceScreenY();
+                const padTopY = surfaceY - 10;
+
+                // Draw stacked tower blocks from bottom to top
+                for (let i = 0; i < state.stackedBlocks.length; i++) {
+                    const b = state.stackedBlocks[i];
+                    const screenY = padTopY - (b.floor - 0.5) * FLOOR_PITCH;
+                    if (screenY > -BLOCK_HEIGHT && screenY < canvasH + BLOCK_HEIGHT) {
+                        drawBoxyBuildingBlock(b.x, screenY, b.w, b.h, b.tilt || 0, b.floor === 1);
+                    }
+                }
+
+                // Draw falling / collapsed blocks all the way down to lunar surface
+                for (let i = 0; i < state.fallingBlocks.length; i++) {
+                    const fb = state.fallingBlocks[i];
+                    drawBoxyBuildingBlock(fb.x, fb.y, fb.w, fb.h, fb.angle, false);
+                }
+
+                // Draw active swinging or cleanly released vertical-drop block + crane
+                const hookY = getCraneHookScreenY();
+                if (state.phase === 'SWINGING') {
+                    const blockCenterY = state.blockY + BLOCK_HEIGHT * 0.5;
+                    drawOverheadCraneAndGuides(state.blockX, hookY, state.blockX, state.blockY, true);
+                    drawBoxyBuildingBlock(state.blockX, blockCenterY, BLOCK_WIDTH, BLOCK_HEIGHT, state.blockAngle, false);
+                } else if (state.phase === 'DROPPING') {
+                    // Detached cable: block falls straight down with zero horizontal drift mid-fall
+                    const blockCenterY = state.blockY + BLOCK_HEIGHT * 0.5;
+                    drawOverheadCraneAndGuides(state.blockX, hookY, state.blockX, state.blockY, false);
+                    drawBoxyBuildingBlock(state.blockX, blockCenterY, BLOCK_WIDTH, BLOCK_HEIGHT, 0, false);
+                } else if (state.phase === 'IDLE' || state.phase === 'CASHED_OUT') {
+                    const idleX = canvasW * 0.5;
+                    const idleTopY = hookY + 12;
+                    drawOverheadCraneAndGuides(idleX, hookY, idleX, idleTopY, true);
+                    drawBoxyBuildingBlock(idleX, idleTopY + BLOCK_HEIGHT * 0.5, BLOCK_WIDTH, BLOCK_HEIGHT, 0, false);
+                }
+
+                // Draw particles (dust, sparks, collapse debris)
+                for (let i = 0; i < state.particles.length; i++) {
+                    const p = state.particles[i];
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+
+            /* =========================================================================
+             * 7. ROUND LIFECYCLE, DROP, CASHOUT & AUTOPLAY
+             * ========================================================================= */
+            function startNewRoundIfNeeded() {
+                if (state.roundActive) return true;
+
+                if (isRealMode) {
+                    if (!spgBridge.placeRealBet(state.bet)) {
+                        showToast('Insufficient balance for current bet.');
+                        stopAutoplayHold();
+                        return false;
+                    }
+                    state.balance = spgBridge.getRealBalance();
+                } else {
+                    if (state.balance < state.bet) {
+                        showToast('Insufficient balance for current bet.');
+                        stopAutoplayHold();
+                        return false;
+                    }
+                    // Deduct bet & increment round counter
+                    state.balance = Number((state.balance - state.bet).toFixed(2));
+                }
+                const curBalAfterBet = isRealMode && spgBridge ? Number(spgBridge.getRealBalance() || 0) : Number(state.balance || 0);
+                state.roundPlan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === 'function')
+                    ? spgBridge.planNormalRoundOutcome(state.bet, { isReal: isRealMode, balance: curBalAfterBet, postBetDeducted: true })
+                    : {
+                        shouldWin: Math.random() < 0.82,
+                        isBigWin: Math.random() < 0.25,
+                        targetPayout: Number((state.bet * (1.4 + Math.random() * 2.2)).toFixed(2)),
+                        maxAllowedTotalReturn: 999999
+                    };
+
+                pacingState.roundCounter += 1;
+                pacingState.houseReserve = Number((pacingState.houseReserve + state.bet).toFixed(2));
+
+                state.roundActive = true;
+                state.roundLostThisTurn = false;
+                state.floors = 0;
+                state.currentMultiplier = 1.00;
+                state.stackedBlocks = [];
+                state.fallingBlocks = [];
+                state.cameraY = 0;
+                state.targetCameraY = 0;
+
+                setupNextSwingingBlock();
+                renderLadder();
+                syncUI();
+                return true;
+            }
+
+            function setupNextSwingingBlock() {
+                state.phase = 'SWINGING';
+                state.swingTime = 0;
+                state.cableReleased = false;
+                state.blockAngle = 0;
+                state.blockVAngle = 0;
+                state.blockY = getCraneHookScreenY() + 12;
+
+                const cfg = MODE_CONFIG[state.mode];
+                const amp = Math.max(40, (canvasW * 0.5 - BLOCK_WIDTH * 0.55) * cfg.swingAmpRatio * 1.65);
+                const centerX = canvasW * 0.5;
+                state.blockX = centerX;
+                state.blockVx = 0;
+                state.blockVy = 0;
+                state.swingCenterX = centerX;
+                state.swingAmp = amp;
+            }
+
+            function triggerDropBlock() {
+                if (dom.lostModal.classList.contains('open') || dom.rulesModal.classList.contains('open')) {
+                    return;
+                }
+
+                soundEngine.ensureContext();
+
+                if (!state.roundActive) {
+                    const started = startNewRoundIfNeeded();
+                    if (!started) return;
+                }
+
+                if (state.phase === 'SWINGING') {
+                    // Clean release: detach from pendular swing and drop straight down (vx = 0)
+                    state.phase = 'DROPPING';
+                    state.cableReleased = true;
+                    state.blockVx = 0;
+                    state.blockAngle = 0;
+                    state.blockVy = MODE_CONFIG[state.mode].dropSpeed;
+                    soundEngine.playDrop();
+                    syncUI();
+                }
+            }
+
+            function triggerCollapseLoss(reasonText, isAlreadyFallingBlock) {
+                if (state.roundLostThisTurn) return;
+                state.roundLostThisTurn = true;
+                state.phase = 'FALLING_LOSS';
+                pacingState.consecutiveWins = 0;
+                stopAutoplayHold();
+                soundEngine.playCollapse();
+
+                if (!isAlreadyFallingBlock) {
+                    const centerX = state.blockX;
+                    const centerY = state.blockY + BLOCK_HEIGHT * 0.5;
+                    const tipDir = (centerX >= canvasW * 0.5) ? 1 : -1;
+                    state.fallingBlocks.push({
+                        x: centerX,
+                        y: centerY,
+                        w: BLOCK_WIDTH,
+                        h: BLOCK_HEIGHT,
+                        vx: tipDir * 58,
+                        vy: 140,
+                        angle: tipDir * 0.14,
+                        vAngle: tipDir * 2.6,
+                        settled: false
+                    });
+                    spawnParticles(centerX, centerY, 16, 'collapse');
+                }
+
+                state.roundActive = false;
+                state.currentMultiplier = 1.00;
+                syncUI();
+
+                dom.lostReasonText.textContent = reasonText || 'The block lost balance and fell to the lunar surface.';
+                setTimeout(() => {
+                    if (!state.roundActive) {
+                        dom.lostModal.classList.add('open');
+                    }
+                }, 680);
+            }
+
+            function triggerCashout() {
+                if (!state.roundActive || state.floors < 1 || state.phase !== 'SWINGING') {
+                    return;
+                }
+
+                const liveCash = getLiveCash();
+                if (isRealMode) {
+                    state.balance = spgBridge.creditRealWin(liveCash, 'SPG Tower Rush Win', `${formatMult(state.currentMultiplier)} (Play Now)`);
+                } else {
+                    state.balance = Number((state.balance + liveCash).toFixed(2));
+                }
+                pacingState.houseReserve = Number((pacingState.houseReserve - liveCash).toFixed(2));
+                pacingState.consecutiveWins += 1;
+
+                soundEngine.playCashout();
+                showToast(`Cashed out +${formatMoney(liveCash)} (${formatMult(state.currentMultiplier)})`);
+
+                state.roundActive = false;
+                state.phase = 'CASHED_OUT';
+                state.currentMultiplier = 1.00;
+                renderLadder();
+                syncUI();
+            }
+
+            function startAutoplayHold() {
+                if (dom.lostModal.classList.contains('open') || dom.rulesModal.classList.contains('open')) {
+                    return;
+                }
+                soundEngine.ensureContext();
+                state.autoplayHolding = true;
+                state.autoplayTimer = 0.05;
+                dom.autoplayHoldBtn.classList.add('holding');
+                dom.autoplayHoldBtn.textContent = 'AUTOPLAY ACTIVE';
+            }
+
+            function stopAutoplayHold() {
+                state.autoplayHolding = false;
+                dom.autoplayHoldBtn.classList.remove('holding');
+                dom.autoplayHoldBtn.textContent = 'HOLD TO AUTOPLAY';
+            }
+
+            /* =========================================================================
+             * 8. PHYSICS & ANIMATION LOOP
+             * ========================================================================= */
+            function updatePhysics(dt) {
+                // Smooth camera tracking as tower rises
+                const desiredCam = Math.max(0, (state.floors - 2) * FLOOR_PITCH);
+                state.targetCameraY = desiredCam;
+                state.cameraY += (state.targetCameraY - state.cameraY) * Math.min(1, dt * 7.5);
+
+                // Ambient cosmic dust drift
+                for (let i = 0; i < state.dustMotes.length; i++) {
+                    const m = state.dustMotes[i];
+                    m.rx += (m.vx * dt) / Math.max(1, canvasW);
+                    m.ry += (m.vy * dt) / Math.max(1, canvasH);
+                    if (m.rx < 0) m.rx = 1;
+                    if (m.rx > 1) m.rx = 0;
+                    if (m.ry < 0) m.ry = 1;
+                    if (m.ry > 1) m.ry = 0;
+                }
+
+                // Pendular crane swing along curved arc with velocity-linked tilt
+                if (state.phase === 'SWINGING') {
+                    const cfg = MODE_CONFIG[state.mode];
+                    const speedMult = 1 + Math.min(state.floors * 0.025, 0.65);
+                    state.swingTime += dt * cfg.swingSpeed * speedMult;
+
+                    const phaseAngle = Math.sin(state.swingTime);
+                    const angularVel = Math.cos(state.swingTime) * cfg.swingSpeed * speedMult;
+
+                    const prevX = state.blockX;
+                    const newX = state.swingCenterX + phaseAngle * state.swingAmp;
+                    const horizVel = (newX - prevX) / Math.max(dt, 0.001);
+
+                    // Curved pendular arc lifts slightly toward outer swing extremes
+                    const arcLift = Math.abs(phaseAngle) * 10;
+                    state.blockX = newX;
+                    state.blockY = getCraneHookScreenY() + 12 + arcLift;
+                    state.blockAngle = Math.max(-0.24, Math.min(0.24, horizVel * 0.00042));
+                    state.blockVAngle = angularVel * 0.05;
+                }
+
+                // Straight downward drop after cable release (zero horizontal drift)
+                if (state.phase === 'DROPPING') {
+                    const gravity = 2350;
+                    state.blockVy += gravity * dt;
+                    state.blockY += state.blockVy * dt;
+
+                    const targetLandingTopY = getTowerTopScreenY() - BLOCK_HEIGHT;
+                    if (state.blockY >= targetLandingTopY) {
+                        state.blockY = targetLandingTopY;
+
+                        const supportCenterX = state.floors === 0
+                            ? canvasW * 0.5
+                            : state.stackedBlocks[state.stackedBlocks.length - 1].x;
+                        const deltaX = state.blockX - supportCenterX;
+                        const nextFloor = state.floors + 1;
+                        const ladder = LADDERS[state.mode];
+                        const nextMult = ladder[Math.min(nextFloor, ladder.length - 1)];
+
+                        const outcome = evaluateCollapseOutcome(state, nextFloor, nextMult, deltaX);
+
+                        if (outcome.shouldLose) {
+                            triggerCollapseLoss(outcome.reason, false);
+                        } else {
+                            // Successful boxy placement without shrinking or slicing
+                            state.floors = nextFloor;
+                            state.currentMultiplier = nextMult;
+                            const slightTilt = Math.max(-0.07, Math.min(0.07, deltaX / (BLOCK_WIDTH * 2.2)));
+
+                            state.stackedBlocks.push({
+                                floor: nextFloor,
+                                x: state.blockX,
+                                y: targetLandingTopY,
+                                w: BLOCK_WIDTH,
+                                h: BLOCK_HEIGHT,
+                                tilt: slightTilt
+                            });
+
+                            spawnParticles(state.blockX, targetLandingTopY + BLOCK_HEIGHT, 12, 'stack');
+                            soundEngine.playStack(nextFloor);
+
+                            if (nextFloor >= ladder.length - 1) {
+                                // Reached top of ladder -> auto cashout
+                                renderLadder();
+                                syncUI();
+                                triggerCashout();
+                            } else {
+                                setupNextSwingingBlock();
+                                renderLadder();
+                                syncUI();
+                            }
+                        }
+                    }
+                }
+
+                // Falling / collapsed blocks falling all the way down to lunar surface
+                const lunarGroundY = getLunarSurfaceScreenY() - BLOCK_HEIGHT * 0.5;
+                for (let i = state.fallingBlocks.length - 1; i >= 0; i--) {
+                    const fb = state.fallingBlocks[i];
+                    if (!fb.settled) {
+                        fb.vy += 2200 * dt;
+                        fb.x += fb.vx * dt;
+                        fb.y += fb.vy * dt;
+                        fb.angle += fb.vAngle * dt;
+
+                        if (fb.y >= lunarGroundY) {
+                            fb.y = lunarGroundY;
+                            fb.settled = true;
+                            fb.vx = 0;
+                            fb.vy = 0;
+                            fb.vAngle = 0;
+                            spawnParticles(fb.x, lunarGroundY + BLOCK_HEIGHT * 0.5, 18, 'dust');
+                        }
+                    }
+                }
+
+                // Update particles
+                for (let i = state.particles.length - 1; i >= 0; i--) {
+                    const p = state.particles[i];
+                    p.life += dt;
+                    if (p.life >= p.maxLife) {
+                        state.particles.splice(i, 1);
+                        continue;
+                    }
+                    p.vy += 420 * dt;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
+                    p.alpha = 1 - (p.life / p.maxLife);
+                }
+
+                // Hold-to-Autoplay pacing
+                if (state.autoplayHolding) {
+                    state.autoplayTimer -= dt;
+                    if (state.autoplayTimer <= 0) {
+                        if (!state.roundActive && state.phase !== 'FALLING_LOSS') {
+                            if (startNewRoundIfNeeded()) {
+                                state.autoplayTimer = 0.32;
+                            }
+                        } else if (state.phase === 'SWINGING') {
+                            // Autoplay drops when block crosses near center alignment window
+                            const targetX = state.floors === 0
+                                ? canvasW * 0.5
+                                : state.stackedBlocks[state.stackedBlocks.length - 1].x;
+                            if (Math.abs(state.blockX - targetX) < 24 || state.swingTime > 1.8) {
+                                triggerDropBlock();
+                                state.autoplayTimer = 0.42;
+                            } else {
+                                state.autoplayTimer = 0.04;
+                            }
+                        } else {
+                            state.autoplayTimer = 0.12;
+                        }
+                    }
+                }
+            }
+
+            let lastFrameTime = performance.now();
+            function animationLoop(now) {
+                const rawDt = (now - lastFrameTime) / 1000;
+                lastFrameTime = now;
+                const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+
+                updatePhysics(dt);
+                renderScene(now / 1000);
+
+                requestAnimationFrame(animationLoop);
+            }
+
+            /* =========================================================================
+             * 9. EVENT LISTENERS & INITIALIZATION
+             * ========================================================================= */
+            function bindEvents() {
+                window.addEventListener('resize', resizeCanvas);
+
+                // Sound mute toggle
+                dom.soundToggleBtn.addEventListener('click', () => {
+                    soundEngine.muted = !soundEngine.muted;
+                    dom.soundToggleBtn.textContent = soundEngine.muted ? 'SFX OFF' : 'SFX ON';
+                    if (!soundEngine.muted) {
+                        soundEngine.ensureContext();
+                        soundEngine.playStack(1);
+                    }
+                });
+
+                // Rules modal
+                dom.rulesOpenBtn.addEventListener('click', () => {
+                    stopAutoplayHold();
+                    dom.rulesModal.classList.add('open');
+                });
+                dom.rulesCloseBtn.addEventListener('click', () => {
+                    dom.rulesModal.classList.remove('open');
+                });
+                dom.rulesModal.addEventListener('click', (e) => {
+                    if (e.target === dom.rulesModal) {
+                        dom.rulesModal.classList.remove('open');
+                    }
+                });
+
+                // 'You Lost' modal Play Again button
+                dom.playAgainBtn.addEventListener('click', () => {
+                    dom.lostModal.classList.remove('open');
+                    state.phase = 'IDLE';
+                    state.fallingBlocks = [];
+                    state.stackedBlocks = [];
+                    state.floors = 0;
+                    state.currentMultiplier = 1.00;
+                    state.cameraY = 0;
+                    state.targetCameraY = 0;
+                    renderLadder();
+                    syncUI();
+                    startNewRoundIfNeeded();
+                });
+
+                // Difficulty selector
+                document.querySelectorAll('.diff-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        if (state.roundActive) {
+                            showToast('Cannot switch difficulty mid-round.');
+                            return;
+                        }
+                        state.mode = btn.dataset.mode;
+                        renderLadder();
+                        syncUI();
+                    });
+                });
+
+                // Bet steppers, input & presets
+                dom.betMinusBtn.addEventListener('click', () => {
+                    setBetAmount(state.bet - 5);
+                });
+                dom.betPlusBtn.addEventListener('click', () => {
+                    setBetAmount(state.bet + 5);
+                });
+                dom.betInput.addEventListener('change', () => {
+                    setBetAmount(dom.betInput.value);
+                });
+                document.querySelectorAll('.preset-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        setBetAmount(btn.dataset.bet);
+                    });
+                });
+
+                // Primary Start / Drop button & Stage click/tap
+                dom.dropActionBtn.addEventListener('click', triggerDropBlock);
+                dom.stageWrap.addEventListener('pointerdown', (e) => {
+                    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+                    triggerDropBlock();
+                });
+
+                // Hold to Autoplay (pointer & touch support)
+                dom.autoplayHoldBtn.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    startAutoplayHold();
+                });
+                window.addEventListener('pointerup', stopAutoplayHold);
+                window.addEventListener('pointercancel', stopAutoplayHold);
+                dom.autoplayHoldBtn.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    startAutoplayHold();
+                }, { passive: false });
+                dom.autoplayHoldBtn.addEventListener('touchend', stopAutoplayHold);
+
+                // Cashout button
+                dom.cashoutBtn.addEventListener('click', triggerCashout);
+
+                // Spacebar to drop / start
+                window.addEventListener('keydown', (e) => {
+                    if (e.code === 'Space') {
+                        if (document.activeElement === dom.betInput) return;
+                        e.preventDefault();
+                        if (!e.repeat) {
+                            triggerDropBlock();
+                        }
+                    }
+                });
+            }
+
+            function initGame() {
+                initSpaceBackdrop();
+                resizeCanvas();
+                bindEvents();
+                renderLadder();
+                syncUI();
+                requestAnimationFrame(animationLoop);
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initGame);
+            } else {
+                initGame();
+            }
+        })();
+    </script>
+</body>
+</html>

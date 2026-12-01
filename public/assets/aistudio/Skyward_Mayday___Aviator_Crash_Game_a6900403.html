@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Skyward Mayday — Aviator Crash</title>
+  <style>
+    /* =====================================================================
+       INLINE STYLES ONLY — GUARANTEED RENDERING WITHOUT EXTERNAL DEPENDENCIES
+       ===================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    :root {
+      --bg-deep: #060b16;
+      --bg-panel: rgba(13, 21, 38, 0.88);
+      --bg-card: rgba(20, 32, 56, 0.92);
+      --border-subtle: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --cyan: #22d3ee;
+      --cyan-dark: #0284c7;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --amber: #fbbf24;
+      --rose: #f43f5e;
+      --violet: #a855f7;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    #game-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 1;
+    }
+
+    /* TOP HUD */
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 10px 12px 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .hud-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 7px 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    }
+
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--rose);
+      box-shadow: 0 0 10px var(--rose);
+      animation: pulseDot 1.3s infinite ease-in-out;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .hud-right-group {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .balance-card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(52, 211, 153, 0.38);
+      border-radius: 14px;
+      padding: 6px 12px;
+      text-align: right;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+    }
+
+    .balance-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald-bright);
+    }
+
+    .balance-value {
+      font-size: 15px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-panel);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: rgba(34, 211, 238, 0.55);
+      background: rgba(23, 37, 64, 0.95);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.93);
+    }
+
+    .icon-btn.audio-waiting {
+      border-color: rgba(34, 211, 238, 0.72);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.42);
+      animation: audioPulse 1.6s infinite ease-in-out;
+    }
+
+    @keyframes audioPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    /* RECENT CRASH HISTORY STRIP */
+    .history-bar {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding: 2px 2px;
+    }
+
+    .history-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hist-pill {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    .hist-low { color: #38bdf8; border-color: rgba(56, 189, 248, 0.35); }
+    .hist-mid { color: #c084fc; border-color: rgba(192, 132, 252, 0.4); }
+    .hist-high { color: #fbbf24; border-color: rgba(251, 191, 36, 0.55); background: rgba(120, 53, 15, 0.32); }
+
+    /* CENTER STAGE MULTIPLIER & 5-SECOND COUNTDOWN TIMELINE */
+    .center-stage {
+      position: fixed;
+      top: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      width: min(92vw, 440px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .flew-banner {
+      display: none;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fecdd3;
+      background: rgba(225, 29, 72, 0.34);
+      border: 1px solid rgba(251, 113, 133, 0.7);
+      padding: 5px 16px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+      box-shadow: 0 0 24px rgba(244, 63, 94, 0.45);
+    }
+
+    .flew-banner.visible {
+      display: inline-block;
+      animation: popIn 0.22s ease-out;
+    }
+
+    .multiplier-hero {
+      font-size: clamp(48px, 12vw, 76px);
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      text-shadow: 0 4px 28px rgba(255, 255, 255, 0.38), 0 2px 8px rgba(0, 0, 0, 0.9);
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+
+    .multiplier-hero.crashed {
+      color: #fb7185;
+      text-shadow: 0 0 28px rgba(244, 63, 94, 0.65), 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .multiplier-hero.standby {
+      font-size: clamp(28px, 7vw, 42px);
+      color: #e2e8f0;
+    }
+
+    .sub-status {
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+    }
+
+    /* 5-SECOND LIVE COUNTDOWN TIMELINE BAR */
+    .countdown-wrap {
+      display: none;
+      width: min(86vw, 320px);
+      margin-top: 12px;
+      background: rgba(10, 17, 32, 0.9);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      border-radius: 14px;
+      padding: 9px 12px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    .countdown-wrap.visible {
+      display: block;
+    }
+
+    .countdown-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+    }
+
+    .countdown-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(30, 41, 59, 0.95);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .countdown-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #22d3ee, #34d399);
+      transition: width 0.06s linear;
+    }
+
+    /* SLEEK TOP WIN POPUP */
+    .win-toast {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 35;
+      opacity: 0;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.96), rgba(16, 185, 129, 0.92));
+      border: 1px solid rgba(167, 243, 208, 0.75);
+      border-radius: 999px;
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 14px 34px rgba(16, 185, 129, 0.45);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .win-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .win-toast-badge {
+      background: #ffffff;
+      color: #064e3b;
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .win-toast-text {
+      font-size: 12px;
+      font-weight: 900;
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* DUAL SIDE-BY-SIDE BETTING PANELS DOCK */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      padding: 6px 8px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .dual-dock-grid {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 780px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .bet-panel {
+      background: rgba(11, 19, 36, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 18px;
+      padding: 9px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 -6px 28px rgba(0, 0, 0, 0.62);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .panel-tag {
+      color: var(--cyan);
+      font-weight: 900;
+    }
+
+    .stake-input-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(6, 11, 22, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 11px;
+      padding: 5px 8px;
+    }
+
+    .currency-prefix {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--emerald-bright);
+    }
+
+    .stake-input {
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-group {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .chip-btn {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #e2e8f0;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 2px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.12s ease, transform 0.1s ease, border-color 0.12s ease;
+    }
+
+    .chip-btn:hover {
+      background: rgba(51, 65, 85, 0.95);
+      border-color: rgba(34, 211, 238, 0.45);
+    }
+
+    .chip-btn:active {
+      transform: scale(0.93);
+    }
+
+    .chip-accent {
+      color: var(--cyan);
+    }
+
+    .panel-action-btn {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      padding: 10px 6px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.18;
+      min-height: 46px;
+      transition: transform 0.1s ease, filter 0.15s ease, opacity 0.15s ease;
+    }
+
+    .panel-action-btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.985);
+    }
+
+    .panel-action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-place {
+      background: linear-gradient(135deg, #22d3ee, #0284c7);
+      color: #041322;
+      box-shadow: 0 5px 16px rgba(34, 211, 238, 0.34);
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 5px 16px rgba(37, 99, 235, 0.36);
+    }
+
+    .btn-cancel {
+      background: linear-gradient(135deg, #fb7185, #e11d48);
+      color: #ffffff;
+      box-shadow: 0 5px 16px rgba(225, 29, 72, 0.4);
+    }
+
+    .btn-cashout {
+      background: linear-gradient(135deg, #34d399, #059669);
+      color: #031f16;
+      box-shadow: 0 5px 18px rgba(16, 185, 129, 0.44);
+    }
+
+    .btn-subtext {
+      font-size: 11px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* ALL HISTORY MODAL (THREE-DOTS MENU) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 80vh;
+      background: #0d1629;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .close-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .history-grid {
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+      padding-right: 2px;
+    }
+
+    .history-cell {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .history-round-num {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .history-mult-val {
+      font-size: 13px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-history {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Viewport Flight Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Top HUD: Brand, Recent Crash Strip, Demo Balance, Sound & Three-Dots All History -->
+  <header class="top-hud">
+    <div class="hud-row">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <span class="brand-title">Skyward Aviator</span>
+      </div>
+
+      <div class="hud-right-group">
+        <div class="balance-card">
+          <div class="balance-label">Demo Balance</div>
+          <div id="balance-display" class="balance-value">৳1,000.00</div>
+        </div>
+
+        <button id="sound-btn" class="icon-btn" type="button" aria-label="Toggle Sound" title="Toggle Audio">
+          <svg id="sound-icon-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-icon-off" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="history-menu-btn" class="icon-btn" type="button" aria-label="All History" title="All Crash History">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="5" r="2.2"></circle>
+            <circle cx="12" cy="12" r="2.2"></circle>
+            <circle cx="12" cy="19" r="2.2"></circle>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Recent Round Multipliers Strip -->
+    <div id="recent-history-strip" class="history-bar"></div>
+  </header>
+
+  <!-- Upper-Middle Sky Multiplier & 5.0-Second Live Betting Timeline -->
+  <main class="center-stage" aria-live="polite">
+    <div id="flew-banner" class="flew-banner">FLEW AWAY!</div>
+    <div id="multiplier-hero" class="multiplier-hero">1.00x</div>
+    <div id="sub-status" class="sub-status">AUTO FLIGHT IN PROGRESS • TAP PLACE BET FOR NEXT ROUND</div>
+
+    <div id="countdown-wrap" class="countdown-wrap">
+      <div class="countdown-head">
+        <span>NEXT FLIGHT IN</span>
+        <span id="countdown-seconds">5.0s</span>
+      </div>
+      <div class="countdown-track">
+        <div id="countdown-fill" class="countdown-fill"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Top Win Toast Popup -->
+  <div id="win-toast" class="win-toast" role="status">
+    <span class="win-toast-badge">WIN</span>
+    <span id="win-toast-text" class="win-toast-text">BET 1 WON ৳0.00 @ 1.00x!</span>
+  </div>
+
+  <!-- Bottom Dual Side-by-Side Betting Panels Dock -->
+  <footer class="bottom-dock">
+    <div class="dual-dock-grid">
+      <!-- PANEL 1 -->
+      <section class="bet-panel" aria-label="Bet Panel 1">
+        <div class="panel-header">
+          <span class="panel-tag">BET 1</span>
+          <span>MIN ৳5</span>
+        </div>
+
+        <div class="stake-input-box">
+          <span class="currency-prefix">৳</span>
+          <input id="stake-input-0" class="stake-input" type="number" min="5" step="1" value="5" inputmode="numeric" />
+        </div>
+
+        <div class="chip-group">
+          <button type="button" class="chip-btn" data-panel="0" data-chip="5">5</button>
+          <button type="button" class="chip-btn" data-panel="0" data-chip="25">25</button>
+          <button type="button" class="chip-btn" data-panel="0" data-chip="100">100</button>
+          <button type="button" class="chip-btn" data-panel="0" data-chip="500">500</button>
+          <button type="button" class="chip-btn chip-accent" data-panel="0" data-mod="double">2x</button>
+        </div>
+
+        <button id="action-btn-0" type="button" class="panel-action-btn btn-place">
+          <span id="action-label-0">PLACE BET</span>
+          <span id="action-sub-0" class="btn-subtext">৳5.00</span>
+        </button>
+      </section>
+
+      <!-- PANEL 2 -->
+      <section class="bet-panel" aria-label="Bet Panel 2">
+        <div class="panel-header">
+          <span class="panel-tag">BET 2</span>
+          <span>MIN ৳5</span>
+        </div>
+
+        <div class="stake-input-box">
+          <span class="currency-prefix">৳</span>
+          <input id="stake-input-1" class="stake-input" type="number" min="5" step="1" value="25" inputmode="numeric" />
+        </div>
+
+        <div class="chip-group">
+          <button type="button" class="chip-btn" data-panel="1" data-chip="5">5</button>
+          <button type="button" class="chip-btn" data-panel="1" data-chip="25">25</button>
+          <button type="button" class="chip-btn" data-panel="1" data-chip="100">100</button>
+          <button type="button" class="chip-btn" data-panel="1" data-chip="500">500</button>
+          <button type="button" class="chip-btn chip-accent" data-panel="1" data-mod="double">2x</button>
+        </div>
+
+        <button id="action-btn-1" type="button" class="panel-action-btn btn-place">
+          <span id="action-label-1">PLACE BET</span>
+          <span id="action-sub-1" class="btn-subtext">৳25.00</span>
+        </button>
+      </section>
+    </div>
+  </footer>
+
+  <!-- All History Modal (Opened via Top-Right Three-Dots Button) -->
+  <div id="history-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="history-modal-title" class="modal-title">All Crash History</h2>
+        <button id="close-history-btn" type="button" class="close-btn">Close</button>
+      </div>
+      <div id="all-history-grid" class="history-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. EXACT MULTIPLIER SEQUENCE & SILENT HALVING/RESET ENGINE
+      // =====================================================================
+      function localGenerateCrashPoint(realMode) {
+        if (!realMode) {
+          const r = Math.random();
+          if (r < 0.08) return Math.round((1.05 + Math.random() * 0.35) * 100) / 100;
+          if (r < 0.18) return Math.round((1.45 + Math.random() * 0.55) * 100) / 100;
+          if (r < 0.56) return Math.round((2.10 + Math.random() * 2.40) * 100) / 100;
+          if (r < 0.84) return Math.round((4.50 + Math.random() * 5.50) * 100) / 100;
+          return Math.round((10.00 + Math.random() * 14.00) * 100) / 100;
+        }
+        const r = Math.random();
+        if (r < 0.12) return Math.round((1.00 + Math.random() * 0.07) * 100) / 100;
+        if (r < 0.50) return Math.round((1.08 + Math.random() * 0.37) * 100) / 100;
+        if (r < 0.74) return Math.round((1.46 + Math.random() * 0.64) * 100) / 100;
+        if (r < 0.91) return Math.round((2.11 + Math.random() * 2.39) * 100) / 100;
+        if (r < 0.98) return Math.round((4.51 + Math.random() * 6.49) * 100) / 100;
+        return Math.round((11.01 + Math.random() * 14.00) * 100) / 100;
+      }
+
+      function createSessionHistory(count) {
+        const bridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+        const realMode = new URLSearchParams(window.location.search).get('mode') === 'real';
+        const mults = (bridge && typeof bridge.generateCrashHistory === 'function')
+          ? bridge.generateCrashHistory(count, realMode)
+          : Array.from({ length: count }, () => localGenerateCrashPoint(realMode));
+        return mults.map((m, idx) => ({ round: count - idx, mult: Number(m) || 1.25 }));
+      }
+
+      function getNextCrashPoint() {
+        const bridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+        const realMode = new URLSearchParams(window.location.search).get('mode') === 'real';
+        if (bridge && typeof bridge.generateCrashPoint === 'function') {
+          return Math.max(1.0, Math.round(Number(bridge.generateCrashPoint(realMode) || 1.0) * 100) / 100);
+        }
+        return localGenerateCrashPoint(realMode);
+      }
+
+      // =====================================================================
+      // 2. DOM REFERENCES & STATE
+      // =====================================================================
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const balanceDisplay = document.getElementById('balance-display');
+      const recentHistoryStrip = document.getElementById('recent-history-strip');
+      const allHistoryGrid = document.getElementById('all-history-grid');
+      const historyMenuBtn = document.getElementById('history-menu-btn');
+      const historyModal = document.getElementById('history-modal');
+      const closeHistoryBtn = document.getElementById('close-history-btn');
+
+      const soundBtn = document.getElementById('sound-btn');
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundIconOff = document.getElementById('sound-icon-off');
+      soundBtn.classList.add('audio-waiting');
+
+      const flewBanner = document.getElementById('flew-banner');
+      const multiplierHero = document.getElementById('multiplier-hero');
+      const subStatus = document.getElementById('sub-status');
+      const countdownWrap = document.getElementById('countdown-wrap');
+      const countdownSeconds = document.getElementById('countdown-seconds');
+      const countdownFill = document.getElementById('countdown-fill');
+
+      const winToast = document.getElementById('win-toast');
+      const winToastText = document.getElementById('win-toast-text');
+
+      const panelEls = [
+        {
+          input: document.getElementById('stake-input-0'),
+          btn: document.getElementById('action-btn-0'),
+          label: document.getElementById('action-label-0'),
+          sub: document.getElementById('action-sub-0')
+        },
+        {
+          input: document.getElementById('stake-input-1'),
+          btn: document.getElementById('action-btn-1'),
+          label: document.getElementById('action-label-1'),
+          sub: document.getElementById('action-sub-1')
+        }
+      ];
+
+      const DEFAULT_DEMO_BALANCE = 1000.0;
+      const COUNTDOWN_DURATION = 5.0; // Exact 5.0-second live betting timeline
+      const MIN_BET = 5;
+
+      const spgSearch = new URLSearchParams(window.location.search);
+      const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+      const isRealMode = spgSearch.get('mode') === 'real' && !!spgBridge;
+      if (isRealMode) {
+        const balLbl = document.querySelector('.balance-label');
+        if (balLbl) balLbl.textContent = 'Main Balance';
+      }
+
+      let demoBalance = isRealMode ? spgBridge.getRealBalance() : DEFAULT_DEMO_BALANCE;
+      if (isRealMode && spgBridge.subscribeBalance) {
+        spgBridge.subscribeBalance((newBal) => {
+          demoBalance = Number(newBal) || 0;
+          balanceDisplay.textContent = formatTaka(demoBalance);
+        });
+      }
+      let winToastTimer = null;
+
+      // Canvas viewport metrics & scenery state
+      let viewW = 360;
+      let viewH = 720;
+      let worldScroll = 0;
+      let screenShake = 0;
+      let trailPoints = [];
+      let hazards = [];
+      let particles = [];
+      let stars = [];
+      let clouds = [];
+      let mountains = [];
+
+      const plane = {
+        x: 90,
+        y: 360,
+        targetY: 360,
+        vy: 0,
+        tilt: -0.08,
+        propPhase: 0
+      };
+
+      function resizeCanvas() {
+        const w = window.innerWidth || document.documentElement.clientWidth || 360;
+        const h = window.innerHeight || document.documentElement.clientHeight || 720;
+        const safeW = Math.max(320, w);
+        const safeH = Math.max(480, h);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (safeW !== viewW || safeH !== viewH || canvas.width !== Math.round(safeW * dpr)) {
+          viewW = safeW;
+          viewH = safeH;
+          canvas.width = Math.round(viewW * dpr);
+          canvas.height = Math.round(viewH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function initScenery() {
+        stars = [];
+        for (let i = 0; i < 55; i++) {
+          stars.push({
+            x: Math.random() * 1400,
+            y: Math.random() * 600,
+            r: 0.8 + Math.random() * 1.5,
+            alpha: 0.35 + Math.random() * 0.6
+          });
+        }
+        clouds = [];
+        for (let i = 0; i < 8; i++) {
+          clouds.push({
+            x: i * 210 + Math.random() * 90,
+            y: 120 + Math.random() * 260,
+            w: 130 + Math.random() * 90,
+            h: 34 + Math.random() * 20
+          });
+        }
+        mountains = [];
+        for (let i = 0; i < 10; i++) {
+          mountains.push({
+            x: i * 165,
+            w: 170 + Math.random() * 80,
+            h: 65 + Math.random() * 65
+          });
+        }
+      }
+
+      function spawnExplosion(x, y, count, palette) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 45 + Math.random() * 190;
+          const maxLife = 0.45 + Math.random() * 0.45;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 2 + Math.random() * 3.5,
+            color: palette[i % palette.length],
+            life: maxLife,
+            maxLife
+          });
+        }
+      }
+
+      function spawnStormHazard() {
+        const minY = Math.max(190, viewH * 0.28);
+        const maxY = Math.max(280, viewH * 0.66);
+        hazards.push({
+          x: viewW + 40,
+          y: minY + Math.random() * (maxY - minY),
+          r: 13,
+          speed: 70 + Math.random() * 60,
+          phase: Math.random() * Math.PI * 2,
+          kind: Math.random() < 0.65 ? 'drone' : 'bolt'
+        });
+      }
+
+      // Dual independent betting slots
+      const betSlots = [
+        { activeBet: 0, cashedOut: false, queuedBet: 0 },
+        { activeBet: 0, cashedOut: false, queuedBet: 0 }
+      ];
+
+      // Round states: 'flying' | 'crashed' | 'countdown'
+      const gameState = {
+        phase: 'flying',
+        roundNumber: 24,
+        targetCrash: getNextCrashPoint(),
+        currentMult: 1.0,
+        flightElapsed: 0,
+        phaseTimer: 0,
+        history: createSessionHistory(24)
+      };
+
+      // =====================================================================
+      // 3. SYNTHESIZED AMBIENT BGM & AIRPLANE FLIGHT AUDIO ENGINE
+      // =====================================================================
+      const audio = {
+        ctx: null,
+        muted: false,
+        bgmTimer: null,
+        bgmStep: 0,
+        engineOsc: null,
+        engineSub: null,
+        engineGain: null,
+        unlocked: false,
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (!this.unlocked) {
+            this.unlocked = true;
+            soundBtn.classList.remove('audio-waiting');
+            this.startBgm();
+            this.initEngineSound();
+            this.updateEngineHum(gameState.phase === 'flying', gameState.currentMult);
+          }
+        },
+
+        startBgm() {
+          if (this.bgmTimer) return;
+          // Melodic pentatonic / dreamy sky arpeggio sequence (Hz)
+          const melody = [
+            261.63, 329.63, 392.00, 493.88,
+            523.25, 493.88, 392.00, 329.63,
+            220.00, 261.63, 329.63, 392.00,
+            293.66, 349.23, 440.00, 523.25
+          ];
+          const bass = [
+            130.81, 130.81, 130.81, 130.81,
+            110.00, 110.00, 110.00, 110.00,
+            87.31,  87.31,  87.31,  87.31,
+            98.00,  98.00,  98.00,  98.00
+          ];
+
+          this.bgmTimer = setInterval(() => {
+            if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+            const idx = this.bgmStep % melody.length;
+            this.bgmStep += 1;
+
+            try {
+              const now = this.ctx.currentTime;
+              // Soft bell/pluck lead
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(melody[idx], now);
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.linearRampToValueAtTime(0.028, now + 0.04);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(now);
+              osc.stop(now + 0.5);
+
+              // Warm pad bass on every 4th beat
+              if (idx % 4 === 0) {
+                const bOsc = this.ctx.createOscillator();
+                const bGain = this.ctx.createGain();
+                bOsc.type = 'triangle';
+                bOsc.frequency.setValueAtTime(bass[idx], now);
+                bGain.gain.setValueAtTime(0.0001, now);
+                bGain.gain.linearRampToValueAtTime(0.032, now + 0.12);
+                bGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.55);
+                bOsc.connect(bGain);
+                bGain.connect(this.ctx.destination);
+                bOsc.start(now);
+                bOsc.stop(now + 1.6);
+              }
+            } catch (_) {}
+          }, 420);
+        },
+
+        initEngineSound() {
+          if (!this.ctx || this.engineOsc) return;
+          try {
+            const osc = this.ctx.createOscillator();
+            const sub = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sawtooth';
+            sub.type = 'triangle';
+            osc.frequency.value = 68;
+            sub.frequency.value = 34;
+
+            filter.type = 'lowpass';
+            filter.frequency.value = 210;
+
+            gain.gain.value = 0.0001;
+
+            osc.connect(filter);
+            sub.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start();
+            sub.start();
+
+            this.engineOsc = osc;
+            this.engineSub = sub;
+            this.engineGain = gain;
+          } catch (_) {}
+        },
+
+        updateEngineHum(isFlying, mult) {
+          if (!this.ctx || !this.engineGain || !this.engineOsc) return;
+          try {
+            const now = this.ctx.currentTime;
+            if (this.muted || !isFlying || this.ctx.state !== 'running') {
+              this.engineGain.gain.setTargetAtTime(0.0001, now, 0.08);
+              return;
+            }
+            const pitchBoost = Math.min(85, (mult - 1) * 14);
+            this.engineOsc.frequency.setTargetAtTime(72 + pitchBoost, now, 0.1);
+            this.engineSub.frequency.setTargetAtTime(36 + pitchBoost * 0.5, now, 0.1);
+            this.engineGain.gain.setTargetAtTime(0.024, now, 0.12);
+          } catch (_) {}
+        },
+
+        playTone(freq, type, duration, gainVal, endFreq) {
+          if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            if (endFreq) {
+              osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+            }
+            gain.gain.setValueAtTime(gainVal, now);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration);
+          } catch (_) {}
+        },
+
+        playTakeoff() {
+          // Propeller spool-up & lift whoosh
+          this.playTone(130, 'triangle', 0.34, 0.09, 440);
+          this.playTone(260, 'sine', 0.28, 0.05, 620);
+        },
+
+        playCashout() {
+          // Crisp dual-chime payout reward
+          this.playTone(587.33, 'sine', 0.14, 0.11, 880);
+          setTimeout(() => this.playTone(880, 'sine', 0.26, 0.12, 1174.66), 80);
+        },
+
+        playFlyAway() {
+          // Dramatic high-speed jet fly-away doppler whoosh + rumble
+          this.playTone(520, 'sawtooth', 0.45, 0.09, 95);
+          this.playTone(180, 'triangle', 0.52, 0.11, 44);
+        }
+      };
+
+      // =====================================================================
+      // 5. FORMATTING, BALANCE, HISTORY & DUAL PANEL UI UPDATES
+      // =====================================================================
+      function formatTaka(amount) {
+        const val = Math.max(0, Number(amount) || 0);
+        return `৳${val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
+      function getPanelStake(idx) {
+        const raw = Number(panelEls[idx].input.value);
+        if (!Number.isFinite(raw) || raw < MIN_BET) return MIN_BET;
+        return Math.floor(raw);
+      }
+
+      function setPanelStake(idx, val) {
+        const clean = Math.max(MIN_BET, Math.floor(Number(val) || MIN_BET));
+        panelEls[idx].input.value = String(clean);
+        syncActionButtons();
+      }
+
+      function ensureDemoFunds(needed) {
+        if (!Number.isFinite(demoBalance) || demoBalance < needed) {
+          demoBalance = DEFAULT_DEMO_BALANCE;
+        }
+      }
+
+      function showWinToast(payout, mult, panelIdx) {
+        winToastText.textContent = `BET ${panelIdx + 1} WON ${formatTaka(payout)} @ ${mult.toFixed(2)}x!`;
+        winToast.classList.add('show');
+        if (winToastTimer) clearTimeout(winToastTimer);
+        winToastTimer = setTimeout(() => {
+          winToast.classList.remove('show');
+        }, 2800);
+      }
+
+      function getPillClass(mult) {
+        if (mult >= 10) return 'hist-high';
+        if (mult >= 2) return 'hist-mid';
+        return 'hist-low';
+      }
+
+      function renderHistoryViews() {
+        // Recent strip (latest 14 rounds)
+        recentHistoryStrip.innerHTML = '';
+        const recent = gameState.history.slice(0, 14);
+        for (const item of recent) {
+          const span = document.createElement('span');
+          span.className = `hist-pill ${getPillClass(item.mult)}`;
+          span.textContent = `${item.mult.toFixed(2)}x`;
+          recentHistoryStrip.appendChild(span);
+        }
+
+        // Complete All History modal grid
+        allHistoryGrid.innerHTML = '';
+        if (gameState.history.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-history';
+          empty.textContent = 'No completed rounds yet. Current flight in progress!';
+          allHistoryGrid.appendChild(empty);
+          return;
+        }
+
+        for (const item of gameState.history) {
+          const cell = document.createElement('div');
+          cell.className = 'history-cell';
+          cell.innerHTML = `
+            <div class="history-round-num">Round #${item.round}</div>
+            <div class="history-mult-val ${getPillClass(item.mult)}">${item.mult.toFixed(2)}x</div>
+          `;
+          allHistoryGrid.appendChild(cell);
+        }
+      }
+
+      function syncActionButtons() {
+        balanceDisplay.textContent = formatTaka(demoBalance);
+
+        for (let i = 0; i < 2; i++) {
+          const slot = betSlots[i];
+          const ui = panelEls[i];
+          const stake = getPanelStake(i);
+
+          ui.btn.classList.remove('btn-place', 'btn-next', 'btn-cancel', 'btn-cashout');
+          ui.btn.disabled = false;
+
+          if (gameState.phase === 'countdown') {
+            // During the 5.0s countdown timeline: PLACE BET <-> CANCEL
+            ui.input.disabled = slot.queuedBet > 0;
+            if (slot.queuedBet > 0) {
+              ui.btn.classList.add('btn-cancel');
+              ui.label.textContent = 'CANCEL';
+              ui.sub.textContent = formatTaka(slot.queuedBet);
+            } else {
+              ui.btn.classList.add('btn-place');
+              ui.label.textContent = 'PLACE BET';
+              ui.sub.textContent = formatTaka(stake);
+            }
+          } else if (gameState.phase === 'flying') {
+            // During live flight: CASH OUT if active in this flight, else NEXT ROUND PLACE/CANCEL
+            if (slot.activeBet > 0 && !slot.cashedOut) {
+              ui.input.disabled = true;
+              const liveWin = slot.activeBet * gameState.currentMult;
+              ui.btn.classList.add('btn-cashout');
+              ui.label.textContent = 'CASH OUT';
+              ui.sub.textContent = formatTaka(liveWin);
+            } else {
+              ui.input.disabled = slot.queuedBet > 0;
+              if (slot.queuedBet > 0) {
+                ui.btn.classList.add('btn-cancel');
+                ui.label.textContent = 'CANCEL';
+                ui.sub.textContent = `${formatTaka(slot.queuedBet)} (NEXT)`;
+              } else {
+                ui.btn.classList.add('btn-next');
+                ui.label.textContent = 'PLACE BET';
+                ui.sub.textContent = `${formatTaka(stake)} (NEXT)`;
+              }
+            }
+          } else {
+            // Crashed transition
+            ui.input.disabled = slot.queuedBet > 0;
+            if (slot.queuedBet > 0) {
+              ui.btn.classList.add('btn-cancel');
+              ui.label.textContent = 'CANCEL';
+              ui.sub.textContent = `${formatTaka(slot.queuedBet)} (NEXT)`;
+            } else {
+              ui.btn.classList.add('btn-next');
+              ui.label.textContent = 'PLACE BET';
+              ui.sub.textContent = `${formatTaka(stake)} (NEXT)`;
+            }
+          }
+        }
+      }
+
+      // =====================================================================
+      // 6. AUTOMATIC ROUND LIFECYCLE (FLYING -> FLEW AWAY -> 5.0s COUNTDOWN)
+      // =====================================================================
+      function beginFlightRound() {
+        gameState.roundNumber += 1;
+        gameState.phase = 'flying';
+        gameState.targetCrash = getNextCrashPoint();
+        gameState.currentMult = 1.0;
+        gameState.flightElapsed = 0;
+        gameState.phaseTimer = 0;
+
+        let activeCount = 0;
+        for (let i = 0; i < 2; i++) {
+          betSlots[i].cashedOut = false;
+          if (betSlots[i].queuedBet > 0) {
+            betSlots[i].activeBet = betSlots[i].queuedBet;
+            betSlots[i].queuedBet = 0;
+            activeCount += 1;
+          } else {
+            betSlots[i].activeBet = 0;
+          }
+        }
+
+        flewBanner.classList.remove('visible');
+        countdownWrap.classList.remove('visible');
+        multiplierHero.classList.remove('crashed', 'standby');
+        multiplierHero.textContent = '1.00x';
+        subStatus.textContent = activeCount > 0
+          ? 'TAP CASH OUT BEFORE THE PLANE FLIES AWAY'
+          : 'AUTO FLIGHT IN PROGRESS • TAP PLACE BET FOR NEXT ROUND';
+
+        trailPoints = [];
+        hazards = [];
+        plane.x = Math.min(115, viewW * 0.16);
+        plane.y = viewH * 0.56;
+        plane.targetY = plane.y;
+        plane.vy = 0;
+        plane.tilt = -0.1;
+
+        audio.playTakeoff();
+        audio.updateEngineHum(true, 1.0);
+        syncActionButtons();
+      }
+
+      function triggerFlewAway() {
+        gameState.phase = 'crashed';
+        gameState.phaseTimer = 2.0;
+        gameState.currentMult = gameState.targetCrash;
+
+        flewBanner.classList.add('visible');
+        multiplierHero.classList.add('crashed');
+        multiplierHero.textContent = `${gameState.targetCrash.toFixed(2)}x`;
+        subStatus.textContent = `ROUND #${gameState.roundNumber} ENDED`;
+
+        gameState.history.unshift({
+          round: gameState.roundNumber,
+          mult: gameState.targetCrash
+        });
+        if (gameState.history.length > 250) {
+          gameState.history.pop();
+        }
+        renderHistoryViews();
+
+        screenShake = 12;
+        spawnExplosion(plane.x, plane.y, 26, ['#fb7185', '#fbbf24', '#38bdf8', '#ffffff']);
+        audio.updateEngineHum(false, 1.0);
+        audio.playFlyAway();
+        syncActionButtons();
+      }
+
+      function beginCountdownPhase() {
+        gameState.phase = 'countdown';
+        gameState.phaseTimer = COUNTDOWN_DURATION;
+        for (let i = 0; i < 2; i++) {
+          betSlots[i].activeBet = 0;
+          betSlots[i].cashedOut = false;
+        }
+
+        flewBanner.classList.remove('visible');
+        multiplierHero.classList.remove('crashed');
+        multiplierHero.classList.add('standby');
+        multiplierHero.textContent = 'PREPARING';
+        subStatus.textContent = 'PLACE BET BEFORE TIMELINE ENDS';
+
+        countdownWrap.classList.add('visible');
+        countdownSeconds.textContent = '5.0s';
+        countdownFill.style.width = '100%';
+
+        trailPoints = [];
+        hazards = [];
+        audio.updateEngineHum(false, 1.0);
+        syncActionButtons();
+      }
+
+      function handlePanelAction(idx) {
+        audio.unlock();
+        const slot = betSlots[idx];
+
+        // 1. If panel is live in flight and hasn't cashed out yet -> CASH OUT
+        if (gameState.phase === 'flying' && slot.activeBet > 0 && !slot.cashedOut) {
+          const lockedMult = gameState.currentMult;
+          const payout = Math.round(slot.activeBet * lockedMult * 100) / 100;
+          if (isRealMode) {
+            demoBalance = spgBridge.creditRealWin(payout, 'Skyward Aviator Win', `${lockedMult.toFixed(2)}x (Play Now)`);
+          } else {
+            demoBalance = Math.round((demoBalance + payout) * 100) / 100;
+          }
+          slot.cashedOut = true;
+
+          showWinToast(payout, lockedMult, idx);
+          spawnExplosion(plane.x, plane.y, 18, ['#34d399', '#fbbf24', '#ffffff']);
+          audio.playCashout();
+          subStatus.textContent = `BET ${idx + 1} CASHED OUT ${formatTaka(payout)} @ ${lockedMult.toFixed(2)}X`;
+          syncActionButtons();
+          return;
+        }
+
+        // 2. If bet is already placed/queued -> CANCEL and refund
+        if (slot.queuedBet > 0) {
+          if (isRealMode) {
+            demoBalance = spgBridge.refundRealBet ? spgBridge.refundRealBet(slot.queuedBet) : spgBridge.getRealBalance();
+          } else {
+            demoBalance = Math.round((demoBalance + slot.queuedBet) * 100) / 100;
+          }
+          slot.queuedBet = 0;
+          audio.playTone(320, 'sine', 0.12, 0.08, 210);
+          syncActionButtons();
+          return;
+        }
+
+        // 3. Otherwise -> PLACE BET (for current countdown or queued for next round)
+        const stake = getPanelStake(idx);
+        if (isRealMode) {
+          if (!spgBridge.placeRealBet(stake)) {
+            subStatus.textContent = 'INSUFFICIENT BALANCE — PLEASE DEPOSIT';
+            if (spgBridge.showNotice) {
+              spgBridge.showNotice('ব্যালেন্স পর্যাপ্ত নয়', 'খেলার জন্য আপনার মেইন ব্যালেন্স পর্যাপ্ত নয়।');
+            }
+            return;
+          }
+          demoBalance = spgBridge.getRealBalance();
+        } else {
+          ensureDemoFunds(stake);
+          demoBalance = Math.round((demoBalance - stake) * 100) / 100;
+        }
+        slot.queuedBet = stake;
+
+        audio.playTone(460, 'triangle', 0.12, 0.08, 690);
+        syncActionButtons();
+      }
+
+      // =====================================================================
+      // 7. AUTO-PILOT SIMULATION & CONTINUOUS MULTIPLIER PROGRESSION
+      // =====================================================================
+      let hazardTimer = 0.7;
+
+      function updateSimulation(dt, timeSec) {
+        screenShake = Math.max(0, screenShake - dt * 36);
+        plane.propPhase += dt * 36;
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        if (gameState.phase === 'countdown') {
+          gameState.phaseTimer = Math.max(0, gameState.phaseTimer - dt);
+          const pct = (gameState.phaseTimer / COUNTDOWN_DURATION) * 100;
+          countdownSeconds.textContent = `${gameState.phaseTimer.toFixed(1)}s`;
+          countdownFill.style.width = `${pct}%`;
+
+          // Gentle hover on runway/skyline during 5.0s countdown
+          worldScroll += 45 * dt;
+          const hoverX = Math.min(115, viewW * 0.16);
+          const hoverY = viewH * 0.56 + Math.sin(timeSec * 3.2) * 5;
+          plane.x += (hoverX - plane.x) * Math.min(1, dt * 8);
+          plane.y += (hoverY - plane.y) * Math.min(1, dt * 8);
+          plane.tilt = Math.sin(timeSec * 3.2) * 0.04;
+
+          if (gameState.phaseTimer <= 0) {
+            beginFlightRound();
+          }
+          return;
+        }
+
+        if (gameState.phase === 'crashed') {
+          gameState.phaseTimer -= dt;
+          worldScroll += 90 * dt;
+          // Aircraft rockets out of sight on "FLEW AWAY!"
+          plane.x += 620 * dt;
+          plane.y -= 340 * dt;
+          plane.tilt = -0.45;
+
+          if (gameState.phaseTimer <= 0) {
+            beginCountdownPhase();
+          }
+          return;
+        }
+
+        // ACTIVE FLIGHT PHASE
+        gameState.flightElapsed += dt;
+        const speedScale = 230 + Math.min(260, gameState.flightElapsed * 22);
+        worldScroll += speedScale * dt;
+
+        // Smooth exponential-feeling multiplier climb starting from 1.00x
+        const growthRate = 0.095 + Math.min(0.45, gameState.flightElapsed * 0.018);
+        const nextMult = Math.exp(growthRate * gameState.flightElapsed);
+        gameState.currentMult = Math.max(1.0, Math.round(nextMult * 100) / 100);
+
+        if (gameState.currentMult >= gameState.targetCrash) {
+          gameState.currentMult = gameState.targetCrash;
+          triggerFlewAway();
+          return;
+        }
+
+        multiplierHero.textContent = `${gameState.currentMult.toFixed(2)}x`;
+        audio.updateEngineHum(true, gameState.currentMult);
+        syncActionButtons();
+
+        // Spawn ambient storm hazards around the auto-piloted aircraft
+        hazardTimer -= dt;
+        if (hazardTimer <= 0) {
+          spawnStormHazard();
+          hazardTimer = Math.max(0.45, 1.15 - gameState.flightElapsed * 0.03);
+        }
+
+        for (let i = hazards.length - 1; i >= 0; i--) {
+          const h = hazards[i];
+          h.x -= (h.speed + speedScale * 0.35) * dt;
+          h.phase += dt * 4.5;
+          if (h.x < -80) hazards.splice(i, 1);
+        }
+
+        // Auto-controller pilots plane forward across sky and weaves smoothly past nearby hazards
+        const maxForwardX = viewW * 0.64;
+        const minForwardX = Math.min(115, viewW * 0.16);
+        const progressNorm = Math.min(1, gameState.flightElapsed / 10);
+        const desiredX = minForwardX + (maxForwardX - minForwardX) * (0.2 + 0.8 * progressNorm);
+        plane.x += (desiredX - plane.x) * Math.min(1, dt * 1.8);
+
+        const ceilingY = Math.max(220, viewH * 0.35);
+        const floorY = Math.max(ceilingY + 90, viewH * 0.62);
+        const baseCruiseY = floorY - (floorY - ceilingY) * (0.25 + 0.55 * progressNorm) + Math.sin(timeSec * 1.9) * 20;
+
+        let evadeOffset = 0;
+        for (const h of hazards) {
+          const dx = h.x - plane.x;
+          const dy = h.y - plane.y;
+          if (dx > -30 && dx < 220 && Math.abs(dy) < 75) {
+            evadeOffset += dy >= 0 ? -58 : 58;
+          }
+        }
+
+        plane.targetY = Math.max(ceilingY, Math.min(floorY, baseCruiseY + evadeOffset));
+        const prevY = plane.y;
+        plane.y += (plane.targetY - plane.y) * Math.min(1, dt * 4.2);
+        plane.vy = (plane.y - prevY) / Math.max(0.001, dt);
+        plane.tilt = Math.max(-0.34, Math.min(0.24, plane.vy * 0.0014 - 0.08));
+
+        // Record trajectory curve points
+        trailPoints.push({ x: plane.x - 16, y: plane.y + 4 });
+        for (let i = 0; i < trailPoints.length; i++) {
+          trailPoints[i].x -= speedScale * 0.32 * dt;
+        }
+        while (trailPoints.length > 90 || (trailPoints.length > 0 && trailPoints[0].x < -40)) {
+          trailPoints.shift();
+        }
+      }
+
+      // =====================================================================
+      // 8. CANVAS RENDERING (DARK STORM SKY, CURVE, PROPELLER AIRCRAFT)
+      // =====================================================================
+      function renderScene(timeSec) {
+        ctx.save();
+        if (screenShake > 0.2) {
+          const sx = (Math.random() - 0.5) * screenShake;
+          const sy = (Math.random() - 0.5) * screenShake;
+          ctx.translate(sx, sy);
+        }
+
+        // Deep aviation night-storm gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, viewH);
+        skyGrad.addColorStop(0, '#050a14');
+        skyGrad.addColorStop(0.55, '#0b172e');
+        skyGrad.addColorStop(1, '#132442');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Subtle radial glow behind aircraft
+        const glow = ctx.createRadialGradient(plane.x, plane.y, 10, plane.x, plane.y, 240);
+        glow.addColorStop(0, gameState.phase === 'crashed' ? 'rgba(244,63,94,0.22)' : 'rgba(34,211,238,0.16)');
+        glow.addColorStop(1, 'rgba(6,11,22,0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Twinkling stars
+        for (const s of stars) {
+          const sx = ((s.x - worldScroll * 0.08) % viewW + viewW) % viewW;
+          const sy = s.y % (viewH * 0.65);
+          ctx.fillStyle = `rgba(226, 232, 240, ${s.alpha * (0.7 + 0.3 * Math.sin(timeSec * 2 + s.x))})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Parallax storm clouds
+        for (const c of clouds) {
+          const cx = ((c.x - worldScroll * 0.22) % (viewW + 260) + (viewW + 260)) % (viewW + 260) - 130;
+          ctx.fillStyle = 'rgba(30, 41, 59, 0.45)';
+          ctx.beginPath();
+          ctx.ellipse(cx, c.y, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Distant mountain silhouette
+        const groundY = viewH - 118;
+        ctx.fillStyle = '#070e1c';
+        ctx.beginPath();
+        ctx.moveTo(0, viewH);
+        for (const m of mountains) {
+          const mx = ((m.x - worldScroll * 0.35) % (viewW + 300) + (viewW + 300)) % (viewW + 300) - 150;
+          ctx.lineTo(mx, groundY);
+          ctx.lineTo(mx + m.w * 0.5, groundY - m.h);
+          ctx.lineTo(mx + m.w, groundY);
+        }
+        ctx.lineTo(viewW, viewH);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle radar grid lines
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+        ctx.lineWidth = 1;
+        const gridStep = 70;
+        const offsetX = -(worldScroll % gridStep);
+        for (let gx = offsetX; gx < viewW; gx += gridStep) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, viewH);
+          ctx.stroke();
+        }
+
+        // Glowing Aviator trajectory curve & under-fill
+        if (trailPoints.length > 1) {
+          ctx.save();
+          const lineColor = gameState.phase === 'crashed' ? '#fb7185' : '#22d3ee';
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = lineColor;
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          ctx.moveTo(trailPoints[0].x, trailPoints[0].y);
+          for (let i = 1; i < trailPoints.length; i++) {
+            ctx.lineTo(trailPoints[i].x, trailPoints[i].y);
+          }
+          ctx.stroke();
+
+          // Soft area gradient under trajectory
+          const lastPt = trailPoints[trailPoints.length - 1];
+          const firstPt = trailPoints[0];
+          const areaGrad = ctx.createLinearGradient(0, Math.min(lastPt.y, firstPt.y), 0, viewH - 110);
+          areaGrad.addColorStop(0, gameState.phase === 'crashed' ? 'rgba(244,63,94,0.22)' : 'rgba(34,211,238,0.22)');
+          areaGrad.addColorStop(1, 'rgba(34,211,238,0)');
+          ctx.fillStyle = areaGrad;
+          ctx.lineTo(lastPt.x, viewH - 110);
+          ctx.lineTo(firstPt.x, viewH - 110);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Ambient storm hazards (drones & static orbs)
+        for (const h of hazards) {
+          ctx.save();
+          ctx.translate(h.x, h.y);
+          if (h.kind === 'drone') {
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.2)';
+            ctx.beginPath();
+            ctx.arc(0, 0, h.r + 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#fb7185';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 0, h.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath();
+            ctx.arc(0, 0, 4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.85)';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-6, -14);
+            ctx.lineTo(4, -2);
+            ctx.lineTo(-3, 2);
+            ctx.lineTo(7, 15);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Explosion / Cash-out particles
+        for (const p of particles) {
+          const alpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Detailed Aviator Propeller Aircraft
+        drawPropellerPlane(plane.x, plane.y, plane.tilt, plane.propPhase);
+
+        ctx.restore();
+      }
+
+      function drawPropellerPlane(x, y, tilt, propPhase) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(tilt);
+
+        // Engine exhaust flame
+        const flameLen = 14 + Math.sin(propPhase * 1.4) * 5;
+        const flameGrad = ctx.createLinearGradient(-26, 2, -26 - flameLen, 2);
+        flameGrad.addColorStop(0, '#fbbf24');
+        flameGrad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.moveTo(-24, -2);
+        ctx.lineTo(-24 - flameLen, 2);
+        ctx.lineTo(-24, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tail vertical stabilizer
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.moveTo(-26, -2);
+        ctx.lineTo(-34, -16);
+        ctx.lineTo(-18, -4);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fuselage body
+        const bodyGrad = ctx.createLinearGradient(0, -12, 0, 12);
+        bodyGrad.addColorStop(0, '#f8fafc');
+        bodyGrad.addColorStop(0.65, '#cbd5e1');
+        bodyGrad.addColorStop(1, '#64748b');
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.moveTo(30, 1);
+        ctx.quadraticCurveTo(18, -11, -24, -6);
+        ctx.lineTo(-28, 3);
+        ctx.quadraticCurveTo(10, 11, 30, 1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Racing stripe
+        ctx.fillStyle = '#f43f5e';
+        ctx.beginPath();
+        ctx.moveTo(24, 1);
+        ctx.lineTo(-22, -1);
+        ctx.lineTo(-23, 2);
+        ctx.lineTo(22, 3);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tinted cockpit canopy
+        ctx.fillStyle = '#0ea5e9';
+        ctx.beginPath();
+        ctx.ellipse(6, -6, 10, 4.5, -0.08, Math.PI, 0);
+        ctx.fill();
+
+        // Swept main wing
+        ctx.fillStyle = '#be123c';
+        ctx.beginPath();
+        ctx.moveTo(8, 2);
+        ctx.lineTo(-10, 15);
+        ctx.lineTo(-16, 13);
+        ctx.lineTo(-2, 1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Nose spinner cone
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(36, 1);
+        ctx.lineTo(28, -4);
+        ctx.lineTo(28, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        // Spinning propeller blades
+        const bladeRadius = 15 * Math.abs(Math.sin(propPhase));
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.85)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(32, 1 - bladeRadius);
+        ctx.lineTo(32, 1 + bladeRadius);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 9. EVENT LISTENERS & MAIN ANIMATION LOOP
+      // =====================================================================
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('DOMContentLoaded', resizeCanvas);
+      window.addEventListener('load', resizeCanvas);
+
+      // Unlock BGM & flight audio on first user interaction anywhere
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evt) => {
+        window.addEventListener(evt, () => audio.unlock(), { once: true });
+      });
+
+      panelEls.forEach((ui, idx) => {
+        ui.input.addEventListener('input', syncActionButtons);
+        ui.input.addEventListener('blur', () => {
+          setPanelStake(idx, getPanelStake(idx));
+        });
+        ui.btn.addEventListener('click', () => handlePanelAction(idx));
+      });
+
+      document.querySelectorAll('[data-chip]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audio.unlock();
+          const idx = Number(btn.getAttribute('data-panel'));
+          if (betSlots[idx].queuedBet > 0) return;
+          setPanelStake(idx, Number(btn.getAttribute('data-chip')));
+        });
+      });
+
+      document.querySelectorAll('[data-mod]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audio.unlock();
+          const idx = Number(btn.getAttribute('data-panel'));
+          if (betSlots[idx].queuedBet > 0) return;
+          const mod = btn.getAttribute('data-mod');
+          const cur = getPanelStake(idx);
+          if (mod === 'double') setPanelStake(idx, cur * 2);
+        });
+      });
+
+      historyMenuBtn.addEventListener('click', () => {
+        audio.unlock();
+        renderHistoryViews();
+        historyModal.classList.add('open');
+      });
+
+      closeHistoryBtn.addEventListener('click', () => {
+        historyModal.classList.remove('open');
+      });
+
+      historyModal.addEventListener('click', (e) => {
+        if (e.target === historyModal) {
+          historyModal.classList.remove('open');
+        }
+      });
+
+      soundBtn.addEventListener('click', () => {
+        audio.unlock();
+        audio.muted = !audio.muted;
+        soundIconOn.style.display = audio.muted ? 'none' : 'block';
+        soundIconOff.style.display = audio.muted ? 'block' : 'none';
+        audio.updateEngineHum(gameState.phase === 'flying', gameState.currentMult);
+      });
+
+      let lastFrameMs = 0;
+      function mainLoop(nowMs) {
+        if (!lastFrameMs) lastFrameMs = nowMs;
+        const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
+        lastFrameMs = nowMs;
+
+        resizeCanvas();
+        updateSimulation(dt, nowMs * 0.001);
+        renderScene(nowMs * 0.001);
+
+        requestAnimationFrame(mainLoop);
+      }
+
+      // Initialize and immediately launch continuous auto-loop
+      resizeCanvas();
+      initScenery();
+      renderHistoryViews();
+      beginFlightRound();
+      requestAnimationFrame(mainLoop);
+    })();
+  </script>
+</body>
+</html>

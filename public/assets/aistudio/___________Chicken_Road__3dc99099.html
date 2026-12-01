@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>চিকেন রোড (Chicken Road)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* =====================================================================
+           VIEWPORT & DUNGEON CASINO THEME TOKENS
+           ===================================================================== */
+        :root {
+            --bg-void: #070d18;
+            --bg-dungeon: #0b1322;
+            --bg-panel: #132238;
+            --accent-gold: #facc15;
+            --btn-green: #19b856;
+            --btn-yellow: #ffd400;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background-color: var(--bg-void);
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Bengali', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #app-shell {
+            width: 100%;
+            max-width: 460px;
+            height: 100dvh;
+            background: linear-gradient(180deg, var(--bg-dungeon) 0%, #101c30 62%, var(--bg-panel) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            border-left: 1px solid rgba(250, 204, 21, 0.12);
+            border-right: 1px solid rgba(250, 204, 21, 0.12);
+            box-shadow: 0 0 60px rgba(0, 0, 0, 0.92);
+        }
+
+        .tabular-num {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Primary green button (#19b856) */
+        .btn-go-green {
+            background: linear-gradient(180deg, #22cf63 0%, #19b856 58%, #129142 100%);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 4px 0 #0d682f, 0 8px 18px rgba(25, 184, 86, 0.32);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+        }
+        .btn-go-green:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #0d682f, 0 4px 10px rgba(25, 184, 86, 0.22);
+        }
+        .btn-go-green:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+
+        /* Cashout yellow button (#ffd400) with bold #000000 black text */
+        .btn-cashout-yellow {
+            background: linear-gradient(180deg, #ffe047 0%, #ffd400 62%, #d4af00 100%);
+            color: #000000;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 4px 0 #8f7400, 0 8px 18px rgba(255, 212, 0, 0.35);
+            transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.15s ease;
+        }
+        .btn-cashout-yellow:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #8f7400, 0 4px 10px rgba(255, 212, 0, 0.24);
+        }
+        .btn-cashout-yellow:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+        }
+
+        .step-btn {
+            background-color: #132238;
+            color: #f8fafc;
+            border: 1px solid rgba(250, 204, 21, 0.2);
+            transition: background-color 0.12s ease, transform 0.08s ease, border-color 0.12s ease;
+        }
+        .step-btn:hover:not(:disabled) {
+            border-color: rgba(250, 204, 21, 0.55);
+        }
+        .step-btn:active:not(:disabled) {
+            background-color: #1c3150;
+            transform: scale(0.97);
+        }
+        .step-btn:disabled {
+            opacity: 0.42;
+            pointer-events: none;
+        }
+
+        @keyframes tickerMarquee {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-50%, 0, 0); }
+        }
+        .ticker-track {
+            display: inline-flex;
+            align-items: center;
+            gap: 1.35rem;
+            white-space: nowrap;
+            animation: tickerMarquee 24s linear infinite;
+        }
+
+        @keyframes shellFryShake {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            16% { transform: translate3d(-7px, 3px, 0); }
+            32% { transform: translate3d(7px, -3px, 0); }
+            48% { transform: translate3d(-5px, -2px, 0); }
+            64% { transform: translate3d(5px, 2px, 0); }
+            80% { transform: translate3d(-3px, 1px, 0); }
+        }
+        .fry-shake {
+            animation: shellFryShake 0.44s ease-out;
+        }
+    </style>
+</head>
+<body>
+    <div id="app-shell">
+        <!-- TOP HEADER: TITLE + SOUND TOGGLE + TOP-UP/RESET + BALANCE (STARTS AT ৳1,000.00) -->
+        <header class="bg-[#0b1322]/95 border-b border-yellow-400/15 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-20">
+            <div class="flex items-center gap-2 leading-none">
+                <span class="text-xl" aria-hidden="true">🐔</span>
+                <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-amber-300">চিকেন রোড (Chicken Road)</h1>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+                <div class="bg-[#132238] border border-yellow-400/40 rounded-full px-2.5 py-1 flex items-center gap-1 shadow-inner">
+                    <span class="text-yellow-400 font-extrabold text-xs">৳</span>
+                    <span id="balance-display" class="tabular-num font-extrabold text-sm text-white">1,000.00</span>
+                </div>
+
+                <button id="topup-reset-btn" type="button" title="টপ-আপ / রিসেট ৳১,০০০" aria-label="টপ-আপ / রিসেট"
+                    class="h-8 px-2 rounded-full bg-[#132238] hover:bg-[#1b304f] border border-emerald-400/35 text-emerald-300 font-extrabold text-[11px] flex items-center justify-center active:scale-95 transition">
+                    ↺ ৳১০০০
+                </button>
+
+                <button id="sound-toggle-btn" type="button" title="সাউন্ড অন/অফ" aria-label="সাউন্ড অন/অফ"
+                    class="h-8 w-8 rounded-full bg-[#132238] hover:bg-[#1b304f] border border-yellow-400/25 text-amber-300 font-extrabold text-sm flex items-center justify-center active:scale-95 transition">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- LIVE BANGLA TICKER STRIP -->
+        <div class="bg-[#080e1a] border-b border-white/10 h-7 overflow-hidden flex items-center shrink-0 z-20">
+            <div id="live-ticker-track" class="ticker-track text-[11px] font-bold"></div>
+        </div>
+
+        <!-- PLAYABLE DUNGEON ROAD CANVAS -->
+        <main id="canvas-wrapper" class="relative flex-1 w-full overflow-hidden cursor-grab active:cursor-grabbing">
+            <canvas id="road-canvas" class="w-full h-full block touch-none"></canvas>
+
+            <!-- Status / Outcome Banner -->
+            <div id="status-banner" class="hidden pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wide shadow-lg z-20 whitespace-nowrap"></div>
+
+            <!-- Snap Back to Chicken Button When Scrolled Away -->
+            <button id="recenter-btn" type="button"
+                class="hidden absolute top-2.5 right-2.5 bg-[#132238]/95 hover:bg-[#1b304f] border border-yellow-400/60 text-yellow-300 font-bold text-[11px] px-2.5 py-1 rounded-full shadow-lg z-20 active:scale-95 transition">
+                মুরগিতে ফিরুন ↵
+            </button>
+        </main>
+
+        <!-- STEP & MULTIPLIER STATUS STRIP -->
+        <div class="bg-[#101c30] border-t border-white/10 px-3 py-1.5 flex items-center justify-between gap-2 shrink-0 z-10">
+            <div class="text-xs font-bold text-slate-300 tabular-num flex items-center gap-1.5">
+                <span class="text-slate-400">ধাপ:</span>
+                <span id="current-step-label" class="text-yellow-400">০</span>
+                <span class="text-slate-600">|</span>
+                <span class="text-slate-400">গুণক:</span>
+                <span id="current-mult-label" class="text-emerald-400">1.00x</span>
+            </div>
+
+            <div class="text-[11px] font-bold text-slate-400 tabular-num">
+                মিনিমাম বাজি: <span class="text-amber-300">৳৫.০০</span>
+            </div>
+        </div>
+
+        <!-- BOTTOM CONTROL PANEL: BET (- / VALUE / +) + DIFFICULTY + ACTION BUTTONS -->
+        <section class="bg-[#132238] border-t border-yellow-400/15 px-3 pt-2 pb-3 flex flex-col gap-2 shrink-0 z-20">
+            <!-- Bet Row: '-' | Numeric Input (MIN_BET = 5) | '+' -->
+            <div class="grid grid-cols-[44px_1fr_44px] gap-2 items-center">
+                <button id="bet-dec-btn" type="button" aria-label="বাজি কমান"
+                    class="step-btn h-10 rounded-xl font-black text-lg flex items-center justify-center">
+                    −
+                </button>
+
+                <div class="bg-[#0b1322] border border-yellow-400/30 rounded-xl h-10 px-3 flex items-center justify-between">
+                    <span class="text-yellow-400 font-extrabold text-sm">৳</span>
+                    <input id="bet-input" type="number" min="5" step="5" value="20" inputmode="numeric"
+                        aria-label="বাজির পরিমাণ"
+                        class="tabular-num w-full bg-transparent text-center font-extrabold text-sm text-white focus:outline-none" />
+                    <span class="text-[11px] font-bold text-slate-400">BDT</span>
+                </div>
+
+                <button id="bet-inc-btn" type="button" aria-label="বাজি বাড়ান"
+                    class="step-btn h-10 rounded-xl font-black text-lg flex items-center justify-center">
+                    +
+                </button>
+            </div>
+
+            <!-- Four Bangla Difficulty Pills -->
+            <div class="grid grid-cols-4 gap-1.5">
+                <button data-diff="easy" type="button"
+                    class="diff-btn py-1.5 rounded-xl text-xs font-extrabold border transition bg-emerald-500/20 border-emerald-400 text-emerald-300">সহজ</button>
+                <button data-diff="medium" type="button"
+                    class="diff-btn py-1.5 rounded-xl text-xs font-extrabold border transition bg-[#0b1322] border-white/10 text-slate-300">মাঝারি</button>
+                <button data-diff="hard" type="button"
+                    class="diff-btn py-1.5 rounded-xl text-xs font-extrabold border transition bg-[#0b1322] border-white/10 text-slate-300">কঠিন</button>
+                <button data-diff="hardcore" type="button"
+                    class="diff-btn py-1.5 rounded-xl text-xs font-extrabold border transition bg-[#0b1322] border-white/10 text-slate-300">হার্ডকোর</button>
+            </div>
+
+            <!-- Action Button Bar: Single Full-Width Green Before Round -> 50/50 Split When Active -->
+            <div class="pt-0.5">
+                <button id="start-full-btn" type="button"
+                    class="btn-go-green w-full h-[52px] rounded-xl font-extrabold text-base tracking-wide flex items-center justify-center">
+                    শুরু করুন / যান
+                </button>
+
+                <div id="active-split-bar" class="hidden w-full grid grid-cols-2 gap-2">
+                    <button id="step-go-btn" type="button"
+                        class="btn-go-green h-[52px] rounded-xl font-extrabold text-base text-white flex items-center justify-center">
+                        যান
+                    </button>
+
+                    <button id="cashout-btn" type="button"
+                        class="btn-cashout-yellow h-[52px] rounded-xl px-2 flex flex-col items-center justify-center leading-tight">
+                        <span class="text-xs font-black text-[#000000]">ক্যাশ আউট</span>
+                        <span id="cashout-amount-text" class="tabular-num text-sm font-black text-[#000000]">৳০.০০</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // =========================================================================
+            // 1. CONSTANTS & MULTIPLIER TABLES
+            // =========================================================================
+            const URL_PARAMS = new URLSearchParams(window.location.search);
+            const IS_REAL_MODE = URL_PARAMS.get('mode') === 'real';
+            const HOST_BRIDGE = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+
+            const MIN_BET = 5.00;
+            const STARTING_BALANCE = (IS_REAL_MODE && HOST_BRIDGE) ? Number(HOST_BRIDGE.getRealBalance() || 0) : 1000.00;
+            const HOP_DURATION_MS = 380;
+            const STEP_LOCK_MS = 110;
+
+            function isAfterMidnightBDLocal() {
+                try {
+                    const hourStr = new Intl.DateTimeFormat('en-US', {
+                        timeZone: 'Asia/Dhaka',
+                        hour: '2-digit',
+                        hour12: false
+                    }).format(new Date());
+                    const h = parseInt(hourStr, 10);
+                    return h >= 0 && h < 6;
+                } catch (_) {
+                    const h = new Date().getHours();
+                    return h >= 0 && h < 6;
+                }
+            }
+
+            const localOutcomeState = { smallWins: 0, consecutiveWins: 0, consecutiveLosses: 0, round: 0 };
+            function planChickenOutcome(betAmt, preBetBal) {
+                if (HOST_BRIDGE && typeof HOST_BRIDGE.planNormalRoundOutcome === 'function') {
+                    return HOST_BRIDGE.planNormalRoundOutcome(betAmt, { isReal: IS_REAL_MODE, balance: preBetBal });
+                }
+                const curBal = Number(preBetBal || 0);
+                localOutcomeState.round += 1;
+                if (!IS_REAL_MODE) {
+                    const demoWin = Math.random() < 0.82;
+                    if (!demoWin) return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: betAmt * 5 };
+                    const isBig = (localOutcomeState.round % 4 === 0);
+                    const mult = isBig ? (2.4 + Math.random() * 1.6) : (1.22 + Math.random() * 0.55);
+                    const payout = roundMoney(betAmt * mult);
+                    return { shouldWin: true, isBigWin: isBig, targetPayout: payout, targetNetProfit: roundMoney(payout - betAmt), maxAllowedTotalReturn: payout };
+                }
+                const maxAllowed = Math.max(0, roundMoney(498.5 - Math.max(0, curBal - betAmt)));
+                if (curBal >= 500 || maxAllowed < roundMoney(betAmt * 1.12)) {
+                    localOutcomeState.consecutiveWins = 0;
+                    localOutcomeState.consecutiveLosses += 1;
+                    return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: 0 };
+                }
+                const baseProb = isAfterMidnightBDLocal() ? 0.70 : 0.50;
+                let prob = baseProb;
+                if (localOutcomeState.consecutiveWins >= 3) prob = Math.min(0.28, baseProb - 0.32);
+                else if (localOutcomeState.consecutiveLosses >= 2) prob = Math.min(0.88, baseProb + 0.28);
+                else if (localOutcomeState.consecutiveLosses === 1) prob = Math.min(0.78, baseProb + 0.10);
+                if (curBal >= 440) prob = Math.min(prob, 0.35);
+                if (Math.random() >= prob) {
+                    localOutcomeState.consecutiveWins = 0;
+                    localOutcomeState.consecutiveLosses += 1;
+                    return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: maxAllowed };
+                }
+                localOutcomeState.consecutiveLosses = 0;
+                localOutcomeState.consecutiveWins += 1;
+                const needed = (localOutcomeState.round % 2 === 0) ? 2 : 3;
+                let isBig = localOutcomeState.smallWins >= needed;
+                const oneFifth = roundMoney(curBal * 0.20);
+                let targetPayout = 0;
+                if (isBig && (betAmt + oneFifth) <= maxAllowed) {
+                    targetPayout = Math.min(roundMoney(Math.max(betAmt * 1.25, betAmt + oneFifth)), maxAllowed);
+                    localOutcomeState.smallWins = 0;
+                } else {
+                    isBig = false;
+                    localOutcomeState.smallWins += 1;
+                    targetPayout = Math.min(roundMoney(betAmt * (1.18 + Math.random() * 0.24)), maxAllowed);
+                }
+                if (targetPayout <= betAmt) {
+                    return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: maxAllowed };
+                }
+                return { shouldWin: true, isBigWin: isBig, targetPayout, targetNetProfit: roundMoney(targetPayout - betAmt), maxAllowedTotalReturn: maxAllowed };
+            }
+
+            const DIFFICULTY_TABLES = {
+                easy:     [1.10, 1.25, 1.45, 1.70, 2.02, 2.45, 3.00, 3.75, 4.80, 6.40, 8.80],
+                medium:   [1.25, 1.60, 2.05, 2.65, 3.45, 4.60, 6.25, 8.80, 12.80, 19.50, 32.00],
+                hard:     [1.55, 2.15, 3.05, 4.40, 6.50, 9.75, 15.00, 24.00, 40.00, 70.00, 125.00],
+                hardcore: [1.95, 3.10, 5.10, 8.50, 14.50, 25.00, 45.00, 82.00, 150.00, 280.00, 520.00]
+            };
+
+            const TICKER_ITEMS = [
+                { name: 'সাজিদ', text: 'ক্যাশ আউট করল', amount: '৳১৪৫', mult: '2.9x', win: true },
+                { name: 'রাহিম', text: 'ফ্রাই হলো', amount: '৳২০', mult: '1.8x', win: false },
+                { name: 'নুসরাত', text: 'ক্যাশ আউট করল', amount: '৳২২০', mult: '4.4x', win: true },
+                { name: 'তানভীর', text: 'ফ্রাই হলো', amount: '৳১৫', mult: '1.1x', win: false },
+                { name: 'মেহেদী', text: 'ক্যাশ আউট করল', amount: '৳৯৫', mult: '1.9x', win: true },
+                { name: 'ফারহানা', text: 'ফ্রাই হলো', amount: '৳৫০', mult: '3.0x', win: false }
+            ];
+
+            function roundMoney(num) {
+                return Math.round((Number(num) || 0) * 100) / 100;
+            }
+
+            function formatBDT(amount) {
+                const safe = roundMoney(amount);
+                return '৳' + safe.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+
+            function formatMult(mult) {
+                return `${Number(mult).toFixed(2)}x`;
+            }
+
+            // =========================================================================
+            // 2. SAFE WEB AUDIO SOUND ENGINE (MUTE TOGGLE + SILENT FALLBACK)
+            // =========================================================================
+            class SoundEffects {
+                constructor() {
+                    this.ctx = null;
+                    this.muted = false;
+                }
+
+                setMuted(flag) {
+                    this.muted = Boolean(flag);
+                }
+
+                getContext() {
+                    if (this.muted) return null;
+                    try {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx) return null;
+                        if (!this.ctx) {
+                            this.ctx = new AudioCtx();
+                        }
+                        if (this.ctx.state === 'suspended') {
+                            this.ctx.resume().catch(() => {});
+                        }
+                        return this.ctx;
+                    } catch (_e) {
+                        return null;
+                    }
+                }
+
+                playHop(stepIdx) {
+                    try {
+                        const ctx = this.getContext();
+                        if (!ctx) return;
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        const f0 = 350 + Math.min(stepIdx, 10) * 35;
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(f0, now);
+                        osc.frequency.exponentialRampToValueAtTime(f0 * 1.45, now + 0.11);
+                        gain.gain.setValueAtTime(0.11, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.13);
+                    } catch (_e) {}
+                }
+
+                playStepSafe(stepIdx) {
+                    try {
+                        const ctx = this.getContext();
+                        if (!ctx) return;
+                        const now = ctx.currentTime;
+                        const f = 540 + Math.min(stepIdx, 10) * 42;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(f, now);
+                        osc.frequency.setValueAtTime(f * 1.25, now + 0.05);
+                        gain.gain.setValueAtTime(0.12, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.16);
+                    } catch (_e) {}
+                }
+
+                playFry() {
+                    try {
+                        const ctx = this.getContext();
+                        if (!ctx) return;
+                        const now = ctx.currentTime;
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(220, now);
+                        osc.frequency.exponentialRampToValueAtTime(42, now + 0.42);
+                        gain.gain.setValueAtTime(0.18, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.45);
+                    } catch (_e) {}
+                }
+
+                playCashout() {
+                    try {
+                        const ctx = this.getContext();
+                        if (!ctx) return;
+                        const notes = [523.25, 659.25, 783.99, 1046.5];
+                        notes.forEach((freq, i) => {
+                            const start = ctx.currentTime + i * 0.06;
+                            const osc = ctx.createOscillator();
+                            const gain = ctx.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, start);
+                            gain.gain.setValueAtTime(0.13, start);
+                            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
+                            osc.connect(gain);
+                            gain.connect(ctx.destination);
+                            osc.start(start);
+                            osc.stop(start + 0.16);
+                        });
+                    } catch (_e) {}
+                }
+            }
+
+            const sfx = new SoundEffects();
+
+            // =========================================================================
+            // 3. BALANCE TRACKER & SESSION-AWARE OUTCOME DIRECTOR (3-LOSS CYCLE)
+            // =========================================================================
+            const balanceTracker = {
+                balance: STARTING_BALANCE,
+                lossQueue: 0,
+                roundCounter: 0,
+                history: [],
+
+                log(type, delta, balanceAfter, note) {
+                    const entry = {
+                        id: this.history.length + 1,
+                        round: this.roundCounter,
+                        time: new Date().toLocaleTimeString('en-US', { hour12: false }),
+                        type: type,
+                        delta: roundMoney(delta),
+                        balanceAfter: roundMoney(balanceAfter),
+                        lossQueue: this.lossQueue,
+                        note: note || ''
+                    };
+                    this.history.unshift(entry);
+                    if (this.history.length > 200) {
+                        this.history.length = 200;
+                    }
+                    window.__CHICKEN_ROAD_TRACKER__ = {
+                        balance: this.balance,
+                        lossQueue: this.lossQueue,
+                        roundCounter: this.roundCounter,
+                        history: this.history
+                    };
+                    return entry;
+                },
+
+                resetBalance(note) {
+                    this.balance = STARTING_BALANCE;
+                    this.lossQueue = 0;
+                    this.roundCounter = 0;
+                    this.history = [];
+                    state.balance = STARTING_BALANCE;
+                    this.log('TOPUP_RESET', STARTING_BALANCE, STARTING_BALANCE, note || 'ব্যালেন্স ৳১,০০০.০০ রিসেট');
+                },
+
+                placeBet(stakeAmount) {
+                    const stake = roundMoney(stakeAmount);
+                    this.roundCounter += 1;
+                    if (IS_REAL_MODE && HOST_BRIDGE) {
+                        const ok = HOST_BRIDGE.placeRealBet(stake);
+                        if (!ok) return false;
+                        this.balance = roundMoney(HOST_BRIDGE.getRealBalance());
+                    } else {
+                        this.balance = roundMoney(Math.max(0, this.balance - stake));
+                    }
+                    state.balance = this.balance;
+                    this.log('BET', -stake, this.balance, `বাজি ${formatBDT(stake)}`);
+                    return true;
+                },
+
+                recordCashout(payoutAmount, mult) {
+                    let payout = roundMoney(Math.max(0, payoutAmount));
+                    if (IS_REAL_MODE && HOST_BRIDGE) {
+                        this.balance = roundMoney(HOST_BRIDGE.creditRealWin(payout, 'Chicken Road Cashout', `Cashout ${formatBDT(payout)} (${formatMult(mult)})`));
+                    } else {
+                        this.balance = roundMoney(this.balance + payout);
+                    }
+                    state.balance = this.balance;
+
+                    this.log('CASHOUT', payout, this.balance, `ক্যাশ আউট ${formatBDT(payout)} (${formatMult(mult)})`);
+                    pushTickerEvent('আপনি', 'ক্যাশ আউট করল', formatBDT(payout), formatMult(mult), true);
+                },
+
+                recordBurnLoss(stakeAmount, laneIndex, mult) {
+                    const stake = roundMoney(stakeAmount);
+                    this.log('BURN', 0, this.balance, `লেন ${laneIndex + 1} (${formatMult(mult)}) ফ্রাই — লস ${formatBDT(stake)}`);
+                    pushTickerEvent('আপনি', 'ফ্রাই হলো', formatBDT(stake), formatMult(mult), false);
+                },
+
+                /**
+                 * Picks a varied fry lane index (0-based) during the 3-loss post-cashout cycle:
+                 * - Sometimes right at the start (laneIndex = 0, i.e., lane 1)
+                 * - Sometimes around ~2x multiplier
+                 * - Sometimes around ~3x multiplier
+                 */
+                pickVariedLossLaneIndex(difficulty) {
+                    const table = DIFFICULTY_TABLES[difficulty] || DIFFICULTY_TABLES.easy;
+                    const maxIdx = table.length - 1;
+
+                    let idxNear2x = 1;
+                    let bestDiff2 = Infinity;
+                    let idxNear3x = 2;
+                    let bestDiff3 = Infinity;
+
+                    table.forEach((m, idx) => {
+                        const d2 = Math.abs(m - 2.0);
+                        const d3 = Math.abs(m - 3.0);
+                        if (d2 < bestDiff2) {
+                            bestDiff2 = d2;
+                            idxNear2x = idx;
+                        }
+                        if (d3 < bestDiff3) {
+                            bestDiff3 = d3;
+                            idxNear3x = idx;
+                        }
+                    });
+
+                    idxNear2x = Math.max(0, Math.min(maxIdx, idxNear2x));
+                    idxNear3x = Math.max(0, Math.min(maxIdx, idxNear3x));
+                    if (idxNear3x === idxNear2x && idxNear2x + 1 <= maxIdx) {
+                        idxNear3x = idxNear2x + 1;
+                    }
+
+                    const r = Math.random();
+                    if (r < 0.34) {
+                        return 0; // Right at the start (lane 1)
+                    }
+                    if (r < 0.70) {
+                        return idxNear2x; // Around ~2x
+                    }
+                    return idxNear3x; // Around ~3x
+                },
+
+                /**
+                 * Determines the last safe lane index (0..maxIdx) for the round.
+                 * When lossQueue > 0, sets trap right on the chosen fry lane so the player
+                 * gets fried at a varied point (lane 1, ~2x, or ~3x) during the 3-loss cycle.
+                 */
+                planSafeLaneLimit(difficulty, plan, stakeAmount, balanceAfterBet) {
+                    const table = DIFFICULTY_TABLES[difficulty] || DIFFICULTY_TABLES.easy;
+                    const maxIdx = table.length - 1;
+
+                    if (!plan || !plan.shouldWin) {
+                        const r = Math.random();
+                        const earlyTrap = r < 0.45 ? 0 : (r < 0.80 ? 1 : 2);
+                        return earlyTrap - 1;
+                    }
+
+                    // Determine highest safe lane that stays cleanly within targetPayout & <500 Real cap
+                    let safeLimit = 0;
+                    const targetMult = stakeAmount > 0 ? (plan.targetPayout / stakeAmount) : 1.3;
+                    for (let i = 0; i <= maxIdx; i++) {
+                        const lanePayout = roundMoney(stakeAmount * table[i]);
+                        if (IS_REAL_MODE && (balanceAfterBet + lanePayout) >= 498.5) {
+                            break;
+                        }
+                        safeLimit = i;
+                        if (table[i] >= targetMult && i >= (plan.isBigWin ? 2 : 1)) {
+                            break;
+                        }
+                    }
+                    if (!IS_REAL_MODE && Math.random() < 0.72) {
+                        safeLimit = Math.max(safeLimit, Math.min(maxIdx, 4 + Math.floor(Math.random() * 4)));
+                    }
+                    return safeLimit;
+                }
+            };
+
+            // =========================================================================
+            // 4. GAME STATE & DOM ELEMENTS
+            // =========================================================================
+            const state = {
+                balance: STARTING_BALANCE,
+                bet: 20.00,
+                difficulty: 'easy',
+                roundActive: false,
+                fried: false,
+                isHopping: false,
+                stepLocked: false,
+                currentStep: -1,
+                currentMult: 1.00,
+                livePayout: 0.00,
+                roundToken: 0,
+                lanes: [],
+                embers: [],
+                particles: [],
+                cameraX: 0,
+                targetCameraX: 0,
+                manualScroll: false,
+                isDragging: false,
+                dragStartX: 0,
+                dragStartCamX: 0,
+                dragVelocity: 0,
+                lastPointerX: 0,
+                lastPointerTime: 0,
+                chicken: {
+                    x: 42,
+                    startX: 42,
+                    targetX: 42,
+                    hopProgress: 1,
+                    idleTime: 0,
+                    fried: false
+                },
+                lastFrameTime: 0
+            };
+
+            const appShell       = document.getElementById('app-shell');
+            const balanceDisplay = document.getElementById('balance-display');
+            const topupResetBtn  = document.getElementById('topup-reset-btn');
+            const soundToggleBtn = document.getElementById('sound-toggle-btn');
+            const tickerTrack    = document.getElementById('live-ticker-track');
+
+            const canvasWrapper  = document.getElementById('canvas-wrapper');
+            const canvas         = document.getElementById('road-canvas');
+            const ctx            = canvas.getContext('2d');
+            const statusBanner   = document.getElementById('status-banner');
+            const recenterBtn    = document.getElementById('recenter-btn');
+
+            const stepLabel      = document.getElementById('current-step-label');
+            const multLabel      = document.getElementById('current-mult-label');
+
+            const betDecBtn      = document.getElementById('bet-dec-btn');
+            const betInput       = document.getElementById('bet-input');
+            const betIncBtn      = document.getElementById('bet-inc-btn');
+            const diffBtns       = Array.from(document.querySelectorAll('.diff-btn'));
+
+            const startFullBtn   = document.getElementById('start-full-btn');
+            const activeSplitBar = document.getElementById('active-split-bar');
+            const stepGoBtn      = document.getElementById('step-go-btn');
+            const cashoutBtn     = document.getElementById('cashout-btn');
+            const cashoutAmtText = document.getElementById('cashout-amount-text');
+
+            function renderTicker() {
+                if (!tickerTrack) return;
+                const list = TICKER_ITEMS.concat(TICKER_ITEMS);
+                tickerTrack.innerHTML = list.map((item) => {
+                    const cls = item.win ? 'text-emerald-400' : 'text-rose-400';
+                    const icon = item.win ? '▲' : '🔥';
+                    return `<span class="inline-flex items-center gap-1 text-slate-300">
+                        <span class="${cls}">${icon}</span>
+                        <span class="text-slate-400">${item.name}</span>
+                        <span>${item.text}</span>
+                        <span class="${cls} tabular-num">${item.amount}</span>
+                        <span class="text-amber-300 tabular-num">(${item.mult})</span>
+                    </span>`;
+                }).join('');
+            }
+
+            function pushTickerEvent(name, text, amount, mult, win) {
+                TICKER_ITEMS.unshift({ name, text, amount, mult, win });
+                if (TICKER_ITEMS.length > 14) {
+                    TICKER_ITEMS.length = 14;
+                }
+                renderTicker();
+            }
+
+            // =========================================================================
+            // 5. GEOMETRY, CAMERA, BANNER & BET VALIDATION
+            // =========================================================================
+            const LANE_WIDTH = 94;
+            const START_PAD  = 66;
+            const END_PAD    = 136;
+
+            let viewW = 390;
+            let viewH = 420;
+            let bannerTimer = null;
+
+            function getFloorY() {
+                return Math.round(viewH * 0.72);
+            }
+
+            function getStepX(stepIdx) {
+                if (stepIdx < 0) return START_PAD * 0.52;
+                return START_PAD + stepIdx * LANE_WIDTH + LANE_WIDTH * 0.5;
+            }
+
+            function getWorldWidth() {
+                return START_PAD + state.lanes.length * LANE_WIDTH + END_PAD;
+            }
+
+            function getMaxCameraX() {
+                return Math.max(0, getWorldWidth() - viewW);
+            }
+
+            function snapCameraToChicken(instant) {
+                state.manualScroll = false;
+                state.dragVelocity = 0;
+                const desired = state.chicken.x - viewW * 0.34;
+                state.targetCameraX = Math.max(0, Math.min(getMaxCameraX(), desired));
+                if (instant) {
+                    state.cameraX = state.targetCameraX;
+                }
+            }
+
+            function resizeCanvas() {
+                try {
+                    const rect = canvasWrapper.getBoundingClientRect();
+                    viewW = Math.max(260, Math.floor(rect.width || canvasWrapper.clientWidth || 390));
+                    viewH = Math.max(220, Math.floor(rect.height || canvasWrapper.clientHeight || 420));
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+                    canvas.width = Math.floor(viewW * dpr);
+                    canvas.height = Math.floor(viewH * dpr);
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    if (!state.manualScroll) {
+                        snapCameraToChicken(true);
+                    } else {
+                        state.cameraX = Math.max(0, Math.min(getMaxCameraX(), state.cameraX));
+                    }
+                } catch (_e) {}
+            }
+
+            function showBanner(msg, mode) {
+                if (!statusBanner) return;
+                if (bannerTimer) clearTimeout(bannerTimer);
+                statusBanner.textContent = msg;
+                statusBanner.classList.remove(
+                    'hidden',
+                    'bg-emerald-500/95', 'text-slate-950', 'border-emerald-200',
+                    'bg-rose-600/95', 'text-white', 'border-rose-300',
+                    'bg-amber-400/95', 'text-[#000000]', 'border-amber-200'
+                );
+                statusBanner.classList.add('border');
+                if (mode === 'win') {
+                    statusBanner.classList.add('bg-emerald-500/95', 'text-slate-950', 'border-emerald-200');
+                } else if (mode === 'burn') {
+                    statusBanner.classList.add('bg-rose-600/95', 'text-white', 'border-rose-300');
+                } else {
+                    statusBanner.classList.add('bg-amber-400/95', 'text-[#000000]', 'border-amber-200');
+                }
+                bannerTimer = setTimeout(() => {
+                    statusBanner.classList.add('hidden');
+                }, 1700);
+            }
+
+            function sanitizeBetInput() {
+                let raw = parseFloat(betInput.value);
+                if (!Number.isFinite(raw) || raw < MIN_BET) {
+                    raw = MIN_BET;
+                }
+                raw = roundMoney(raw);
+                state.bet = raw;
+                betInput.value = String(raw);
+                return raw;
+            }
+
+            // =========================================================================
+            // 6. UI SYNCHRONIZATION
+            // =========================================================================
+            function syncUI() {
+                balanceDisplay.textContent = roundMoney(balanceTracker.balance).toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                soundToggleBtn.textContent = sfx.muted ? '🔇' : '🔊';
+
+                const displayStep = state.currentStep >= 0 ? state.currentStep + 1 : 0;
+                stepLabel.textContent = String(displayStep);
+                multLabel.textContent = formatMult(state.currentMult);
+
+                const lockedRound = state.roundActive || state.fried || state.isHopping;
+                betInput.disabled = lockedRound;
+                betDecBtn.disabled = lockedRound;
+                betIncBtn.disabled = lockedRound;
+                diffBtns.forEach((b) => { b.disabled = lockedRound; });
+
+                diffBtns.forEach((b) => {
+                    const active = b.dataset.diff === state.difficulty;
+                    b.className = active
+                        ? 'diff-btn py-1.5 rounded-xl text-xs font-extrabold border transition bg-emerald-500/20 border-emerald-400 text-emerald-300'
+                        : 'diff-btn py-1.5 rounded-xl text-xs font-extrabold border transition bg-[#0b1322] border-white/10 text-slate-300';
+                });
+
+                if (!state.roundActive && !state.fried) {
+                    startFullBtn.classList.remove('hidden');
+                    activeSplitBar.classList.add('hidden');
+                    startFullBtn.disabled = state.bet < MIN_BET || state.bet > balanceTracker.balance;
+                } else {
+                    startFullBtn.classList.add('hidden');
+                    activeSplitBar.classList.remove('hidden');
+
+                    if (state.fried) {
+                        cashoutAmtText.textContent = formatBDT(0);
+                        cashoutBtn.disabled = true;
+                        stepGoBtn.disabled = true;
+                    } else {
+                        const payout = state.currentStep >= 0
+                            ? roundMoney(state.bet * state.currentMult)
+                            : 0;
+                        state.livePayout = payout;
+                        cashoutAmtText.textContent = formatBDT(payout);
+
+                        const busy = state.isHopping || state.stepLocked;
+                        cashoutBtn.disabled = busy || state.currentStep < 0 || payout <= 0;
+                        stepGoBtn.disabled = busy;
+                    }
+                }
+
+                const screenX = state.chicken.x - state.cameraX;
+                if (state.manualScroll && (screenX < -24 || screenX > viewW + 24)) {
+                    recenterBtn.classList.remove('hidden');
+                } else {
+                    recenterBtn.classList.add('hidden');
+                }
+            }
+
+            // =========================================================================
+            // 7. ROAD SETUP, EMBER FLICKERS & SINGLE-STEP HOPPING (~380ms)
+            // =========================================================================
+            function buildRoadPreview() {
+                state.roundToken += 1;
+                const table = DIFFICULTY_TABLES[state.difficulty] || DIFFICULTY_TABLES.easy;
+                state.lanes = table.map((mult, idx) => ({
+                    index: idx,
+                    multiplier: mult,
+                    hasTrap: false,
+                    emberActive: false,
+                    emberUntil: 0,
+                    status: 'idle'
+                }));
+                state.embers = [];
+                state.particles = [];
+                state.roundActive = false;
+                state.fried = false;
+                state.isHopping = false;
+                state.stepLocked = false;
+                state.currentStep = -1;
+                state.currentMult = 1.00;
+                state.livePayout = 0.00;
+                state.chicken.fried = false;
+                state.chicken.hopProgress = 1;
+                state.chicken.x = getStepX(-1);
+                state.chicken.startX = state.chicken.x;
+                state.chicken.targetX = state.chicken.x;
+                snapCameraToChicken(true);
+                syncUI();
+            }
+
+            function resetToReadyState(token) {
+                if (typeof token === 'number' && token !== state.roundToken) return;
+                state.roundActive = false;
+                state.fried = false;
+                state.isHopping = false;
+                state.stepLocked = false;
+                state.currentStep = -1;
+                state.currentMult = 1.00;
+                state.livePayout = 0.00;
+                state.embers = [];
+                state.chicken.fried = false;
+                state.chicken.hopProgress = 1;
+                state.chicken.x = getStepX(-1);
+                state.chicken.startX = state.chicken.x;
+                state.chicken.targetX = state.chicken.x;
+                snapCameraToChicken(false);
+                syncUI();
+            }
+
+            function spawnEmberSpark(laneIdx) {
+                const cx = getStepX(laneIdx);
+                const floorY = getFloorY();
+                state.embers.push({
+                    x: cx + (Math.random() - 0.5) * 20,
+                    y: floorY + 5,
+                    vx: (Math.random() - 0.5) * 0.55,
+                    vy: -1.1 - Math.random() * 1.1,
+                    r: 1.8 + Math.random() * 1.4,
+                    alpha: 0.72,
+                    life: 1.0
+                });
+            }
+
+            function updateEmberFlickers(nowMs, dt) {
+                if (state.fried || !state.lanes.length) return;
+
+                let activeCount = 0;
+                for (let i = 0; i < state.lanes.length; i++) {
+                    const lane = state.lanes[i];
+                    if (lane.emberActive && nowMs >= lane.emberUntil) {
+                        lane.emberActive = false;
+                        lane.emberUntil = 0;
+                    }
+                    if (lane.emberActive) {
+                        activeCount += 1;
+                        if (Math.random() < 0.2) {
+                            spawnEmberSpark(i);
+                        }
+                    }
+                }
+
+                // Subtle light ember flickers on upcoming lanes
+                if (activeCount < 2 && Math.random() < 0.016) {
+                    const candidates = state.lanes.filter((l, idx) =>
+                        idx > state.currentStep &&
+                        !l.emberActive &&
+                        l.status !== 'safe' &&
+                        l.status !== 'fried'
+                    );
+                    if (candidates.length > 0) {
+                        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+                        chosen.emberActive = true;
+                        chosen.emberUntil = nowMs + (1200 + Math.random() * 900);
+                        spawnEmberSpark(chosen.index);
+                    }
+                }
+
+                for (let i = state.embers.length - 1; i >= 0; i--) {
+                    const em = state.embers[i];
+                    em.x += em.vx;
+                    em.y += em.vy;
+                    em.life -= dt * 1.4;
+                    em.alpha = Math.max(0, em.life * 0.72);
+                    if (em.life <= 0) {
+                        state.embers.splice(i, 1);
+                    }
+                }
+            }
+
+            function fryChickenOnLane(roundId, laneIdx, reasonText) {
+                const lane = state.lanes[laneIdx];
+                if (lane) {
+                    lane.hasTrap = true;
+                    lane.emberActive = false;
+                    lane.status = 'fried';
+                }
+
+                state.chicken.fried = true;
+                state.roundActive = false;
+                state.fried = true;
+                state.isHopping = false;
+                state.stepLocked = false;
+
+                const multVal = lane ? lane.multiplier : 1.0;
+                balanceTracker.recordBurnLoss(state.bet, laneIdx, multVal);
+                sfx.playFry();
+
+                const cx = getStepX(laneIdx);
+                const floorY = getFloorY();
+                spawnFryParticles(cx, floorY);
+
+                appShell.classList.remove('fry-shake');
+                void appShell.offsetWidth;
+                appShell.classList.add('fry-shake');
+
+                showBanner(reasonText || `ফ্রাই হয়ে গেল! (${formatMult(multVal)})`, 'burn');
+
+                for (let i = laneIdx + 1; i < state.lanes.length; i++) {
+                    if (state.lanes[i].hasTrap) {
+                        state.lanes[i].status = 'trap_revealed';
+                    }
+                }
+
+                syncUI();
+
+                setTimeout(() => {
+                    resetToReadyState(roundId);
+                }, 1150);
+            }
+
+            function performSingleHop(roundId) {
+                if (
+                    roundId !== state.roundToken ||
+                    !state.roundActive ||
+                    state.fried ||
+                    state.isHopping ||
+                    state.stepLocked
+                ) {
+                    return;
+                }
+
+                const nextIdx = state.currentStep + 1;
+                if (nextIdx >= state.lanes.length) {
+                    handleCashout(true);
+                    return;
+                }
+
+                const prevStep = state.currentStep;
+                state.isHopping = true;
+                state.stepLocked = true;
+                state.chicken.startX = getStepX(prevStep);
+                state.chicken.targetX = getStepX(nextIdx);
+                state.chicken.hopProgress = 0;
+                state.currentStep = nextIdx;
+
+                snapCameraToChicken(false);
+                sfx.playHop(nextIdx);
+                syncUI();
+
+                setTimeout(() => {
+                    if (roundId !== state.roundToken) return;
+
+                    state.chicken.x = state.chicken.targetX;
+                    state.chicken.hopProgress = 1;
+                    state.isHopping = false;
+
+                    if (!state.roundActive || state.fried) {
+                        state.stepLocked = false;
+                        syncUI();
+                        return;
+                    }
+
+                    const lane = state.lanes[nextIdx];
+                    if (!lane) {
+                        state.stepLocked = false;
+                        syncUI();
+                        return;
+                    }
+
+                    const emberHit = Boolean(lane.emberActive) && Boolean(lane.hasTrap);
+                    if (emberHit || lane.hasTrap) {
+                        fryChickenOnLane(
+                            roundId,
+                            nextIdx,
+                            emberHit
+                                ? `আগুনের ঝলকে ফ্রাই! (${formatMult(lane.multiplier)})`
+                                : `ফ্রাই হয়ে গেল! (${formatMult(lane.multiplier)})`
+                        );
+                    } else {
+                        lane.status = 'safe';
+                        state.currentMult = lane.multiplier;
+                        state.livePayout = roundMoney(state.bet * lane.multiplier);
+                        sfx.playStepSafe(nextIdx);
+                        spawnCoinParticles(getStepX(nextIdx), getFloorY() - 28);
+
+                        setTimeout(() => {
+                            if (roundId !== state.roundToken) return;
+                            state.stepLocked = false;
+                            syncUI();
+                        }, STEP_LOCK_MS);
+
+                        syncUI();
+                    }
+                }, HOP_DURATION_MS);
+            }
+
+            function startRound() {
+                if (state.roundActive || state.fried || state.isHopping || state.stepLocked) return;
+                sanitizeBetInput();
+
+                const stake = roundMoney(state.bet);
+                const preBetBal = (IS_REAL_MODE && HOST_BRIDGE) ? roundMoney(HOST_BRIDGE.getRealBalance()) : balanceTracker.balance;
+                if (stake < MIN_BET || stake > preBetBal) {
+                    if (IS_REAL_MODE && HOST_BRIDGE) {
+                        HOST_BRIDGE.showNotice?.('ব্যালেন্স অপর্যাপ্ত', 'অনুগ্রহ করে ডিপোজিট করুন বা বাজি কমান।');
+                    }
+                    syncUI();
+                    return;
+                }
+
+                const plan = planChickenOutcome(stake, preBetBal);
+                const placed = balanceTracker.placeBet(stake);
+                if (!placed) {
+                    syncUI();
+                    return;
+                }
+
+                state.roundToken += 1;
+                const roundId = state.roundToken;
+
+                const table = DIFFICULTY_TABLES[state.difficulty] || DIFFICULTY_TABLES.easy;
+                const safeLimit = balanceTracker.planSafeLaneLimit(state.difficulty, plan, stake, balanceTracker.balance);
+
+                state.lanes = table.map((mult, idx) => ({
+                    index: idx,
+                    multiplier: mult,
+                    hasTrap: idx > safeLimit,
+                    emberActive: false,
+                    emberUntil: 0,
+                    status: 'idle'
+                }));
+                state.embers = [];
+                state.particles = [];
+                state.roundActive = true;
+                state.fried = false;
+                state.isHopping = false;
+                state.stepLocked = false;
+                state.currentStep = -1;
+                state.currentMult = 1.00;
+                state.livePayout = 0.00;
+                state.chicken.fried = false;
+                state.chicken.hopProgress = 1;
+                state.chicken.x = getStepX(-1);
+                state.chicken.startX = state.chicken.x;
+                state.chicken.targetX = state.chicken.x;
+
+                snapCameraToChicken(false);
+                syncUI();
+
+                performSingleHop(roundId);
+            }
+
+            function handleGoStep() {
+                if (!state.roundActive || state.fried || state.isHopping || state.stepLocked) return;
+                performSingleHop(state.roundToken);
+            }
+
+            function handleCashout(reachedEnd) {
+                if (!state.roundActive || state.fried || state.isHopping || state.stepLocked || state.currentStep < 0) {
+                    return;
+                }
+
+                const roundId = state.roundToken;
+                const mult = state.lanes[state.currentStep].multiplier;
+                const payout = roundMoney(state.bet * mult);
+
+                balanceTracker.recordCashout(payout, mult);
+                sfx.playCashout();
+                spawnCoinParticles(state.chicken.x, getFloorY() - 36);
+
+                showBanner(
+                    reachedEnd ? `জ্যাকপট ক্যাশ আউট ${formatBDT(payout)}` : `ক্যাশ আউট ${formatBDT(payout)}`,
+                    'win'
+                );
+
+                resetToReadyState(roundId);
+            }
+
+            // =========================================================================
+            // 8. PARTICLES & CANVAS DUNGEON RENDERER
+            // =========================================================================
+            function spawnCoinParticles(x, y) {
+                for (let i = 0; i < 16; i++) {
+                    const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.0;
+                    const spd = 2.0 + Math.random() * 4.0;
+                    state.particles.push({
+                        kind: 'coin',
+                        x: x,
+                        y: y,
+                        vx: Math.cos(ang) * spd,
+                        vy: Math.sin(ang) * spd - 1.1,
+                        g: 0.22,
+                        r: 3.5 + Math.random() * 2.2,
+                        alpha: 1,
+                        decay: 0.024
+                    });
+                }
+            }
+
+            function spawnFryParticles(x, y) {
+                for (let i = 0; i < 36; i++) {
+                    const isSmoke = i >= 24;
+                    state.particles.push({
+                        kind: isSmoke ? 'smoke' : 'flame',
+                        x: x + (Math.random() - 0.5) * 44,
+                        y: y + 4,
+                        vx: (Math.random() - 0.5) * 3.5,
+                        vy: isSmoke ? (-1.4 - Math.random() * 2.5) : (-2.8 - Math.random() * 6.0),
+                        g: 0,
+                        r: isSmoke ? (11 + Math.random() * 12) : (8 + Math.random() * 13),
+                        alpha: isSmoke ? 0.52 : 1,
+                        decay: 0.02 + Math.random() * 0.014,
+                        hue: 10 + Math.random() * 32
+                    });
+                }
+            }
+
+            function drawTorch(x, y, t) {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(x - 4, y, 8, 22);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath();
+                ctx.moveTo(x - 8, y);
+                ctx.lineTo(x + 8, y);
+                ctx.lineTo(x + 5, y + 9);
+                ctx.lineTo(x - 5, y + 9);
+                ctx.closePath();
+                ctx.fill();
+
+                const flicker = Math.sin(t * 13 + x) * 3;
+                const glow = ctx.createRadialGradient(x, y - 8, 2, x, y - 8, 42 + flicker);
+                glow.addColorStop(0, 'rgba(251, 146, 60, 0.34)');
+                glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(x, y - 8, 42 + flicker, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.moveTo(x - 7, y);
+                ctx.quadraticCurveTo(x - 8, y - 13, x, y - 21 - flicker * 0.5);
+                ctx.quadraticCurveTo(x + 8, y - 13, x + 7, y);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.ellipse(x, y - 7, 3.5, 6.2, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function drawChicken(floorY) {
+                const ch = state.chicken;
+                let liftY = 0;
+                let sx = 1;
+                let sy = 1;
+
+                if (ch.hopProgress < 1) {
+                    liftY = -Math.sin(ch.hopProgress * Math.PI) * 38;
+                    sx = 0.9;
+                    sy = 1.12;
+                } else if (!ch.fried) {
+                    const bob = Math.sin(ch.idleTime * 4.2);
+                    sy = 1 + bob * 0.03;
+                    sx = 1 - bob * 0.02;
+                }
+
+                ctx.save();
+                ctx.translate(ch.x, floorY + 4 + liftY);
+
+                if (ch.fried) {
+                    ctx.fillStyle = '#e2e8f0';
+                    ctx.beginPath();
+                    ctx.ellipse(0, 5, 32, 8, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#9a3412';
+                    ctx.beginPath();
+                    ctx.ellipse(0, -5, 21, 13, -0.08, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = '#fef3c7';
+                    ctx.fillRect(15, -10, 11, 4);
+                    ctx.beginPath();
+                    ctx.arc(27, -10, 3, 0, Math.PI * 2);
+                    ctx.arc(27, -6, 3, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.restore();
+                    return;
+                }
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+                ctx.beginPath();
+                ctx.ellipse(0, -liftY + 2, 23, 6.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.scale(sx, sy);
+
+                const stride = ch.hopProgress < 1 ? Math.sin(ch.hopProgress * Math.PI) * 5 : 0;
+                ctx.strokeStyle = '#f97316';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(-6, -8);
+                ctx.lineTo(-6 - stride, 1);
+                ctx.moveTo(6, -8);
+                ctx.lineTo(6 + stride, 1);
+                ctx.stroke();
+
+                ctx.fillStyle = '#f1f5f9';
+                ctx.beginPath();
+                ctx.moveTo(-17, -21);
+                ctx.lineTo(-29, -31);
+                ctx.lineTo(-23, -17);
+                ctx.lineTo(-29, -13);
+                ctx.lineTo(-17, -11);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.ellipse(0, -22, 20, 17, -0.04, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#cbd5e1';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.ellipse(-3, -21, 10.5, 7, -0.15, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(9, -38, 12.5, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath();
+                ctx.arc(5, -50, 4.5, 0, Math.PI * 2);
+                ctx.arc(10.5, -51.5, 5, 0, Math.PI * 2);
+                ctx.arc(15.5, -49, 4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath();
+                ctx.moveTo(20.5, -39);
+                ctx.lineTo(30, -35.5);
+                ctx.lineTo(20.5, -32);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath();
+                ctx.arc(19.5, -29.5, 3.4, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(13.5, -39, 2.7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(14.3, -39.9, 1.05, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function renderScene(nowSec) {
+                const floorY = getFloorY();
+
+                const wallGrad = ctx.createLinearGradient(0, 0, 0, floorY);
+                wallGrad.addColorStop(0, '#0b1322');
+                wallGrad.addColorStop(0.65, '#132238');
+                wallGrad.addColorStop(1, '#1b2f4d');
+                ctx.fillStyle = wallGrad;
+                ctx.fillRect(0, 0, viewW, floorY);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+                ctx.lineWidth = 1;
+                const brickH = 34;
+                for (let row = 0; row * brickH < floorY; row++) {
+                    const y = row * brickH;
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(viewW, y);
+                    ctx.stroke();
+
+                    const offset = ((row % 2) * 32 - (state.cameraX % 64) + 64) % 64;
+                    for (let x = offset; x < viewW; x += 64) {
+                        ctx.beginPath();
+                        ctx.moveTo(x, y);
+                        ctx.lineTo(x, y + brickH);
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.save();
+                ctx.translate(-state.cameraX, 0);
+
+                const worldW = getWorldWidth();
+
+                for (let px = 42; px < worldW; px += 240) {
+                    ctx.fillStyle = '#162740';
+                    ctx.fillRect(px - 14, 0, 28, floorY);
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+                    ctx.lineWidth = 1.5;
+                    ctx.strokeRect(px - 14, 0, 28, floorY);
+
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+                    ctx.lineWidth = 1;
+                    for (let gx = px - 8; gx <= px + 8; gx += 8) {
+                        ctx.beginPath();
+                        ctx.moveTo(gx, 0);
+                        ctx.lineTo(gx, floorY);
+                        ctx.stroke();
+                    }
+
+                    drawTorch(px, floorY * 0.42, nowSec);
+                }
+
+                const roadGrad = ctx.createLinearGradient(0, floorY, 0, viewH);
+                roadGrad.addColorStop(0, '#1e3252');
+                roadGrad.addColorStop(1, '#0b1322');
+                ctx.fillStyle = roadGrad;
+                ctx.fillRect(0, floorY, worldW, viewH - floorY);
+
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+                ctx.lineWidth = 1;
+                for (let tx = 0; tx < worldW; tx += 46) {
+                    ctx.beginPath();
+                    ctx.moveTo(tx, floorY);
+                    ctx.lineTo(tx, viewH);
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = '#3b5278';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(0, floorY);
+                ctx.lineTo(worldW, floorY);
+                ctx.stroke();
+
+                state.lanes.forEach((lane, idx) => {
+                    const leftX = START_PAD + idx * LANE_WIDTH;
+                    const cx = leftX + LANE_WIDTH * 0.5;
+                    const isNext = state.roundActive && !state.fried && state.currentStep + 1 === idx;
+
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([6, 6]);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX, 16);
+                    ctx.lineTo(leftX, viewH - 8);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    const grateW = 54;
+                    const grateH = 32;
+                    const grateX = cx - grateW * 0.5;
+                    const grateY = floorY + 12;
+
+                    ctx.fillStyle = '#080e1a';
+                    ctx.beginPath();
+                    ctx.roundRect(grateX, grateY, grateW, grateH, 6);
+                    ctx.fill();
+                    ctx.strokeStyle = (lane.status === 'fried' || lane.status === 'trap_revealed')
+                        ? 'rgba(244, 63, 94, 0.8)'
+                        : 'rgba(148, 163, 184, 0.25)';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#273854';
+                    ctx.lineWidth = 2;
+                    for (let gx = grateX + 10; gx <= grateX + grateW - 10; gx += 8.5) {
+                        ctx.beginPath();
+                        ctx.moveTo(gx, grateY + 5);
+                        ctx.lineTo(gx, grateY + grateH - 5);
+                        ctx.stroke();
+                    }
+
+                    // Subtle light ember flicker
+                    if (lane.emberActive && lane.status !== 'fried') {
+                        const fh = 15 + Math.sin(nowSec * 16 + idx) * 4;
+                        const eg = ctx.createLinearGradient(cx, floorY + 2, cx, floorY - fh);
+                        eg.addColorStop(0, 'rgba(251, 146, 60, 0.44)');
+                        eg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                        ctx.fillStyle = eg;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - 10, floorY + 2);
+                        ctx.quadraticCurveTo(cx, floorY - fh, cx + 10, floorY + 2);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    // Full flame eruption when fried
+                    if (lane.status === 'fried') {
+                        const flameH = 135 + Math.sin(nowSec * 24) * 10;
+                        const fg = ctx.createLinearGradient(cx, floorY + 4, cx, floorY - flameH);
+                        fg.addColorStop(0, '#dc2626');
+                        fg.addColorStop(0.55, '#f97316');
+                        fg.addColorStop(1, '#ffd400');
+                        ctx.fillStyle = fg;
+                        ctx.beginPath();
+                        ctx.moveTo(cx - 26, floorY + 4);
+                        ctx.quadraticCurveTo(cx - 30, floorY - flameH * 0.55, cx, floorY - flameH);
+                        ctx.quadraticCurveTo(cx + 30, floorY - flameH * 0.55, cx + 26, floorY + 4);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+
+                    // Multiplier Badge
+                    const badgeY = floorY - 54;
+                    const radius = 32;
+
+                    ctx.save();
+                    if (lane.status === 'fried' || lane.status === 'trap_revealed') {
+                        ctx.fillStyle = '#9f1239';
+                        ctx.beginPath();
+                        ctx.arc(cx, badgeY, radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = '#fb7185';
+                        ctx.lineWidth = 2.5;
+                        ctx.stroke();
+
+                        ctx.fillStyle = '#ffe4e6';
+                        ctx.font = '800 16px system-ui, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('🔥', cx, badgeY);
+                    } else {
+                        const isSafe = lane.status === 'safe';
+                        const bgGrad = ctx.createLinearGradient(cx, badgeY - radius, cx, badgeY + radius);
+                        if (isSafe) {
+                            bgGrad.addColorStop(0, '#22cf63');
+                            bgGrad.addColorStop(1, '#129142');
+                        } else if (isNext) {
+                            bgGrad.addColorStop(0, '#ffe047');
+                            bgGrad.addColorStop(1, '#d4af00');
+                        } else {
+                            bgGrad.addColorStop(0, '#253756');
+                            bgGrad.addColorStop(1, '#132238');
+                        }
+
+                        ctx.fillStyle = bgGrad;
+                        ctx.beginPath();
+                        ctx.arc(cx, badgeY, radius, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.lineWidth = (isSafe || isNext) ? 2.5 : 1.5;
+                        ctx.strokeStyle = isSafe
+                            ? '#86efac'
+                            : (isNext ? '#fef08a' : 'rgba(148, 163, 184, 0.28)');
+                        ctx.stroke();
+
+                        const label = formatMult(lane.multiplier);
+                        ctx.fillStyle = isNext ? '#000000' : '#ffffff';
+                        ctx.font = label.length > 6 ? '800 11px system-ui, sans-serif' : '800 13px system-ui, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(label, cx, badgeY + 0.5);
+                    }
+                    ctx.restore();
+                });
+
+                for (let i = 0; i < state.embers.length; i++) {
+                    const em = state.embers[i];
+                    ctx.save();
+                    ctx.globalAlpha = em.alpha;
+                    ctx.fillStyle = '#fb923c';
+                    ctx.beginPath();
+                    ctx.arc(em.x, em.y, em.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Golden Egg at End
+                const eggX = START_PAD + state.lanes.length * LANE_WIDTH + END_PAD * 0.52;
+                const eggY = floorY - 46;
+
+                const aura = ctx.createRadialGradient(eggX, eggY, 6, eggX, eggY, 52);
+                aura.addColorStop(0, 'rgba(255, 212, 0, 0.45)');
+                aura.addColorStop(1, 'rgba(255, 212, 0, 0)');
+                ctx.fillStyle = aura;
+                ctx.beginPath();
+                ctx.arc(eggX, eggY, 52, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.moveTo(eggX - 22, floorY);
+                ctx.lineTo(eggX + 22, floorY);
+                ctx.lineTo(eggX + 13, floorY - 16);
+                ctx.lineTo(eggX - 13, floorY - 16);
+                ctx.closePath();
+                ctx.fill();
+
+                const eggGrad = ctx.createRadialGradient(eggX - 7, eggY - 11, 3, eggX, eggY, 28);
+                eggGrad.addColorStop(0, '#fef9c3');
+                eggGrad.addColorStop(0.55, '#ffd400');
+                eggGrad.addColorStop(1, '#b45309');
+                ctx.fillStyle = eggGrad;
+                ctx.beginPath();
+                ctx.ellipse(eggX, eggY, 20, 27, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                drawChicken(floorY);
+
+                for (let i = state.particles.length - 1; i >= 0; i--) {
+                    const p = state.particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += p.g;
+                    p.alpha -= p.decay;
+                    if (p.alpha <= 0) {
+                        state.particles.splice(i, 1);
+                        continue;
+                    }
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    if (p.kind === 'smoke') {
+                        ctx.fillStyle = '#475569';
+                    } else if (p.kind === 'flame') {
+                        ctx.fillStyle = `hsla(${p.hue}, 100%, 55%, ${p.alpha})`;
+                    } else {
+                        ctx.fillStyle = '#ffd400';
+                    }
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                ctx.restore();
+            }
+
+            // =========================================================================
+            // 9. SAFE INITIALIZATION, ANIMATION LOOP & INPUT BINDINGS
+            // =========================================================================
+            function loop(timestamp) {
+                try {
+                    const now = Number.isFinite(timestamp) ? timestamp : performance.now();
+                    const dt = Math.min(0.05, Math.max(0.001, (now - (state.lastFrameTime || now)) / 1000));
+                    state.lastFrameTime = now;
+
+                    updateEmberFlickers(now, dt);
+
+                    if (!state.isDragging) {
+                        if (state.manualScroll) {
+                            if (Math.abs(state.dragVelocity) > 0.15) {
+                                state.cameraX = Math.max(0, Math.min(getMaxCameraX(), state.cameraX + state.dragVelocity));
+                                state.dragVelocity *= 0.9;
+                            } else {
+                                state.dragVelocity = 0;
+                            }
+                        } else {
+                            state.cameraX += (state.targetCameraX - state.cameraX) * Math.min(1, dt * 8.5);
+                        }
+                    }
+
+                    state.chicken.idleTime += dt;
+                    if (state.chicken.hopProgress < 1) {
+                        state.chicken.hopProgress = Math.min(1, state.chicken.hopProgress + dt / (HOP_DURATION_MS / 1000));
+                        const eased = 1 - Math.pow(1 - state.chicken.hopProgress, 3);
+                        state.chicken.x = state.chicken.startX + (state.chicken.targetX - state.chicken.startX) * eased;
+                    }
+
+                    ctx.clearRect(0, 0, viewW, viewH);
+                    renderScene(now / 1000);
+                } catch (_e) {}
+
+                requestAnimationFrame(loop);
+            }
+
+            function startDrag(clientX) {
+                state.isDragging = true;
+                state.manualScroll = true;
+                state.dragStartX = clientX;
+                state.dragStartCamX = state.cameraX;
+                state.lastPointerX = clientX;
+                state.lastPointerTime = performance.now();
+                state.dragVelocity = 0;
+            }
+
+            function moveDrag(clientX) {
+                if (!state.isDragging) return;
+                const now = performance.now();
+                const dx = clientX - state.dragStartX;
+                state.cameraX = Math.max(0, Math.min(getMaxCameraX(), state.dragStartCamX - dx));
+                state.targetCameraX = state.cameraX;
+                const elapsed = Math.max(1, now - state.lastPointerTime);
+                state.dragVelocity = ((state.lastPointerX - clientX) / elapsed) * 16;
+                state.lastPointerX = clientX;
+                state.lastPointerTime = now;
+                syncUI();
+            }
+
+            function stopDrag() {
+                if (!state.isDragging) return;
+                state.isDragging = false;
+                syncUI();
+            }
+
+            function bindEvents() {
+                canvas.addEventListener('mousedown', (e) => {
+                    if (e.button === 0) startDrag(e.clientX);
+                });
+                window.addEventListener('mousemove', (e) => moveDrag(e.clientX));
+                window.addEventListener('mouseup', stopDrag);
+
+                canvas.addEventListener('touchstart', (e) => {
+                    if (e.touches.length === 1) startDrag(e.touches[0].clientX);
+                }, { passive: true });
+                canvas.addEventListener('touchmove', (e) => {
+                    if (e.touches.length === 1) moveDrag(e.touches[0].clientX);
+                }, { passive: true });
+                canvas.addEventListener('touchend', stopDrag);
+
+                canvas.addEventListener('wheel', (e) => {
+                    e.preventDefault();
+                    state.manualScroll = true;
+                    state.dragVelocity = 0;
+                    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+                    state.cameraX = Math.max(0, Math.min(getMaxCameraX(), state.cameraX + delta * 0.8));
+                    state.targetCameraX = state.cameraX;
+                    syncUI();
+                }, { passive: false });
+
+                recenterBtn.addEventListener('click', () => {
+                    snapCameraToChicken(false);
+                    syncUI();
+                });
+
+                topupResetBtn.addEventListener('click', () => {
+                    if (IS_REAL_MODE || state.roundActive || state.isHopping || state.stepLocked) return;
+                    balanceTracker.resetBalance('টপ-আপ / রিসেট ৳১,০০০.০০');
+                    buildRoadPreview();
+                    showBanner('ব্যালেন্স ৳১,০০০.০০ রিসেট করা হয়েছে', 'win');
+                });
+
+                soundToggleBtn.addEventListener('click', () => {
+                    sfx.setMuted(!sfx.muted);
+                    if (!sfx.muted) {
+                        sfx.getContext();
+                    }
+                    syncUI();
+                });
+
+                betInput.addEventListener('input', () => {
+                    const v = parseFloat(betInput.value);
+                    state.bet = Number.isFinite(v) && v >= 0 ? v : 0;
+                    syncUI();
+                });
+
+                betInput.addEventListener('change', () => {
+                    sanitizeBetInput();
+                    syncUI();
+                });
+
+                betDecBtn.addEventListener('click', () => {
+                    sanitizeBetInput();
+                    state.bet = Math.max(MIN_BET, roundMoney(state.bet - 5));
+                    betInput.value = String(state.bet);
+                    syncUI();
+                });
+
+                betIncBtn.addEventListener('click', () => {
+                    sanitizeBetInput();
+                    state.bet = Math.max(MIN_BET, roundMoney(state.bet + 5));
+                    betInput.value = String(state.bet);
+                    syncUI();
+                });
+
+                diffBtns.forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        if (state.roundActive || state.fried || state.isHopping || state.stepLocked) return;
+                        state.difficulty = btn.dataset.diff;
+                        buildRoadPreview();
+                    });
+                });
+
+                startFullBtn.addEventListener('click', () => {
+                    startRound();
+                });
+
+                stepGoBtn.addEventListener('click', () => {
+                    handleGoStep();
+                });
+
+                cashoutBtn.addEventListener('click', () => {
+                    handleCashout(false);
+                });
+
+                window.addEventListener('resize', resizeCanvas);
+            }
+
+            function initApp() {
+                try {
+                    if (IS_REAL_MODE && topupResetBtn) {
+                        topupResetBtn.style.display = 'none';
+                    }
+                    if (IS_REAL_MODE && HOST_BRIDGE) {
+                        const bal = roundMoney(HOST_BRIDGE.getRealBalance());
+                        balanceTracker.balance = bal;
+                        state.balance = bal;
+                        if (typeof HOST_BRIDGE.subscribeBalance === 'function') {
+                            HOST_BRIDGE.subscribeBalance((nextBal) => {
+                                if (!state.roundActive && !state.fried && !state.isHopping) {
+                                    balanceTracker.balance = roundMoney(nextBal);
+                                    state.balance = balanceTracker.balance;
+                                    syncUI();
+                                }
+                            });
+                        }
+                    }
+                    balanceTracker.log('INIT', balanceTracker.balance, balanceTracker.balance, 'প্রারম্ভিক ব্যালেন্স');
+                    renderTicker();
+                    bindEvents();
+                    resizeCanvas();
+                    buildRoadPreview();
+                    requestAnimationFrame(loop);
+                } catch (_e) {
+                    syncUI();
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp, { once: true });
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>

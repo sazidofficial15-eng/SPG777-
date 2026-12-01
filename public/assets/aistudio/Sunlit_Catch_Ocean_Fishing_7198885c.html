@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sunlit Catch — Ocean Fishing</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0284c7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* TOP HUD BAR */
+    .hud-header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 249, 255, 0.93) 100%);
+      border-bottom: 1.5px solid rgba(14, 165, 233, 0.3);
+      box-shadow: 0 4px 16px rgba(3, 105, 161, 0.14);
+      z-index: 20;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hud-card {
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      border-radius: 12px;
+      padding: 5px 11px;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+      min-width: 78px;
+    }
+
+    .hud-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #0284c7;
+      line-height: 1.1;
+    }
+
+    .hud-val {
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.25;
+    }
+
+    .hud-val.win {
+      color: #059669;
+    }
+
+    .sound-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1.5px solid #bae6fd;
+      color: #0284c7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+      flex-shrink: 0;
+    }
+
+    .sound-btn:active {
+      transform: scale(0.94);
+      background: #e0f2fe;
+    }
+
+    .refill-btn {
+      border: 1.5px solid #f59e0b;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      color: #78350f;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.22);
+      white-space: nowrap;
+    }
+
+    .refill-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* MAIN GAME VIEWPORT */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 34%, #0ea5e9 35%, #0369a1 72%, #082f49 100%);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* STATUS BANNER */
+    .status-pill {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(14, 165, 233, 0.35);
+      box-shadow: 0 4px 12px rgba(3, 105, 161, 0.14);
+      font-size: 12px;
+      font-weight: 700;
+      color: #0c4a6e;
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* BET POPOVER GRID */
+    .bet-popover {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      width: 268px;
+      max-width: calc(100vw - 24px);
+      background: rgba(255, 255, 255, 0.97);
+      border: 2px solid #38bdf8;
+      border-radius: 18px;
+      padding: 12px;
+      box-shadow: 0 12px 28px rgba(3, 105, 161, 0.28);
+      z-index: 30;
+    }
+
+    .bet-popover.hidden {
+      display: none;
+    }
+
+    .bet-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .bet-popover-title {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #0369a1;
+    }
+
+    .bet-close-btn {
+      border: none;
+      background: #f1f5f9;
+      color: #475569;
+      font-weight: 800;
+      font-size: 12px;
+      border-radius: 8px;
+      padding: 4px 9px;
+      cursor: pointer;
+    }
+
+    .bet-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .bet-chip {
+      border: 1.5px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .bet-chip:active {
+      transform: scale(0.95);
+    }
+
+    .bet-chip.selected {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      border-color: #0369a1;
+      color: #ffffff;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    /* TOAST MESSAGE */
+    .toast-box {
+      position: absolute;
+      top: 34%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 9px 18px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid #38bdf8;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 35;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .toast-box.show {
+      opacity: 1;
+    }
+
+    /* BOTTOM CONTROL DECK */
+    .control-deck {
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(224, 242, 254, 0.97) 100%);
+      border-top: 1.5px solid rgba(14, 165, 233, 0.3);
+      box-shadow: 0 -6px 20px rgba(3, 105, 161, 0.14);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+      z-index: 20;
+    }
+
+    .deck-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .bet-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1 1 44%;
+      max-width: 225px;
+    }
+
+    .btn-step {
+      width: 44px;
+      height: 52px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1.5px solid #7dd3fc;
+      color: #0284c7;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.12);
+      flex-shrink: 0;
+    }
+
+    .btn-step:active {
+      transform: scale(0.93);
+      background: #e0f2fe;
+    }
+
+    .btn-bet-pill {
+      flex: 1 1 auto;
+      height: 52px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1.5px solid #7dd3fc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(2, 132, 199, 0.12);
+      padding: 0 6px;
+    }
+
+    .btn-bet-pill:active {
+      transform: scale(0.96);
+      background: #f0f9ff;
+    }
+
+    .bet-pill-tag {
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #0284c7;
+      text-transform: uppercase;
+    }
+
+    .bet-pill-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .action-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 56%;
+      justify-content: flex-end;
+    }
+
+    .btn-action {
+      flex: 1 1 50%;
+      max-width: 155px;
+      height: 52px;
+      border: none;
+      border-radius: 16px;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .btn-action:active:not(:disabled) {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .btn-action:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+
+    .btn-down {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      box-shadow: 0 4px 0 #0369a1, 0 8px 16px rgba(2, 132, 199, 0.32);
+    }
+
+    .btn-up {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      box-shadow: 0 4px 0 #047857, 0 8px 16px rgba(5, 150, 105, 0.32);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HUD -->
+    <header class="hud-header">
+      <div class="hud-group">
+        <div class="hud-card">
+          <div class="hud-label">Balance</div>
+          <div id="balanceDisplay" class="hud-val">1,000.00</div>
+        </div>
+        <div class="hud-card">
+          <div class="hud-label">Last Win</div>
+          <div id="lastWinDisplay" class="hud-val win">0.00</div>
+        </div>
+        <button id="refillBtn" type="button" class="refill-btn" style="display:none;">+100 Refill</button>
+      </div>
+
+      <button id="soundToggleBtn" type="button" class="sound-btn" aria-label="Toggle Sound">
+        <svg id="soundOnIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="soundOffIcon" style="display:none" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- OCEAN GAME STAGE -->
+    <main id="stageContainer" class="stage-wrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="statusBanner" class="status-pill">
+        Tap <b>DOWN</b> to cast your line into the sunlit ocean!
+      </div>
+
+      <!-- QUICK BET SELECTOR POPOVER -->
+      <div id="betPopover" class="bet-popover hidden">
+        <div class="bet-popover-head">
+          <span class="bet-popover-title">Select Bet (Min 5)</span>
+          <button id="closeBetPopover" type="button" class="bet-close-btn">✕</button>
+        </div>
+        <div id="betGrid" class="bet-grid"></div>
+      </div>
+
+      <!-- TOAST MESSAGE -->
+      <div id="toastMsg" class="toast-box">Message</div>
+    </main>
+
+    <!-- BOTTOM CONTROL DECK -->
+    <footer class="control-deck">
+      <div class="deck-inner">
+        <!-- BET SELECTOR -->
+        <div class="bet-controls">
+          <button id="betMinusBtn" type="button" class="btn-step" aria-label="Decrease Bet">−</button>
+          <button id="betSelectBtn" type="button" class="btn-bet-pill" aria-label="Choose Bet">
+            <span class="bet-pill-tag">BET ▲</span>
+            <span id="betAmountDisplay" class="bet-pill-val">5</span>
+          </button>
+          <button id="betPlusBtn" type="button" class="btn-step" aria-label="Increase Bet">+</button>
+        </div>
+
+        <!-- DOWN & UP HOOK BUTTONS -->
+        <div class="action-controls">
+          <button id="downBtn" type="button" class="btn-action btn-down">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14"></path>
+              <path d="m19 12-7 7-7-7"></path>
+            </svg>
+            <span>DOWN</span>
+          </button>
+
+          <button id="upBtn" type="button" class="btn-action btn-up" disabled>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5"></path>
+              <path d="m5 12 7-7 7 7"></path>
+            </svg>
+            <span>UP</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * 1. WEB AUDIO SYNTHESIZER (Zero External Assets)
+       * =================================================================== */
+      class OceanAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        tone(freq, type, dur, vol, slideTo) {
+          if (this.muted) return;
+          this.unlock();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type || 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + dur);
+          }
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(vol || 0.14, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        playClick() {
+          this.tone(620, 'sine', 0.06, 0.11, 780);
+        }
+
+        playSplash() {
+          this.tone(240, 'triangle', 0.16, 0.14, 95);
+        }
+
+        playBite(isGolden) {
+          if (isGolden) {
+            this.tone(587.33, 'triangle', 0.12, 0.2, 880);
+            setTimeout(() => this.tone(880, 'sine', 0.16, 0.22, 1174.66), 65);
+            setTimeout(() => this.tone(1318.5, 'sine', 0.22, 0.2, 1567.98), 130);
+          } else {
+            this.tone(360, 'triangle', 0.1, 0.18, 680);
+            setTimeout(() => this.tone(680, 'sine', 0.12, 0.16, 880), 60);
+          }
+        }
+
+        playClash() {
+          this.tone(150, 'sawtooth', 0.16, 0.22, 55);
+          setTimeout(() => this.tone(280, 'square', 0.1, 0.15, 110), 40);
+        }
+
+        playEscape() {
+          this.tone(340, 'sawtooth', 0.18, 0.12, 140);
+        }
+
+        playWin(mult) {
+          const notes = mult >= 70
+            ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+            : mult >= 1.5
+              ? [523.25, 659.25, 783.99, 1046.5]
+              : [440, 554.37, 659.25];
+          notes.forEach((n, idx) => {
+            setTimeout(() => this.tone(n, 'triangle', 0.16, 0.18, n * 1.02), idx * 65);
+          });
+        }
+      }
+
+      const audio = new OceanAudio();
+
+      /* =====================================================================
+       * 2. DOM REFERENCES & GAME STATE
+       * =================================================================== */
+      const stageContainer = document.getElementById('stageContainer');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const balanceDisplay = document.getElementById('balanceDisplay');
+      const lastWinDisplay = document.getElementById('lastWinDisplay');
+      const refillBtn = document.getElementById('refillBtn');
+      const statusBanner = document.getElementById('statusBanner');
+      const toastMsg = document.getElementById('toastMsg');
+
+      const betMinusBtn = document.getElementById('betMinusBtn');
+      const betPlusBtn = document.getElementById('betPlusBtn');
+      const betSelectBtn = document.getElementById('betSelectBtn');
+      const betAmountDisplay = document.getElementById('betAmountDisplay');
+      const betPopover = document.getElementById('betPopover');
+      const closeBetPopover = document.getElementById('closeBetPopover');
+      const betGrid = document.getElementById('betGrid');
+
+      const downBtn = document.getElementById('downBtn');
+      const upBtn = document.getElementById('upBtn');
+
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundOnIcon = document.getElementById('soundOnIcon');
+      const soundOffIcon = document.getElementById('soundOffIcon');
+
+      const spgSearch = new URLSearchParams(window.location.search);
+      const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE)
+        ? window.parent.SPG_BRIDGE
+        : null;
+      const isRealMode = spgSearch.get('mode') === 'real' && !!spgBridge;
+
+      const BET_OPTIONS = [5, 10, 25, 50, 100, 250, 500, 1000];
+      let betIndex = 0; // Starts at 5
+
+      let width = 360;
+      let height = 640;
+      let waterLineY = 175;
+      let seabedY = 605;
+
+      const state = {
+        balance: isRealMode ? Number(spgBridge.getRealBalance() || 0) : 1000,
+        lastWin: 0,
+        activeBet: 0,
+        castPlan: null,
+        castCount: 0,
+        earlyWinsLanded: 0,
+        oneShot500Available: true,
+        hasUsedOneShot500: false,
+        phase: 'IDLE', // 'IDLE' | 'CASTING' | 'HOOKED'
+        holdingDown: false,
+        holdingUp: false,
+        time: 0,
+        boatX: 180,
+        boatBob: 0,
+        rodTipX: 230,
+        rodTipY: 145,
+        hookX: 230,
+        hookY: 165,
+        lineLength: 20,
+        maxLineLength: 430,
+        inWater: false,
+        hookedFish: null,
+        escapeTimer: 0,
+        collisionCooldown: 0,
+        struggleTimer: 0,
+        swapPendingOnSurface: false,
+        shakeTimer: 0,
+        shakeIntensity: 0
+      };
+
+      /* =====================================================================
+       * 3. FISH TIERS (Crowd + 1.8X/2X/3X/4X/7X + Deep Golden Leviathans)
+       * =================================================================== */
+      const FISH_SPECS = [
+        // Crowded Upper & Mid Waters (0.5X, 0.8X, 1X, 1.5X)
+        { mult: 0.5,  label: '0.5X',  tier: 'common', radius: 17, speed: 64,  escapeChance: 0.16, body: '#38bdf8', fin: '#0284c7', accent: '#e0f2fe', minD: 0.09, maxD: 0.42 },
+        { mult: 0.8,  label: '0.8X',  tier: 'common', radius: 19, speed: 74,  escapeChance: 0.20, body: '#2dd4bf', fin: '#0f766e', accent: '#ccfbf1', minD: 0.15, maxD: 0.52 },
+        { mult: 1.0,  label: '1X',    tier: 'common', radius: 21, speed: 86,  escapeChance: 0.26, body: '#fb923c', fin: '#c2410c', accent: '#ffedd5', minD: 0.22, maxD: 0.62 },
+        { mult: 1.5,  label: '1.5X',  tier: 'mid',    radius: 23, speed: 96,  escapeChance: 0.34, body: '#f43f5e', fin: '#be123c', accent: '#ffe4e6', minD: 0.30, maxD: 0.70 },
+
+        // Requested Mid-High Multipliers (1.8X, 2X, 3X, 4X, 7X)
+        { mult: 1.8,  label: '1.8X',  tier: 'bonus',  radius: 25, speed: 102, escapeChance: 0.36, body: '#a855f7', fin: '#6b21a8', accent: '#f3e8ff', minD: 0.36, maxD: 0.74 },
+        { mult: 2.0,  label: '2X',    tier: 'bonus',  radius: 26, speed: 108, escapeChance: 0.40, body: '#ec4899', fin: '#9d174d', accent: '#fce7f3', minD: 0.42, maxD: 0.78 },
+        { mult: 3.0,  label: '3X',    tier: 'bonus',  radius: 28, speed: 116, escapeChance: 0.48, body: '#10b981', fin: '#065f46', accent: '#d1fae5', minD: 0.50, maxD: 0.82 },
+        { mult: 4.0,  label: '4X',    tier: 'bonus',  radius: 30, speed: 124, escapeChance: 0.56, body: '#f97316', fin: '#9a3412', accent: '#ffedd5', minD: 0.58, maxD: 0.85 },
+        { mult: 7.0,  label: '7X',    tier: 'bonus',  radius: 33, speed: 134, escapeChance: 0.65, body: '#ef4444', fin: '#991b1b', accent: '#fee2e2', minD: 0.68, maxD: 0.88 },
+
+        // Deep-Sea Golden Leviathans ("Sonali Alo" Bait: 70X, 109X, 256X, 500X)
+        { mult: 70,   label: '70X',   tier: 'trophy', shape: 'grouper', radius: 37, speed: 148, escapeChance: 0.88, body: '#f59e0b', fin: '#b45309', accent: '#fef08a', glow: 'rgba(253, 224, 71, 0.65)', minD: 0.84, maxD: 0.90 },
+        { mult: 109,  label: '109X',  tier: 'trophy', shape: 'tuna',    radius: 41, speed: 164, escapeChance: 0.92, body: '#eab308', fin: '#a16207', accent: '#fef9c3', glow: 'rgba(250, 204, 21, 0.72)', minD: 0.87, maxD: 0.92 },
+        { mult: 256,  label: '256X',  tier: 'trophy', shape: 'marlin',  radius: 45, speed: 182, escapeChance: 0.96, body: '#facc15', fin: '#92400e', accent: '#ffffff', glow: 'rgba(251, 191, 36, 0.78)', minD: 0.89, maxD: 0.94 },
+        { mult: 500,  label: '500X',  tier: 'trophy', shape: 'shark',   radius: 50, speed: 200, escapeChance: 0.99, body: '#fbbf24', fin: '#78350f', accent: '#fffbeb', glow: 'rgba(245, 158, 11, 0.85)', minD: 0.91, maxD: 0.96 }
+      ];
+
+      function isEarlyWinPhase() {
+        return state.castCount <= 4 && state.earlyWinsLanded < 3;
+      }
+
+      let fishes = [];
+      let particles = [];
+      let floatingTexts = [];
+      let clouds = [
+        { x: 60, y: 42, scale: 0.85, speed: 8 },
+        { x: 240, y: 66, scale: 1.1, speed: 6 },
+        { x: 430, y: 36, scale: 0.75, speed: 10 }
+      ];
+      let kelpList = [];
+
+      function formatMoney(num) {
+        return Number(num).toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toastMsg.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastMsg.classList.remove('show');
+        }, 1700);
+      }
+
+      function setStatus(html) {
+        statusBanner.innerHTML = html;
+      }
+
+      function updateHUD() {
+        balanceDisplay.textContent = formatMoney(state.balance);
+        lastWinDisplay.textContent = formatMoney(state.lastWin);
+        betAmountDisplay.textContent = BET_OPTIONS[betIndex];
+
+        const minBet = BET_OPTIONS[0];
+        refillBtn.style.display = (!isRealMode && state.phase === 'IDLE' && state.balance < minBet) ? 'inline-block' : 'none';
+
+        const isIdle = state.phase === 'IDLE';
+        downBtn.disabled = !isIdle && state.phase === 'HOOKED';
+        upBtn.disabled = isIdle;
+      }
+
+      refillBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        audio.unlock();
+        audio.playClick();
+        if (state.phase !== 'IDLE') return;
+        state.balance += 100;
+        showToast('Refilled +100.00 balance!');
+        updateHUD();
+      });
+
+      /* =====================================================================
+       * 4. RELIABLE BET SELECTOR (Works on Mobile Touch & Desktop Click)
+       * =================================================================== */
+      function renderBetGrid() {
+        betGrid.innerHTML = '';
+        BET_OPTIONS.forEach((amt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bet-chip' + (idx === betIndex ? ' selected' : '');
+          btn.textContent = amt;
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            audio.unlock();
+            audio.playClick();
+            if (state.phase !== 'IDLE') {
+              showToast('Reel up your line first!');
+              return;
+            }
+            betIndex = idx;
+            updateHUD();
+            renderBetGrid();
+            betPopover.classList.add('hidden');
+          });
+          betGrid.appendChild(btn);
+        });
+      }
+
+      function changeBetStep(delta, e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        audio.unlock();
+        audio.playClick();
+        if (state.phase !== 'IDLE') {
+          showToast('Reel up your line first!');
+          return;
+        }
+        betIndex = (betIndex + delta + BET_OPTIONS.length) % BET_OPTIONS.length;
+        updateHUD();
+        renderBetGrid();
+      }
+
+      betMinusBtn.addEventListener('click', (e) => changeBetStep(-1, e));
+      betPlusBtn.addEventListener('click', (e) => changeBetStep(1, e));
+
+      betSelectBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        audio.unlock();
+        audio.playClick();
+        if (state.phase !== 'IDLE') {
+          showToast('Reel up your line first!');
+          return;
+        }
+        renderBetGrid();
+        betPopover.classList.toggle('hidden');
+      });
+
+      closeBetPopover.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        audio.playClick();
+        betPopover.classList.add('hidden');
+      });
+
+      stageContainer.addEventListener('pointerdown', () => {
+        if (!betPopover.classList.contains('hidden')) {
+          betPopover.classList.add('hidden');
+        }
+      });
+
+      soundToggleBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        audio.muted = !audio.muted;
+        if (!audio.muted) {
+          audio.unlock();
+          audio.playClick();
+        }
+        soundOnIcon.style.display = audio.muted ? 'none' : 'block';
+        soundOffIcon.style.display = audio.muted ? 'block' : 'none';
+      });
+
+      /* =====================================================================
+       * 5. RESIZE & SCENE POPULATION (Guaranteed Non-Zero Dimensions)
+       * =================================================================== */
+      function buildKelp() {
+        kelpList = [];
+        const count = Math.max(8, Math.floor(width / 42));
+        for (let i = 0; i < count; i++) {
+          kelpList.push({
+            x: (i + 0.5) * (width / count) + (Math.random() - 0.5) * 18,
+            h: 28 + Math.random() * 44,
+            phase: Math.random() * Math.PI * 2,
+            color: i % 2 === 0 ? '#059669' : '#047857'
+          });
+        }
+      }
+
+      function spawnFishFromSpec(spec, randomX) {
+        const waterDepth = Math.max(180, seabedY - waterLineY);
+        const depthRatio = spec.minD + Math.random() * (spec.maxD - spec.minD);
+        const y = waterLineY + waterDepth * depthRatio;
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const margin = spec.radius * 2.5;
+        const x = randomX
+          ? Math.random() * width
+          : dir === 1 ? -margin : width + margin;
+
+        return {
+          ...spec,
+          x,
+          y,
+          dir,
+          swimPhase: Math.random() * Math.PI * 2,
+          caught: false,
+          dodgeTimer: 0
+        };
+      }
+
+      function populateOcean() {
+        fishes = [];
+        const commonSpecs = FISH_SPECS.filter((s) => s.tier === 'common');
+        const midSpec = FISH_SPECS.find((s) => s.tier === 'mid');
+        const bonusSpecs = FISH_SPECS.filter((s) => s.tier === 'bonus');
+        const trophySpecs = FISH_SPECS.filter((s) => s.tier === 'trophy');
+
+        // Crowded upper & mid water obstacle/bait fish (14 common + 3 mid)
+        for (let i = 0; i < 14; i++) {
+          fishes.push(spawnFishFromSpec(commonSpecs[i % commonSpecs.length], true));
+        }
+        for (let i = 0; i < 3; i++) {
+          fishes.push(spawnFishFromSpec(midSpec, true));
+        }
+        // Visible 1.8X, 2X, 3X, 4X, 7X fish swimming in mid/lower water
+        bonusSpecs.forEach((bSpec) => {
+          fishes.push(spawnFishFromSpec(bSpec, true));
+          if (bSpec.mult <= 3) {
+            fishes.push(spawnFishFromSpec(bSpec, true));
+          }
+        });
+        // 4 Deep-Sea Golden Leviathans (70X, 109X, 256X, 500X)
+        trophySpecs.forEach((tSpec) => {
+          fishes.push(spawnFishFromSpec(tSpec, true));
+        });
+      }
+
+      function syncCanvasSize() {
+        const rect = stageContainer.getBoundingClientRect();
+        const nextW = Math.max(300, Math.floor(rect.width || stageContainer.clientWidth || window.innerWidth || 360));
+        const nextH = Math.max(320, Math.floor(rect.height || stageContainer.clientHeight || (window.innerHeight - 130) || 520));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        width = nextW;
+        height = nextH;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        waterLineY = Math.round(height * 0.27);
+        seabedY = Math.round(height - 22);
+        state.boatX = Math.round(width * 0.34);
+        state.maxLineLength = Math.max(160, seabedY - (waterLineY - 28));
+
+        buildKelp();
+        if (fishes.length === 0) {
+          populateOcean();
+        } else {
+          // Keep existing fish clamped inside updated vertical ocean bounds
+          const waterDepth = Math.max(180, seabedY - waterLineY);
+          fishes.forEach((f) => {
+            if (!f.caught) {
+              const midRatio = (f.minD + f.maxD) * 0.5;
+              f.y = Math.min(seabedY - f.radius * 0.7, Math.max(waterLineY + 24, waterLineY + waterDepth * midRatio));
+            }
+          });
+        }
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => syncCanvasSize());
+        ro.observe(stageContainer);
+      }
+      window.addEventListener('resize', syncCanvasSize);
+
+      /* =====================================================================
+       * 6. PARTICLES & FLOATING TEXT
+       * =================================================================== */
+      function spawnParticles(x, y, color, count, speedScale) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = (30 + Math.random() * 90) * (speedScale || 1);
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd - 20,
+            gravity: 140,
+            r: 2 + Math.random() * 2.5,
+            color,
+            alpha: 1,
+            life: 0.45 + Math.random() * 0.35
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color, size) {
+        floatingTexts.push({
+          x,
+          y,
+          text,
+          color: color || '#ffffff',
+          size: size || 17,
+          vy: -36,
+          life: 1.25,
+          maxLife: 1.25
+        });
+      }
+
+      /* =====================================================================
+       * 7. CASTING, REELING & COLLISION STRUGGLE LOGIC
+       * =================================================================== */
+      function startCast() {
+        audio.unlock();
+        if (!betPopover.classList.contains('hidden')) {
+          betPopover.classList.add('hidden');
+        }
+
+        if (state.phase === 'IDLE') {
+          const bet = BET_OPTIONS[betIndex];
+          const liveBal = isRealMode ? Number(spgBridge.getRealBalance() || 0) : state.balance;
+          if (liveBal < bet) {
+            if (isRealMode && spgBridge && typeof spgBridge.showNotice === 'function') {
+              spgBridge.showNotice('ব্যালেন্স কম', 'আপনার ব্যালেন্স পর্যাপ্ত নয়। অনুগ্রহ করে ডিপোজিট করুন।');
+            } else {
+              showToast('Insufficient balance! Lower your bet.');
+            }
+            audio.playEscape();
+            return;
+          }
+
+          if (isRealMode) {
+            if (!spgBridge.placeRealBet(bet)) {
+              if (typeof spgBridge.showNotice === 'function') {
+                spgBridge.showNotice('ব্যালেন্স কম', 'আপনার ব্যালেন্স পর্যাপ্ত নয়।');
+              }
+              return;
+            }
+            state.balance = Number(spgBridge.getRealBalance() || 0);
+          } else {
+            state.balance -= bet;
+          }
+
+          state.castPlan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === 'function')
+            ? spgBridge.planNormalRoundOutcome(bet, {
+                isReal: isRealMode,
+                balance: state.balance,
+                postBetDeducted: true
+              })
+            : null;
+          state.activeBet = bet;
+          state.castCount += 1;
+          state.phase = 'CASTING';
+          state.lineLength = 24;
+          state.inWater = false;
+          state.hookedFish = null;
+          audio.playClick();
+          setStatus(`Cast <span style="color:#0284c7;font-weight:900">${bet}</span>! Hold <b>DOWN</b> to dive deep...`);
+          updateHUD();
+        }
+      }
+
+      function finishReelSurface() {
+        const bet = state.activeBet;
+        const plan = state.castPlan;
+        if (state.hookedFish) {
+          const caught = state.hookedFish;
+          let payout = Number((bet * caught.mult).toFixed(2));
+          let displayLabel = caught.label;
+          let displayMult = caught.mult;
+          let slipped = false;
+
+          if (plan) {
+            if (!plan.shouldWin) {
+              if (caught.mult >= 1.0 || (isRealMode && state.balance + bet * 0.5 >= 496)) {
+                slipped = true;
+                payout = 0;
+              } else {
+                displayMult = Math.min(caught.mult, 0.5);
+                displayLabel = displayMult + 'X';
+                payout = Number((bet * displayMult).toFixed(2));
+              }
+            } else {
+              const capped = plan.maxAllowedTotalReturn > 0
+                ? Math.min(plan.targetPayout, plan.maxAllowedTotalReturn)
+                : plan.targetPayout;
+              payout = Number(Math.max(0, capped).toFixed(2));
+              displayMult = Number((payout / bet).toFixed(2));
+              displayLabel = displayMult + 'X';
+            }
+          }
+
+          if (slipped || payout <= 0) {
+            state.lastWin = 0;
+            audio.playEscape();
+            addFloatingText(state.hookX, waterLineY - 18, `${caught.label} SLIPPED OFF!`, '#fda4af', 17);
+            setStatus(`Fish slipped off at the surface! Tap <b>DOWN</b> to cast again.`);
+          } else {
+            if (isRealMode) {
+              state.balance = Number(
+                spgBridge.creditRealWin(
+                  payout,
+                  'Sunlit Catch',
+                  'Bet ' + bet + ' -> ' + displayLabel
+                ) || 0
+              );
+            } else {
+              state.balance += payout;
+            }
+            state.lastWin = payout;
+            if (payout > bet && isEarlyWinPhase()) {
+              state.earlyWinsLanded += 1;
+            }
+
+            audio.playWin(displayMult);
+            spawnParticles(state.hookX, waterLineY, caught.tier === 'trophy' ? '#fde047' : '#34d399', 26, 1.2);
+            addFloatingText(state.hookX, waterLineY - 24, `+${formatMoney(payout)} (${displayLabel})`, '#fef08a', 21);
+
+            if (displayMult >= 1.8) {
+              setStatus(`NICE CATCH! <b>${displayLabel}</b> paid <span style="color:#059669;font-weight:900">+${formatMoney(payout)}</span>!`);
+            } else {
+              setStatus(`Landed <b>${displayLabel}</b> (<span style="color:#059669;font-weight:900">+${formatMoney(payout)}</span>). Cast again!`);
+            }
+          }
+
+          // Respawn a fresh fish of the same tier
+          const idx = fishes.indexOf(caught);
+          if (idx !== -1) {
+            fishes[idx] = spawnFishFromSpec(caught, false);
+          }
+        } else {
+          state.lastWin = 0;
+          audio.playEscape();
+          addFloatingText(state.hookX, waterLineY - 18, `EMPTY HOOK (-${bet})`, '#fda4af', 17);
+          setStatus(`Empty hook! Lost <b>${bet}</b>. Tap <b>DOWN</b> to cast again.`);
+        }
+
+        state.hookedFish = null;
+        state.castPlan = null;
+        state.activeBet = 0;
+        state.phase = 'IDLE';
+        state.lineLength = 20;
+        state.inWater = false;
+        state.holdingDown = false;
+        state.holdingUp = false;
+        updateHUD();
+      }
+
+      function handleMidWaterCollision(hooked, other) {
+        audio.playClash();
+        state.shakeTimer = 0.34;
+        state.shakeIntensity = hooked.tier === 'trophy' ? 7.5 : 4.8;
+        state.struggleTimer = 0.65;
+        state.collisionCooldown = 0.40;
+
+        const mx = (hooked.x + other.x) * 0.5;
+        const my = (hooked.y + other.y) * 0.5;
+        spawnParticles(mx, my, '#fef08a', 20, 1.15);
+
+        other.dir = other.x >= hooked.x ? 1 : -1;
+        other.dodgeTimer = 1.25;
+
+        const early = isEarlyWinPhase();
+        let knockChance = hooked.tier === 'trophy' ? 0.78 : (hooked.mult >= 1.8 ? 0.56 : 0.26);
+        if (early && hooked.mult >= 1.8 && hooked.mult <= 4.0) {
+          knockChance = 0.14;
+        } else if (!early) {
+          knockChance = Math.min(0.92, knockChance + 0.24);
+        }
+
+        if (Math.random() < knockChance) {
+          hooked.caught = false;
+          hooked.dir = hooked.x >= other.x ? 1 : -1;
+          hooked.dodgeTimer = 1.8;
+
+          if (Math.random() < (early ? 0.25 : 0.65) && other.mult <= 1.0) {
+            other.caught = true;
+            state.hookedFish = other;
+            state.escapeTimer = 0;
+            addFloatingText(mx, my - 18, `CLASH! ${other.label} STOLE HOOK!`, '#fde047', 17);
+            setStatus(`<span style="color:#d97706;font-weight:900">MID-WATER CLASH!</span> ${hooked.label} knocked off — <b>${other.label}</b> hooked!`);
+          } else {
+            state.hookedFish = null;
+            state.phase = 'CASTING';
+            addFloatingText(mx, my - 18, `COLLISION! ${hooked.label} ESCAPED!`, '#fb7185', 18);
+            setStatus(`<span style="color:#e11d48;font-weight:900">FISH COLLISION!</span> Other fish knocked <b>${hooked.label}</b> loose!`);
+          }
+          updateHUD();
+        } else {
+          addFloatingText(mx, my - 16, 'FIGHTING CLASH! HOLD UP!', '#fef08a', 17);
+          setStatus(`<span style="color:#d97706;font-weight:900">STRUGGLE!</span> Fish bumping your <b>${hooked.label}</b>!`);
+        }
+      }
+
+      function pickSmallChotiFish() {
+        const chotiCandidates = fishes.filter((item) => !item.caught && item.mult <= 1.8);
+        if (chotiCandidates.length > 0) {
+          chotiCandidates.sort((a, b) => Math.hypot(a.x - state.hookX, a.y - state.hookY) - Math.hypot(b.x - state.hookX, b.y - state.hookY));
+          const chosen = chotiCandidates[0];
+          chosen.caught = true;
+          return chosen;
+        }
+        const fallbackSpec = FISH_SPECS.find((s) => s.mult === 1.0) || FISH_SPECS[0];
+        const spawned = spawnFishFromSpec(fallbackSpec, false);
+        spawned.caught = true;
+        fishes.push(spawned);
+        return spawned;
+      }
+
+      function triggerOneShot500SwapOnWayUp(leviathan500) {
+        if (!leviathan500 || state.swapPendingOnSurface) return;
+        state.swapPendingOnSurface = true;
+        audio.playClash();
+        state.shakeTimer = 0.42;
+        state.shakeIntensity = 8.5;
+        state.struggleTimer = 0.85;
+
+        const oldIdx = fishes.indexOf(leviathan500);
+        if (oldIdx !== -1) {
+          fishes[oldIdx] = spawnFishFromSpec(leviathan500, false);
+        }
+
+        const chotiFish = pickSmallChotiFish();
+        state.hookedFish = chotiFish;
+        state.escapeTimer = 0;
+
+        spawnParticles(state.hookX, state.hookY, '#fde047', 18, 1.15);
+        spawnParticles(state.hookX, state.hookY, '#fb7185', 16, 1.1);
+        addFloatingText(state.hookX, state.hookY - 22, `500X SNATCHED! ${chotiFish.label} RUSHED IN!`, '#fde047', 17);
+        setStatus(`<span style="color:#f59e0b;font-weight:900">500X SWAPPED!</span> Small <b>${chotiFish.label}</b> rushed in on the way up — keep holding <b>UP</b>!`);
+        updateHUD();
+      }
+
+      // Bind DOWN button (hold or tap)
+      downBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (downBtn.disabled) return;
+        if (state.phase === 'IDLE') {
+          startCast();
+        }
+        if (state.phase === 'CASTING') {
+          state.holdingDown = true;
+          state.holdingUp = false;
+        }
+      });
+
+      const releaseDown = () => {
+        state.holdingDown = false;
+      };
+      downBtn.addEventListener('pointerup', releaseDown);
+      downBtn.addEventListener('pointerleave', releaseDown);
+      downBtn.addEventListener('pointercancel', releaseDown);
+
+      // Bind UP button (hold or tap)
+      upBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        audio.unlock();
+        if (upBtn.disabled || state.phase === 'IDLE') return;
+        state.holdingUp = true;
+        state.holdingDown = false;
+      });
+
+      const releaseUp = () => {
+        state.holdingUp = false;
+      };
+      upBtn.addEventListener('pointerup', releaseUp);
+      upBtn.addEventListener('pointerleave', releaseUp);
+      upBtn.addEventListener('pointercancel', releaseUp);
+
+      // Keyboard arrow support
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown' || e.key === ' ') {
+          if (state.phase === 'IDLE') startCast();
+          if (state.phase === 'CASTING') state.holdingDown = true;
+        } else if (e.key === 'ArrowUp') {
+          if (state.phase !== 'IDLE') state.holdingUp = true;
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowDown' || e.key === ' ') state.holdingDown = false;
+        if (e.key === 'ArrowUp') state.holdingUp = false;
+      });
+
+      /* =====================================================================
+       * 8. UPDATE SIMULATION LOOP
+       * =================================================================== */
+      function update(dt) {
+        state.time += dt;
+        state.boatBob = Math.sin(state.time * 2.4) * 3.5;
+
+        if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+        if (state.collisionCooldown > 0) state.collisionCooldown = Math.max(0, state.collisionCooldown - dt);
+        if (state.struggleTimer > 0) state.struggleTimer = Math.max(0, state.struggleTimer - dt);
+
+        // Drift clouds
+        clouds.forEach((c) => {
+          c.x += c.speed * dt;
+          if (c.x > width + 90) c.x = -90;
+        });
+
+        // Boat & Rod Tip positions
+        const boatY = waterLineY + state.boatBob;
+        state.rodTipX = state.boatX + 68;
+        state.rodTipY = boatY - 46;
+
+        // Line movement
+        if (state.phase === 'CASTING') {
+          if (state.holdingDown) {
+            state.lineLength = Math.min(state.maxLineLength, state.lineLength + 255 * dt);
+          } else if (state.holdingUp) {
+            state.lineLength = Math.max(16, state.lineLength - 310 * dt);
+          }
+        } else if (state.phase === 'HOOKED') {
+          const weightFactor = state.hookedFish && state.hookedFish.tier === 'trophy' ? 0.62 : 0.88;
+          if (state.holdingUp) {
+            state.lineLength = Math.max(16, state.lineLength - 275 * weightFactor * dt);
+          } else {
+            // Heavy fish slowly pulls line back down if player stops holding UP!
+            const pullDown = state.hookedFish && state.hookedFish.tier === 'trophy' ? 42 : 14;
+            state.lineLength = Math.min(state.maxLineLength, state.lineLength + pullDown * dt);
+          }
+        }
+
+        const swayX = Math.sin(state.time * 2.2) * (state.inWater ? 4 : 1.5);
+        state.hookX = state.rodTipX + swayX;
+        state.hookY = state.rodTipY + state.lineLength;
+
+        // Water entry splash
+        const nowInWater = state.hookY >= waterLineY;
+        if (nowInWater && !state.inWater && state.phase !== 'IDLE') {
+          audio.playSplash();
+          spawnParticles(state.hookX, waterLineY, '#e0f2fe', 12, 0.8);
+        }
+        state.inWater = nowInWater;
+
+        // Check surface arrival
+        if (state.phase !== 'IDLE' && state.holdingUp && state.hookY <= waterLineY - 6) {
+          finishReelSurface();
+          return;
+        }
+
+        // Once-per-session 500X drama: let player hook 500X once, then swap to small fish while reeling UP
+        if (
+          state.phase === 'HOOKED' &&
+          state.hookedFish &&
+          state.hookedFish.mult === 500 &&
+          state.holdingUp &&
+          !state.swapPendingOnSurface
+        ) {
+          const waterSpan = Math.max(120, seabedY - waterLineY);
+          const depthProgress = (state.hookY - waterLineY) / waterSpan;
+          if (depthProgress < 0.72) {
+            triggerOneShot500SwapOnWayUp(state.hookedFish);
+          }
+        }
+
+        // Escape check while reeling up a hooked fish
+        if (state.phase === 'HOOKED' && state.hookedFish) {
+          state.escapeTimer += dt;
+          if (state.escapeTimer >= 0.45) {
+            state.escapeTimer = 0;
+            const f = state.hookedFish;
+            const early = isEarlyWinPhase();
+            let effectiveEscape = f.escapeChance;
+            if (early && f.mult >= 1.8 && f.mult <= 4.0) {
+              effectiveEscape = 0.06;
+            } else if (!early) {
+              effectiveEscape = Math.min(0.99, f.escapeChance + 0.24);
+            }
+            const perTickEscape = effectiveEscape * 0.24;
+            if (Math.random() < perTickEscape) {
+              f.caught = false;
+              f.dir = Math.random() < 0.5 ? 1 : -1;
+              f.dodgeTimer = 1.6;
+              state.hookedFish = null;
+              state.phase = 'CASTING';
+              audio.playEscape();
+              spawnParticles(f.x, f.y, '#bae6fd', 12, 0.9);
+              addFloatingText(f.x, f.y - 16, `${f.label} SLIPPED OFF!`, '#fda4af', 18);
+              setStatus(`<span style="color:#e11d48;font-weight:900">${f.label} Escaped!</span> Keep fishing or reel up.`);
+              updateHUD();
+            }
+          }
+        }
+
+        // Update Fish
+        for (let i = 0; i < fishes.length; i++) {
+          const f = fishes[i];
+          f.swimPhase += dt * (f.speed * 0.11);
+          if (f.dodgeTimer > 0) f.dodgeTimer = Math.max(0, f.dodgeTimer - dt);
+
+          if (f.caught) {
+            const amp = state.struggleTimer > 0 ? 6.5 : 2.6;
+            f.x = state.hookX + Math.sin(state.time * 24) * amp;
+            f.y = state.hookY + 14;
+            continue;
+          }
+
+          // Golden Leviathans emit rising golden sparkles ("Sonali Alo")
+          if (f.tier === 'trophy' && Math.random() < 0.22) {
+            particles.push({
+              x: f.x + (Math.random() - 0.5) * f.radius * 1.9,
+              y: f.y + (Math.random() - 0.5) * f.radius * 0.9,
+              vx: (Math.random() - 0.5) * 14,
+              vy: -22 - Math.random() * 20,
+              gravity: -6,
+              r: 1.6 + Math.random() * 2.2,
+              color: Math.random() < 0.5 ? '#fef08a' : '#fbbf24',
+              alpha: 1,
+              life: 0.6 + Math.random() * 0.35
+            });
+          }
+
+          // Golden Leviathans & high multipliers actively dodge approaching hooks in later phase
+          const dodgeAggression = isEarlyWinPhase() ? 0.14 : 0.42;
+          const allowOneShot500Hook = f.mult === 500 && state.oneShot500Available && !state.hasUsedOneShot500;
+          if ((f.tier === 'trophy' || (!isEarlyWinPhase() && f.mult >= 2.0)) && !allowOneShot500Hook && state.phase === 'CASTING' && state.inWater && f.dodgeTimer <= 0) {
+            const dx = f.x - state.hookX;
+            const dy = f.y - state.hookY;
+            const dist = Math.hypot(dx, dy);
+            if (dist < f.radius + 78 && Math.random() < dodgeAggression) {
+              f.dir = dx >= 0 ? 1 : -1;
+              f.dodgeTimer = 1.65;
+            }
+          }
+
+          const moveSpd = f.dodgeTimer > 0.75 ? f.speed * 2.05 : f.speed;
+          f.x += f.dir * moveSpd * dt;
+
+          const margin = f.radius * 2.8;
+          if (f.dir === 1 && f.x > width + margin) f.dir = -1;
+          else if (f.dir === -1 && f.x < -margin) f.dir = 1;
+
+          // Mid-water collision while reeling up a hooked fish
+          if (
+            state.phase === 'HOOKED' &&
+            state.hookedFish &&
+            state.holdingUp &&
+            state.inWater &&
+            state.collisionCooldown <= 0 &&
+            f !== state.hookedFish &&
+            f.dodgeTimer <= 0.4
+          ) {
+            const cdx = f.x - state.hookedFish.x;
+            const cdy = f.y - state.hookedFish.y;
+            const hitR = (f.radius + state.hookedFish.radius) * 0.8;
+            if (cdx * cdx + cdy * cdy <= hitR * hitR) {
+              handleMidWaterCollision(state.hookedFish, f);
+              continue;
+            }
+          }
+
+          // Hook bite check while CASTING underwater
+          if (state.phase === 'CASTING' && state.inWater && f.dodgeTimer <= 0.35) {
+            const dx = f.x - state.hookX;
+            const dy = f.y - state.hookY;
+            const early = isEarlyWinPhase();
+            let biteChance = 1.0;
+            if (allowOneShot500Hook) {
+              biteChance = 1.0;
+            } else if (early && f.mult >= 1.8 && f.mult <= 4.0) {
+              biteChance = 1.0;
+            } else if (!early) {
+              if (f.mult >= 2.0 && f.tier !== 'trophy') biteChance = 0.28;
+              else if (f.tier === 'trophy') biteChance = 0.14;
+              else if (f.mult < 1.0) biteChance = 0.65;
+            }
+
+            const biteRadius = allowOneShot500Hook
+              ? f.radius * 1.15
+              : (f.tier === 'trophy' ? f.radius * 0.58 : f.radius + 14);
+            if (dx * dx + dy * dy <= biteRadius * biteRadius && Math.random() < biteChance) {
+              if (allowOneShot500Hook) {
+                state.oneShot500Available = false;
+                state.hasUsedOneShot500 = true;
+                state.swapPendingOnSurface = false;
+              }
+              f.caught = true;
+              state.hookedFish = f;
+              state.phase = 'HOOKED';
+              state.escapeTimer = 0;
+              state.collisionCooldown = 0.45;
+              state.holdingDown = false;
+              audio.playBite(f.tier === 'trophy');
+              spawnParticles(f.x, f.y, f.tier === 'trophy' ? '#fef08a' : '#ffffff', 16, 1);
+              addFloatingText(f.x, f.y - 20, `HOOKED ${f.label}!`, '#fef08a', f.tier === 'trophy' ? 22 : 18);
+              setStatus(
+                allowOneShot500Hook
+                  ? `<span style="color:#f59e0b;font-weight:900">GOLDEN 500X HOOKED!</span> Hold <b>UP</b> fast to reel it in!`
+                  : `Hooked <b>${f.label}</b>! Hold <b>UP</b> &amp; watch out for collisions!`
+              );
+              updateHUD();
+            }
+          }
+        }
+
+        // Update Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.life -= dt;
+          if (p.life <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+          p.vy += p.gravity * dt;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.alpha = Math.max(0, p.life * 1.4);
+        }
+
+        // Update Floating Texts
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.life -= dt;
+          if (ft.life <= 0) {
+            floatingTexts.splice(i, 1);
+            continue;
+          }
+          ft.y += ft.vy * dt;
+        }
+      }
+
+      /* =====================================================================
+       * 9. RENDERING (Midday Sun, Ocean, Boat, Fisherman, Golden Leviathans)
+       * =================================================================== */
+      function drawScene() {
+        ctx.save();
+
+        if (state.shakeTimer > 0) {
+          const sx = (Math.random() - 0.5) * state.shakeIntensity * 2;
+          const sy = (Math.random() - 0.5) * state.shakeIntensity * 2;
+          ctx.translate(sx, sy);
+        }
+
+        // 1. Bright Midday Sky Gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, waterLineY);
+        skyGrad.addColorStop(0, '#0ea5e9');
+        skyGrad.addColorStop(0.55, '#7dd3fc');
+        skyGrad.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, width, waterLineY + 6);
+
+        // 2. Radiant Midday Sun (Top-Left)
+        const sunX = Math.min(72, width * 0.16);
+        const sunY = Math.min(54, waterLineY * 0.34);
+        const sunHalo = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
+        sunHalo.addColorStop(0, 'rgba(255, 253, 220, 1)');
+        sunHalo.addColorStop(0.28, 'rgba(253, 224, 71, 0.72)');
+        sunHalo.addColorStop(0.65, 'rgba(254, 240, 138, 0.22)');
+        sunHalo.addColorStop(1, 'rgba(254, 240, 138, 0)');
+        ctx.fillStyle = sunHalo;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef9c3';
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Fluffy White Clouds
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        clouds.forEach((c) => {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.beginPath();
+          ctx.arc(0, 0, 16, 0, Math.PI * 2);
+          ctx.arc(15, -4, 20, 0, Math.PI * 2);
+          ctx.arc(34, 0, 16, 0, Math.PI * 2);
+          ctx.arc(18, 6, 15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 4. Deep Sunlit Ocean Body
+        const seaGrad = ctx.createLinearGradient(0, waterLineY, 0, height);
+        seaGrad.addColorStop(0, '#06b6d4');
+        seaGrad.addColorStop(0.22, '#0284c7');
+        seaGrad.addColorStop(0.62, '#0369a1');
+        seaGrad.addColorStop(1, '#082f49');
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, waterLineY, width, height - waterLineY);
+
+        // 5. Underwater Sunbeams (God-Rays)
+        ctx.save();
+        for (let r = 0; r < 5; r++) {
+          const topX = sunX + 20 + r * (width * 0.19) + Math.sin(state.time * 0.7 + r) * 14;
+          const rayGrad = ctx.createLinearGradient(topX, waterLineY, topX + 60, seabedY);
+          rayGrad.addColorStop(0, 'rgba(224, 242, 254, 0.22)');
+          rayGrad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(topX - 18, waterLineY);
+          ctx.lineTo(topX + 24, waterLineY);
+          ctx.lineTo(topX + 95, seabedY);
+          ctx.lineTo(topX + 12, seabedY);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 6. Seabed Sand & Swaying Kelp
+        const sandGrad = ctx.createLinearGradient(0, seabedY - 8, 0, height);
+        sandGrad.addColorStop(0, '#eab308');
+        sandGrad.addColorStop(1, '#a16207');
+        ctx.fillStyle = sandGrad;
+        ctx.beginPath();
+        ctx.moveTo(0, seabedY);
+        for (let x = 0; x <= width; x += 24) {
+          ctx.lineTo(x, seabedY + Math.sin(x * 0.04) * 3);
+        }
+        ctx.lineTo(width, height);
+        ctx.lineTo(0, height);
+        ctx.closePath();
+        ctx.fill();
+
+        kelpList.forEach((k) => {
+          const sway = Math.sin(state.time * 2.2 + k.phase) * 9;
+          ctx.strokeStyle = k.color;
+          ctx.lineWidth = 4.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(k.x, seabedY + 2);
+          ctx.quadraticCurveTo(k.x + sway, seabedY - k.h * 0.55, k.x + sway * 0.6, seabedY - k.h);
+          ctx.stroke();
+        });
+
+        // 7. Swimming Fish (Common/Mid first, then Golden Leviathans on top)
+        fishes.forEach((f) => {
+          if (f.tier !== 'trophy') drawFish(f);
+        });
+        fishes.forEach((f) => {
+          if (f.tier === 'trophy') drawFish(f);
+        });
+
+        // 8. Floating Wooden & White Boat + Fisherman
+        drawBoatAndFisherman();
+
+        // 9. Animated Ocean Surface Wave Crest
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(0, waterLineY + 6);
+        for (let x = 0; x <= width; x += 12) {
+          const wy = waterLineY + Math.sin(x * 0.045 + state.time * 3.2) * 3;
+          ctx.lineTo(x, wy);
+        }
+        ctx.lineTo(width, waterLineY + 9);
+        ctx.lineTo(0, waterLineY + 9);
+        ctx.closePath();
+        ctx.fill();
+
+        // 10. Fishing Line & Hook
+        drawFishingLineAndHook();
+
+        // 11. Particles & Floating Texts
+        particles.forEach((p) => {
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        floatingTexts.forEach((ft) => {
+          const alpha = Math.min(1, ft.life / (ft.maxLife * 0.45));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      function drawBoatAndFisherman() {
+        const bx = state.boatX;
+        const by = waterLineY + state.boatBob;
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(Math.sin(state.time * 2.1) * 0.03);
+
+        // Fisherman Torso & Arms
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath();
+        ctx.roundRect(-8, -34, 18, 22, 6);
+        ctx.fill();
+
+        // Fisherman Head
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath();
+        ctx.arc(1, -42, 8.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Straw Sun Hat
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(1, -47, 15, 3.8, -0.06, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#eab308';
+        ctx.beginPath();
+        ctx.arc(1, -49, 7.5, Math.PI, 0);
+        ctx.fill();
+
+        // Fishing Rod
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 3.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(8, -24);
+        ctx.quadraticCurveTo(38, -42, 68, -46);
+        ctx.stroke();
+
+        // Reel
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.arc(18, -28, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Boat Hull (White & Warm Wood Trim)
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(-48, -12);
+        ctx.lineTo(52, -12);
+        ctx.lineTo(36, 10);
+        ctx.lineTo(-34, 10);
+        ctx.closePath();
+        ctx.fill();
+
+        // Wood Gunwale Stripe
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(-49, -14, 102, 5);
+
+        // Blue Waterline Stripe
+        ctx.fillStyle = '#0ea5e9';
+        ctx.fillRect(-39, 1, 80, 3.5);
+
+        ctx.restore();
+      }
+
+      function drawFishingLineAndHook() {
+        // Line from rod tip to hook
+        ctx.save();
+        ctx.strokeStyle = state.phase === 'HOOKED' ? '#fef08a' : 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = state.phase === 'HOOKED' ? 2.2 : 1.6;
+        ctx.beginPath();
+        ctx.moveTo(state.rodTipX, state.rodTipY);
+        ctx.quadraticCurveTo(
+          (state.rodTipX + state.hookX) * 0.5 + Math.sin(state.time * 4) * 3,
+          (state.rodTipY + state.hookY) * 0.5,
+          state.hookX,
+          state.hookY
+        );
+        ctx.stroke();
+
+        // Red/White Bobber Float at waterline when underwater
+        if (state.inWater) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(state.hookX, waterLineY, 5, Math.PI, 0);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(state.hookX, waterLineY, 5, 0, Math.PI);
+          ctx.fill();
+        }
+
+        // Steel Hook J-Curve
+        ctx.strokeStyle = '#f8fafc';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.arc(state.hookX - 3, state.hookY + 5, 5, 0, Math.PI * 1.15);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function drawFish(f) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+
+        const isTrophy = f.tier === 'trophy';
+        const isMid = f.tier === 'mid' || f.tier === 'bonus';
+
+        // Golden Radiance ("Sonali Alo") & Sunbeams on 70X-500X Trophy Fish
+        if (isTrophy) {
+          const pulse = 1 + Math.sin(state.time * 4.2 + f.mult) * 0.1;
+          const auraR = f.radius * 2.45 * pulse;
+
+          const aura = ctx.createRadialGradient(0, 0, f.radius * 0.2, 0, 0, auraR);
+          aura.addColorStop(0, 'rgba(255, 251, 235, 0.9)');
+          aura.addColorStop(0.32, f.glow);
+          aura.addColorStop(0.7, 'rgba(245, 158, 11, 0.22)');
+          aura.addColorStop(1, 'rgba(245, 158, 11, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Rotating Golden Light Rays
+          ctx.save();
+          ctx.rotate(state.time * 0.8 + f.mult);
+          for (let r = 0; r < 8; r++) {
+            ctx.rotate(Math.PI / 4);
+            const rayGrad = ctx.createLinearGradient(0, 0, auraR * 0.95, 0);
+            rayGrad.addColorStop(0, 'rgba(254, 240, 138, 0.36)');
+            rayGrad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = rayGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(auraR * 0.95, -9);
+            ctx.lineTo(auraR * 0.95, 9);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        ctx.save();
+        if (f.caught) {
+          ctx.rotate(-Math.PI / 2);
+        } else if (f.dir === -1) {
+          ctx.scale(-1, 1);
+        }
+
+        const wag = Math.sin(f.swimPhase) * (isTrophy ? 7.5 : 4.2);
+        const rx = f.radius * (isTrophy ? 1.56 : 1.28);
+        const ry = f.radius * (isTrophy ? 0.74 : 0.76);
+
+        // Tail Fin
+        ctx.fillStyle = f.fin;
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.85, 0);
+        ctx.lineTo(-rx * 1.52, -ry * 0.84 + wag);
+        ctx.lineTo(-rx * 1.26, wag * 0.4);
+        ctx.lineTo(-rx * 1.52, ry * 0.84 + wag);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dorsal Fin
+        ctx.beginPath();
+        ctx.moveTo(-rx * 0.28, -ry * 0.82);
+        ctx.quadraticCurveTo(0, -ry * (isTrophy ? 1.65 : 1.38), rx * 0.3, -ry * 0.82);
+        ctx.closePath();
+        ctx.fill();
+
+        // Fish Body
+        const bodyGrad = ctx.createLinearGradient(0, -ry, 0, ry);
+        if (isTrophy) {
+          bodyGrad.addColorStop(0, '#fffbeb');
+          bodyGrad.addColorStop(0.28, '#fde047');
+          bodyGrad.addColorStop(0.66, f.body);
+          bodyGrad.addColorStop(1, '#92400e');
+        } else {
+          bodyGrad.addColorStop(0, f.accent);
+          bodyGrad.addColorStop(0.45, f.body);
+          bodyGrad.addColorStop(1, f.fin);
+        }
+        ctx.fillStyle = bodyGrad;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Golden Spear Bill on 256X & 500X
+        if (f.shape === 'marlin' || f.shape === 'shark') {
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.moveTo(rx * 0.92, -ry * 0.14);
+          ctx.lineTo(rx * 1.44, 0);
+          ctx.lineTo(rx * 0.92, ry * 0.14);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        if (isTrophy) {
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+        }
+
+        // Eye
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(rx * 0.56, -ry * 0.2, Math.max(2.8, f.radius * 0.15), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(rx * 0.6, -ry * 0.2, Math.max(1.5, f.radius * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Multiplier Badge Pill
+        const text = f.label;
+        ctx.font = isTrophy
+          ? '900 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+          : '800 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const tw = ctx.measureText(text).width;
+        const pw = tw + (isTrophy ? 18 : 11);
+        const ph = isTrophy ? 24 : 17;
+
+        ctx.fillStyle = isTrophy
+          ? 'rgba(120, 53, 15, 0.95)'
+          : isMid
+            ? 'rgba(15, 23, 42, 0.88)'
+            : 'rgba(12, 74, 110, 0.86)';
+        ctx.strokeStyle = isTrophy ? '#fde047' : 'rgba(255, 255, 255, 0.88)';
+        ctx.lineWidth = isTrophy ? 2.2 : 1.1;
+
+        ctx.beginPath();
+        ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isTrophy ? '#fef08a' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 0, 0.5);
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+       * 10. MAIN ANIMATION LOOP & IMMEDIATE BOOTSTRAP
+       * =================================================================== */
+      let lastTimestamp = performance.now();
+      function frameLoop(now) {
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastTimestamp) / 1000));
+        lastTimestamp = now;
+        update(dt);
+        drawScene();
+        requestAnimationFrame(frameLoop);
+      }
+
+      if (isRealMode && typeof spgBridge.subscribeBalance === 'function') {
+        spgBridge.subscribeBalance((bal) => {
+          if (state.phase === 'IDLE') {
+            state.balance = Number(bal || 0);
+            updateHUD();
+          }
+        });
+      }
+
+      syncCanvasSize();
+      updateHUD();
+      renderBetGrid();
+      drawScene();
+      requestAnimationFrame(frameLoop);
+    })();
+  </script>
+</body>
+</html>

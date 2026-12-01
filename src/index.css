@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pureGold: #E6C687;
+  --color-darkGold: #C5A059;
+  --color-shimmerGold: #FFF3D1;
+  --color-bronzeGold: #9E7A33;
+  --color-darkBg: #050505;
+  --color-cardBg: #111111;
+  --color-inputBg: #18181b;
+  --font-display: 'Cinzel', serif;
+  --font-sans: 'DM Sans', 'Hind Siliguri', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+.admin-shell {
+  font-family: 'DM Sans', 'Hind Siliguri', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-shell .font-heading {
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+}
+
+.admin-shell .font-mono,
+.admin-shell .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+

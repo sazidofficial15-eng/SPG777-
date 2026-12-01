@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ridgeflight — Mountain Jungle Archery</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #56ccf2;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      touch-action: manipulation;
+    }
+
+    .game-root {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #56ccf2;
+    }
+
+    /* TOP HUD BAR */
+    .top-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 7px 10px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(240, 253, 250, 0.94) 100%);
+      border-bottom: 1.5px solid rgba(15, 118, 110, 0.22);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.1);
+      z-index: 25;
+    }
+
+    .hud-cluster {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 4px 9px;
+      min-width: 72px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .stat-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #475569;
+      line-height: 1.1;
+    }
+
+    .stat-value {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .stat-value.win {
+      color: #059669;
+    }
+
+    .bet-widget {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 11px;
+      padding: 2px 4px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .bet-step-btn {
+      width: 28px;
+      height: 32px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #0f172a;
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .bet-step-btn:active:not(:disabled) {
+      transform: scale(0.94);
+      background: #e2e8f0;
+    }
+
+    .bet-step-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .bet-trigger {
+      border: none;
+      background: transparent;
+      padding: 2px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      min-width: 46px;
+    }
+
+    .bet-trigger:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .bet-trigger-tag {
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: 0.07em;
+      color: #0284c7;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+
+    .bet-trigger-num {
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .refill-chip {
+      border: 1.5px solid #d97706;
+      background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+      color: #78350f;
+      border-radius: 10px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.22);
+    }
+
+    .refill-chip:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .refill-chip:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      background: #f1f5f9;
+    }
+
+    /* BET QUICK-SELECT DRAWER */
+    .bet-popover {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      width: 256px;
+      max-width: calc(100% - 20px);
+      background: rgba(255, 255, 255, 0.98);
+      border: 2px solid #0284c7;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.22);
+      z-index: 35;
+    }
+
+    .bet-popover.hidden {
+      display: none;
+    }
+
+    .bet-popover-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 11px;
+      font-weight: 900;
+      color: #0369a1;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .bet-popover-close {
+      border: none;
+      background: #e2e8f0;
+      color: #334155;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .bet-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .bet-chip {
+      border: 1.5px solid #bae6fd;
+      background: #f0f9ff;
+      color: #0369a1;
+      border-radius: 9px;
+      padding: 7px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .bet-chip.selected {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
+    /* MAIN STAGE */
+    .stage-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #56ccf2 0%, #a8e6cf 62%, #fff9c4 100%);
+      touch-action: none;
+    }
+
+    #archeryCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .toast-pill {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 30;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.24);
+    }
+
+    .toast-pill.visible {
+      opacity: 1;
+    }
+
+    /* BOTTOM AIM & SHOOT DECK */
+    .bottom-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(236, 253, 245, 0.96) 100%);
+      border-top: 1.5px solid rgba(15, 118, 110, 0.22);
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.1);
+      z-index: 25;
+    }
+
+    .sliders-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-meta {
+      width: 78px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #1e293b;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .slider-input {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 22px;
+      accent-color: #0284c7;
+      cursor: pointer;
+    }
+
+    .shoot-btn {
+      flex: 0 0 auto;
+      height: 54px;
+      min-width: 96px;
+      padding: 0 18px;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #f97316 0%, #ea580c 100%);
+      box-shadow: 0 4px 0 #9a3412, 0 7px 14px rgba(234, 88, 12, 0.35);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .shoot-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #9a3412, 0 4px 10px rgba(234, 88, 12, 0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="game-root">
+    <!-- TOP BAR -->
+    <header class="top-bar">
+      <div class="hud-cluster">
+        <div class="stat-box">
+          <div class="stat-label">Balance</div>
+          <div id="balanceText" class="stat-value">1,000.00</div>
+        </div>
+
+        <div class="stat-box">
+          <div class="stat-label">Last Win</div>
+          <div id="lastWinText" class="stat-value win">0.00</div>
+        </div>
+
+        <div class="bet-widget" aria-label="Bet Controls">
+          <button id="betMinusBtn" type="button" class="bet-step-btn" aria-label="Decrease Bet">−</button>
+          <button id="betOpenBtn" type="button" class="bet-trigger" aria-label="Select Bet Amount">
+            <span class="bet-trigger-tag">BET</span>
+            <span id="betValText" class="bet-trigger-num">5</span>
+          </button>
+          <button id="betPlusBtn" type="button" class="bet-step-btn" aria-label="Increase Bet">+</button>
+        </div>
+
+        <button id="refillBtn" type="button" class="refill-chip" style="display:none;">+100</button>
+      </div>
+
+      <button id="soundBtn" type="button" class="icon-btn" aria-label="Toggle Sound">
+        <svg id="soundOnSvg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="soundOffSvg" style="display:none;" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- MAIN CANVAS STAGE -->
+    <main id="stageArea" class="stage-area">
+      <canvas id="archeryCanvas"></canvas>
+
+      <div id="betPopover" class="bet-popover hidden">
+        <div class="bet-popover-top">
+          <span>Choose Bet (Min 5)</span>
+          <button id="closeBetBtn" type="button" class="bet-popover-close">✕</button>
+        </div>
+        <div id="betChipsGrid" class="bet-chips-grid"></div>
+      </div>
+
+      <div id="toastPill" class="toast-pill">Ready</div>
+    </main>
+
+    <!-- BOTTOM AIM & SHOOT DECK -->
+    <footer class="bottom-bar">
+      <div class="sliders-wrap">
+        <div class="slider-row">
+          <div class="slider-meta">
+            <span>ANGLE</span>
+            <span id="angleLabel">38°</span>
+          </div>
+          <input id="angleSlider" type="range" class="slider-input" min="10" max="80" value="38" step="1" aria-label="Angle" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-meta">
+            <span>POWER</span>
+            <span id="powerLabel">72%</span>
+          </div>
+          <input id="powerSlider" type="range" class="slider-input" min="20" max="100" value="72" step="1" aria-label="Power" />
+        </div>
+      </div>
+
+      <button id="shootBtn" type="button" class="shoot-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M22 2L11 13"></path>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+        <span>SHOOT</span>
+      </button>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const spgSearch = new URLSearchParams(window.location.search);
+      const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE)
+        ? window.parent.SPG_BRIDGE
+        : null;
+      const isRealMode = spgSearch.get('mode') === 'real' && !!spgBridge;
+
+      /* =====================================================================
+       * 1. SAFE WEB AUDIO SYNTHESIZER (Zero External Files)
+       * =================================================================== */
+      class SafeAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        unlock() {
+          try {
+            if (!this.ctx) {
+              const Ctx = window.AudioContext || window.webkitAudioContext;
+              if (Ctx) this.ctx = new Ctx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+              this.ctx.resume().catch(function () {});
+            }
+          } catch (err) {
+            // Ignore audio errors safely
+          }
+        }
+
+        tone(freq, type, dur, vol, slideTo) {
+          if (this.muted) return;
+          try {
+            this.unlock();
+            if (!this.ctx) return;
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            if (slideTo) {
+              osc.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), now + dur);
+            }
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(vol || 0.12, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + dur + 0.02);
+          } catch (err) {
+            // Never throw on audio failure
+          }
+        }
+
+        click() {
+          this.tone(640, 'sine', 0.055, 0.1, 820);
+        }
+
+        bowRelease(pwrRatio) {
+          const f = 170 + pwrRatio * 105;
+          this.tone(f, 'triangle', 0.13, 0.16, f * 1.6);
+          this.tone(340 + pwrRatio * 160, 'sine', 0.1, 0.08, 140);
+        }
+
+        hitLoss() {
+          this.tone(300, 'triangle', 0.1, 0.13, 175);
+          this.tone(185, 'sawtooth', 0.12, 0.08, 110);
+        }
+
+        hitWin() {
+          this.tone(523.25, 'triangle', 0.12, 0.15, 659.25);
+          this.tone(783.99, 'sine', 0.16, 0.14, 1046.5);
+        }
+
+        miss() {
+          this.tone(240, 'sawtooth', 0.14, 0.08, 115);
+        }
+      }
+
+      const audio = new SafeAudio();
+
+      function formatAmount(val) {
+        const n = Number.isFinite(val) ? val : 0;
+        return n.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      /* =====================================================================
+       * 2. DOM ELEMENTS & STATE
+       * =================================================================== */
+      const stageArea = document.getElementById('stageArea');
+      const canvas = document.getElementById('archeryCanvas');
+      const ctx = canvas ? canvas.getContext('2d') : null;
+
+      const balanceText = document.getElementById('balanceText');
+      const lastWinText = document.getElementById('lastWinText');
+      const betMinusBtn = document.getElementById('betMinusBtn');
+      const betPlusBtn = document.getElementById('betPlusBtn');
+      const betOpenBtn = document.getElementById('betOpenBtn');
+      const betValText = document.getElementById('betValText');
+      const refillBtn = document.getElementById('refillBtn');
+      const soundBtn = document.getElementById('soundBtn');
+      const soundOnSvg = document.getElementById('soundOnSvg');
+      const soundOffSvg = document.getElementById('soundOffSvg');
+
+      const betPopover = document.getElementById('betPopover');
+      const closeBetBtn = document.getElementById('closeBetBtn');
+      const betChipsGrid = document.getElementById('betChipsGrid');
+      const toastPill = document.getElementById('toastPill');
+
+      const angleSlider = document.getElementById('angleSlider');
+      const powerSlider = document.getElementById('powerSlider');
+      const angleLabel = document.getElementById('angleLabel');
+      const powerLabel = document.getElementById('powerLabel');
+      const shootBtn = document.getElementById('shootBtn');
+
+      const BET_OPTIONS = [5, 10, 25, 50, 100, 250, 500, 1000];
+      let betIndex = 0; // Starts at 5
+
+      // Bait flyover birds (visual lure only; arrows pass right through)
+      const BAIT_SPECS = [
+        { mult: 50,  label: '50X',  radius: 22, speed: 150, body: '#facc15', wing: '#ca8a04', belly: '#fef9c3' },
+        { mult: 100, label: '100X', radius: 23, speed: 165, body: '#fbbf24', wing: '#b45309', belly: '#fffbeb' },
+        { mult: 250, label: '250X', radius: 24, speed: 180, body: '#f59e0b', wing: '#92400e', belly: '#fef3c7' },
+        { mult: 500, label: '500X', radius: 25, speed: 195, body: '#fde047', wing: '#a16207', belly: '#ffffff' }
+      ];
+
+      // Regular sky birds: sub-1X loss, around-1X (1X-style) pullback, and 2X / 3X / 4X / 7X wave birds
+      const BIRD_SPECS = [
+        { mult: 0.1,  label: '0.1X',  band: 'subloss', radius: 20, speed: 118, altMin: 0.17, altMax: 0.62, body: '#64748b', wing: '#334155', belly: '#e2e8f0', weight: 22 },
+        { mult: 0.2,  label: '0.2X',  band: 'subloss', radius: 20, speed: 112, altMin: 0.18, altMax: 0.62, body: '#475569', wing: '#1e293b', belly: '#cbd5e1', weight: 20 },
+        { mult: 0.3,  label: '0.3X',  band: 'subloss', radius: 20, speed: 108, altMin: 0.18, altMax: 0.62, body: '#38bdf8', wing: '#0284c7', belly: '#e0f2fe', weight: 18 },
+        { mult: 0.5,  label: '0.5X',  band: 'subloss', radius: 20, speed: 104, altMin: 0.20, altMax: 0.62, body: '#60a5fa', wing: '#1d4ed8', belly: '#dbeafe', weight: 15 },
+        { mult: 0.75, label: '0.75X', band: 'subloss', radius: 19, speed: 98,  altMin: 0.22, altMax: 0.62, body: '#2dd4bf', wing: '#0f766e', belly: '#ccfbf1', weight: 10 },
+
+        { mult: 0.9,  label: '0.9X',  band: 'around1', radius: 19, speed: 92,  altMin: 0.22, altMax: 0.60, body: '#fb923c', wing: '#c2410c', belly: '#ffedd5', weight: 11 },
+        { mult: 1.0,  label: '1X',    band: 'around1', radius: 19, speed: 88,  altMin: 0.22, altMax: 0.60, body: '#f59e0b', wing: '#b45309', belly: '#fef3c7', weight: 14 },
+        { mult: 1.2,  label: '1.2X',  band: 'around1', radius: 19, speed: 86,  altMin: 0.20, altMax: 0.58, body: '#ec4899', wing: '#9d174d', belly: '#fce7f3', weight: 7 },
+        { mult: 1.4,  label: '1.4X',  band: 'around1', radius: 19, speed: 88,  altMin: 0.18, altMax: 0.56, body: '#a855f7', wing: '#6b21a8', belly: '#f3e8ff', weight: 5 },
+        { mult: 1.8,  label: '1.8X',  band: 'around1', radius: 19, speed: 94,  altMin: 0.17, altMax: 0.52, body: '#06b6d4', wing: '#0e7490', belly: '#cffafe', weight: 4.5 },
+
+        { mult: 2.0,  label: '2X',    band: 'midwin',  radius: 19, speed: 100, altMin: 0.16, altMax: 0.50, body: '#10b981', wing: '#047857', belly: '#d1fae5', weight: 4.5 },
+        { mult: 3.0,  label: '3X',    band: 'midwin',  radius: 19, speed: 108, altMin: 0.14, altMax: 0.44, body: '#f43f5e', wing: '#be123c', belly: '#ffe4e6', weight: 3.0 },
+        { mult: 4.0,  label: '4X',    band: 'midwin',  radius: 18, speed: 116, altMin: 0.13, altMax: 0.38, body: '#6366f1', wing: '#3730a3', belly: '#e0e7ff', weight: 2.2 },
+        { mult: 7.0,  label: '7X',    band: 'midwin',  radius: 18, speed: 126, altMin: 0.11, altMax: 0.34, body: '#eab308', wing: '#a16207', belly: '#fef9c3', weight: 1.4 }
+      ];
+
+      const SUB_LOSS_ONLY = BIRD_SPECS.filter((s) => s.band === 'subloss');
+      const AROUND_ONE_ONLY = BIRD_SPECS.filter((s) => s.band === 'around1');
+      const MID_WIN_ONLY = BIRD_SPECS.filter((s) => s.band === 'midwin');
+
+      let viewW = 360;
+      let viewH = 520;
+      let gravityPx = 500;
+
+      const state = {
+        balance: isRealMode ? Number(spgBridge.getRealBalance() || 0) : 500,
+        lastWin: 0,
+        aimAngleDeg: 38,
+        aimPowerPct: 72,
+        bowX: 70,
+        bowY: 320,
+        time: 0,
+        shotsCount: 0,
+        lastShotAt: 0,
+        cycleBurstsUsed: 0,
+        baitTimer: 5.5,
+        baitBirds: [],
+        birds: [],
+        arrows: [],
+        feathers: [],
+        popups: [],
+        clouds: [
+          { x: 65, y: 52, scale: 0.85, speed: 9 },
+          { x: 230, y: 76, scale: 1.05, speed: 6.5 },
+          { x: 420, y: 44, scale: 0.78, speed: 11 }
+        ],
+        trees: [],
+        draggingAim: false
+      };
+
+      /* =====================================================================
+       * WAVE / CYCLE PACING ENGINE
+       * Cycles through:
+       *  - 'tease_burst' (occasional 2X, 3X, 4X, 7X wins to hook & build up)
+       *  - 'one_x_pullback' (around-1X / 1X-style payouts to flatten/give back)
+       *  - 'sub_drain' (sub-1X drops & path interception below 1X to drain balance)
+       * =================================================================== */
+      function getWavePhase() {
+        const idx = Math.max(0, state.shotsCount - 1);
+        const pos = idx % 10;
+        if (pos === 1 || pos === 5) return 'tease_burst';
+        if (pos === 2 || pos === 6 || pos === 7) return 'one_x_pullback';
+        return 'sub_drain';
+      }
+
+      function pickFromList(list) {
+        const sum = list.reduce((acc, item) => acc + item.weight, 0);
+        let r = Math.random() * sum;
+        for (let i = 0; i < list.length; i++) {
+          r -= list[i].weight;
+          if (r <= 0) return list[i];
+        }
+        return list[0];
+      }
+
+      function pickWeightedBirdSpec() {
+        const wave = getWavePhase();
+        if (wave === 'tease_burst') {
+          const roll = Math.random();
+          if (roll < 0.42) return pickFromList(MID_WIN_ONLY);
+          if (roll < 0.72) return pickFromList(AROUND_ONE_ONLY);
+          return pickSubLossSpec();
+        }
+        if (wave === 'one_x_pullback') {
+          const roll = Math.random();
+          if (roll < 0.52) return pickFromList(AROUND_ONE_ONLY);
+          if (roll < 0.88) return pickSubLossSpec();
+          return BIRD_SPECS[9]; // Occasional 2X visible in sky
+        }
+        const roll = Math.random();
+        if (roll < 0.68) return pickSubLossSpec();
+        if (roll < 0.90) return pickFromList(AROUND_ONE_ONLY);
+        return pickFromList(MID_WIN_ONLY);
+      }
+
+      function pickSubLossSpec() {
+        return pickFromList(SUB_LOSS_ONLY);
+      }
+
+      function pickAroundOneSpec() {
+        return pickFromList(AROUND_ONE_ONLY);
+      }
+
+      function pickMidWinSpec() {
+        // Favor 2X, 3X, 4X with occasional 7X
+        const roll = Math.random();
+        if (roll < 0.36) return MID_WIN_ONLY[0]; // 2X
+        if (roll < 0.66) return MID_WIN_ONLY[1]; // 3X
+        if (roll < 0.88) return MID_WIN_ONLY[2]; // 4X
+        return MID_WIN_ONLY[3]; // 7X
+      }
+
+      function createBirdInstance(spec, fromEdge, overrideX, overrideY, overrideDir, dashBoost) {
+        const usableH = Math.max(220, viewH - 95);
+        const altRatio = spec.altMin + Math.random() * (spec.altMax - spec.altMin);
+        const dir = overrideDir || (Math.random() < 0.5 ? 1 : -1);
+        const y = typeof overrideY === 'number'
+          ? Math.max(36, Math.min(usableH * 0.74, overrideY))
+          : usableH * altRatio;
+        const x = typeof overrideX === 'number'
+          ? overrideX
+          : (fromEdge ? (dir === 1 ? -45 : viewW + 45) : Math.random() * viewW);
+
+        return {
+          ...spec,
+          x,
+          y,
+          dir,
+          baseSpeed: spec.speed * (dashBoost || 1),
+          flapPhase: Math.random() * Math.PI * 2,
+          dashTimer: dashBoost && dashBoost > 1 ? 1.4 : 0,
+          hit: false
+        };
+      }
+
+      function spawnBaitFlyover() {
+        const spec = BAIT_SPECS[Math.floor(Math.random() * BAIT_SPECS.length)];
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const topBandY = Math.max(34, viewH * (0.09 + Math.random() * 0.11));
+        state.baitBirds.push({
+          ...spec,
+          x: dir === 1 ? -55 : viewW + 55,
+          y: topBandY,
+          dir,
+          flapPhase: Math.random() * Math.PI * 2
+        });
+      }
+
+      function populateFlock() {
+        state.birds = [];
+        for (let i = 0; i < 12; i++) {
+          const spec = i < 7 ? pickSubLossSpec() : pickWeightedBirdSpec();
+          state.birds.push(createBirdInstance(spec, false));
+        }
+        if (state.baitBirds.length === 0) {
+          spawnBaitFlyover();
+        }
+      }
+
+      function buildCanopy() {
+        state.trees = [];
+        const count = Math.max(9, Math.floor(viewW / 44));
+        for (let i = 0; i < count; i++) {
+          state.trees.push({
+            x: (i + 0.5) * (viewW / count) + (Math.random() - 0.5) * 16,
+            r: 22 + Math.random() * 20,
+            swayPhase: Math.random() * Math.PI * 2,
+            shade: i % 3 === 0 ? '#15803d' : (i % 3 === 1 ? '#166534' : '#047857')
+          });
+        }
+      }
+
+      /* =====================================================================
+       * 3. RESPONSIVE SIZING (Safe Fallbacks + dpr <= 2)
+       * =================================================================== */
+      function handleResize() {
+        try {
+          if (!canvas || !ctx) return;
+          const rect = stageArea ? stageArea.getBoundingClientRect() : null;
+          const rawW = (rect && rect.width) || (stageArea && stageArea.clientWidth) || window.innerWidth || 360;
+          const rawH = (rect && rect.height) || (stageArea && stageArea.clientHeight) || (window.innerHeight - 130) || 480;
+
+          viewW = Math.max(280, Math.floor(rawW));
+          viewH = Math.max(240, Math.floor(rawH));
+
+          const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
+          canvas.width = Math.max(1, Math.floor(viewW * dpr));
+          canvas.height = Math.max(1, Math.floor(viewH * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          gravityPx = Math.max(420, viewH * 0.94);
+          state.bowX = Math.max(48, Math.min(108, viewW * 0.14));
+          state.bowY = Math.max(150, Math.min(viewH - 76, viewH * 0.64));
+
+          buildCanopy();
+          if (state.birds.length === 0) {
+            populateFlock();
+          }
+        } catch (err) {
+          // Never break on resize
+        }
+      }
+
+      /* =====================================================================
+       * 4. UI SYNC & CONTROLS (Locked While Arrow Is In Flight)
+       * =================================================================== */
+      function syncUI() {
+        const locked = state.arrows.length > 0;
+        if (balanceText) balanceText.textContent = formatAmount(state.balance);
+        if (lastWinText) lastWinText.textContent = formatAmount(state.lastWin);
+        if (betValText) betValText.textContent = String(BET_OPTIONS[betIndex]);
+
+        if (angleLabel) angleLabel.textContent = `${state.aimAngleDeg}°`;
+        if (powerLabel) powerLabel.textContent = `${state.aimPowerPct}%`;
+        if (angleSlider && document.activeElement !== angleSlider) {
+          angleSlider.value = String(state.aimAngleDeg);
+        }
+        if (powerSlider && document.activeElement !== powerSlider) {
+          powerSlider.value = String(state.aimPowerPct);
+        }
+
+        if (betMinusBtn) betMinusBtn.disabled = locked;
+        if (betPlusBtn) betPlusBtn.disabled = locked;
+        if (betOpenBtn) betOpenBtn.disabled = locked;
+        if (refillBtn) {
+          refillBtn.disabled = locked;
+          refillBtn.style.display = (!isRealMode && state.balance < BET_OPTIONS[0]) ? 'inline-block' : 'none';
+        }
+      }
+
+      function renderBetPopoverChips() {
+        if (!betChipsGrid) return;
+        betChipsGrid.innerHTML = '';
+        BET_OPTIONS.forEach((amt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bet-chip' + (idx === betIndex ? ' selected' : '');
+          btn.textContent = String(amt);
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            audio.unlock();
+            audio.click();
+            if (state.arrows.length > 0) {
+              showToast('Arrow in flight!');
+              return;
+            }
+            betIndex = idx;
+            syncUI();
+            renderBetPopoverChips();
+            if (betPopover) betPopover.classList.add('hidden');
+          });
+          betChipsGrid.appendChild(btn);
+        });
+      }
+
+      function changeBet(delta, e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+        audio.unlock();
+        audio.click();
+        if (state.arrows.length > 0) {
+          showToast('Arrow in flight!');
+          return;
+        }
+        betIndex = (betIndex + delta + BET_OPTIONS.length) % BET_OPTIONS.length;
+        syncUI();
+        renderBetPopoverChips();
+      }
+
+      if (betMinusBtn) betMinusBtn.addEventListener('click', (e) => changeBet(-1, e));
+      if (betPlusBtn) betPlusBtn.addEventListener('click', (e) => changeBet(1, e));
+
+      if (betOpenBtn) {
+        betOpenBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          audio.unlock();
+          audio.click();
+          if (state.arrows.length > 0) {
+            showToast('Arrow in flight!');
+            return;
+          }
+          renderBetPopoverChips();
+          if (betPopover) betPopover.classList.toggle('hidden');
+        });
+      }
+
+      if (closeBetBtn) {
+        closeBetBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          audio.click();
+          if (betPopover) betPopover.classList.add('hidden');
+        });
+      }
+
+      if (refillBtn) {
+        refillBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          audio.unlock();
+          audio.click();
+          if (state.arrows.length > 0) return;
+          state.balance += 100;
+          syncUI();
+          showToast('+100.00 Refilled!');
+        });
+      }
+
+      if (soundBtn) {
+        soundBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          audio.muted = !audio.muted;
+          if (!audio.muted) {
+            audio.unlock();
+            audio.click();
+          }
+          if (soundOnSvg) soundOnSvg.style.display = audio.muted ? 'none' : 'inline';
+          if (soundOffSvg) soundOffSvg.style.display = audio.muted ? 'inline' : 'none';
+        });
+      }
+
+      if (angleSlider) {
+        angleSlider.addEventListener('input', function () {
+          state.aimAngleDeg = Math.max(10, Math.min(80, Number(angleSlider.value) || 38));
+          if (angleLabel) angleLabel.textContent = `${state.aimAngleDeg}°`;
+          triggerHighMultSubLossIntercept(false);
+        });
+      }
+
+      if (powerSlider) {
+        powerSlider.addEventListener('input', function () {
+          state.aimPowerPct = Math.max(20, Math.min(100, Number(powerSlider.value) || 72));
+          if (powerLabel) powerLabel.textContent = `${state.aimPowerPct}%`;
+          triggerHighMultSubLossIntercept(false);
+        });
+      }
+
+      /* =====================================================================
+       * 5. AIMING, TRAJECTORY & SUB-1X INTERCEPT ON HIGH MULTIPLIERS (2X-4X)
+       * =================================================================== */
+      function getShotVelocity() {
+        const rad = (state.aimAngleDeg * Math.PI) / 180;
+        const pwrNorm = Math.max(0, Math.min(1, (state.aimPowerPct - 20) / 80));
+        const speed = Math.max(660, viewW * 1.15) + pwrNorm * Math.max(760, viewW * 1.32);
+        return {
+          vx: Math.cos(rad) * speed,
+          vy: -Math.sin(rad) * speed
+        };
+      }
+
+      function computeTrajectoryPoints(maxPts) {
+        const pts = [];
+        try {
+          const vel = getShotVelocity();
+          const rad = (state.aimAngleDeg * Math.PI) / 180;
+          let x = state.bowX + Math.cos(rad) * 18;
+          let y = state.bowY - Math.sin(rad) * 18;
+          let vx = vel.vx;
+          let vy = vel.vy;
+          const step = 0.032;
+          for (let i = 0; i < maxPts; i++) {
+            x += vx * step;
+            y += vy * step + 0.5 * gravityPx * step * step;
+            vy += gravityPx * step;
+            if (x > viewW || y > viewH - 28 || y < 8) break;
+            pts.push({ x, y });
+          }
+        } catch (err) {
+          // Return whatever points were computed safely
+        }
+        return pts;
+      }
+
+      function triggerHighMultSubLossIntercept(isFiring) {
+        try {
+          const pts = computeTrajectoryPoints(26);
+          if (pts.length === 0) return;
+
+          let aimingNearHigh = false;
+          let nearPt = pts[Math.min(pts.length - 1, 9)];
+
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            for (let b = 0; b < state.birds.length; b++) {
+              const bird = state.birds[b];
+              if (!bird.hit && bird.mult >= 2.0) {
+                const d = Math.hypot(bird.x - p.x, bird.y - p.y);
+                if (d < bird.radius + 56) {
+                  aimingNearHigh = true;
+                  nearPt = p;
+                  break;
+                }
+              }
+            }
+            if (aimingNearHigh) break;
+          }
+
+          if (!aimingNearHigh) return;
+
+          const activeSubLoss = state.birds.filter((b) => !b.hit && b.band === 'subloss').length;
+          if (activeSubLoss < 4 || isFiring) {
+            const subSpec = pickSubLossSpec();
+            const dashDir = nearPt.x > state.bowX + viewW * 0.45 ? -1 : 1;
+            const spawnX = dashDir === 1 ? Math.max(state.bowX + 35, nearPt.x - 125) : Math.min(viewW - 25, nearPt.x + 125);
+            const blocker = createBirdInstance(subSpec, false, spawnX, nearPt.y + (Math.random() - 0.5) * 24, dashDir, 1.55);
+            state.birds.push(blocker);
+            if (state.birds.length > 18) {
+              const idx = state.birds.findIndex((b) => !b.hit && b.mult >= 2.0);
+              if (idx !== -1) state.birds.splice(idx, 1);
+            }
+          }
+        } catch (err) {
+          // Safe fallback
+        }
+      }
+
+      function updateAimFromPointer(clientX, clientY) {
+        const rect = canvas ? canvas.getBoundingClientRect() : null;
+        const cx = rect ? clientX - rect.left : clientX;
+        const cy = rect ? clientY - rect.top : clientY;
+        const dx = Math.max(14, cx - state.bowX);
+        const dy = state.bowY - cy;
+
+        let deg = (Math.atan2(dy, dx) * 180) / Math.PI;
+        deg = Math.max(10, Math.min(80, Math.round(deg)));
+
+        const dist = Math.hypot(dx, dy);
+        const pct = Math.max(20, Math.min(100, Math.round(20 + (Math.min(dist, 220) / 220) * 80)));
+
+        state.aimAngleDeg = deg;
+        state.aimPowerPct = pct;
+        syncUI();
+        triggerHighMultSubLossIntercept(false);
+      }
+
+      if (stageArea) {
+        stageArea.addEventListener('pointerdown', function (e) {
+          audio.unlock();
+          if (betPopover && !betPopover.classList.contains('hidden')) {
+            betPopover.classList.add('hidden');
+          }
+          if (e.target && e.target.closest && e.target.closest('.bet-popover')) return;
+          state.draggingAim = true;
+          updateAimFromPointer(e.clientX, e.clientY);
+        });
+
+        stageArea.addEventListener('pointermove', function (e) {
+          if (!state.draggingAim) return;
+          updateAimFromPointer(e.clientX, e.clientY);
+        });
+
+        const finishPointerAim = function () {
+          if (!state.draggingAim) return;
+          state.draggingAim = false;
+          fireArrow();
+        };
+
+        stageArea.addEventListener('pointerup', finishPointerAim);
+        stageArea.addEventListener('pointercancel', function () {
+          state.draggingAim = false;
+        });
+      }
+
+      function fireArrow() {
+        try {
+          audio.unlock();
+          const nowMs = performance.now();
+          if (nowMs - state.lastShotAt < 75) return;
+
+          if (betPopover && !betPopover.classList.contains('hidden')) {
+            betPopover.classList.add('hidden');
+          }
+
+          const stake = BET_OPTIONS[betIndex];
+          const liveBal = isRealMode ? Number(spgBridge.getRealBalance() || 0) : state.balance;
+          if (liveBal < stake) {
+            if (isRealMode && spgBridge && typeof spgBridge.showNotice === 'function') {
+              spgBridge.showNotice('ব্যালেন্স কম', 'আপনার ব্যালেন্স পর্যাপ্ত নয়। অনুগ্রহ করে ডিপোজিট করুন।');
+            } else {
+              showToast('Low balance! Tap +100 or lower bet.');
+            }
+            audio.miss();
+            return;
+          }
+
+          if (isRealMode) {
+            if (!spgBridge.placeRealBet(stake)) {
+              if (typeof spgBridge.showNotice === 'function') {
+                spgBridge.showNotice('ব্যালেন্স কম', 'আপনার ব্যালেন্স পর্যাপ্ত নয়।');
+              }
+              return;
+            }
+            state.balance = Number(spgBridge.getRealBalance() || 0);
+          } else {
+            state.balance -= stake;
+          }
+
+          const roundPlan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === 'function')
+            ? spgBridge.planNormalRoundOutcome(stake, {
+                isReal: isRealMode,
+                balance: state.balance,
+                postBetDeducted: true
+              })
+            : null;
+
+          state.lastShotAt = nowMs;
+          state.shotsCount += 1;
+          if (isRealMode) {
+            triggerHighMultSubLossIntercept(true);
+          }
+
+          const vel = getShotVelocity();
+          const rad = (state.aimAngleDeg * Math.PI) / 180;
+          const pwrRatio = (state.aimPowerPct - 20) / 80;
+          audio.bowRelease(pwrRatio);
+
+          state.arrows.push({
+            x: state.bowX + Math.cos(rad) * 18,
+            y: state.bowY - Math.sin(rad) * 18,
+            vx: vel.vx,
+            vy: vel.vy,
+            stake,
+            roundPlan,
+            angle: Math.atan2(vel.vy, vel.vx),
+            trail: []
+          });
+
+          syncUI();
+        } catch (err) {
+          // Safe fallback
+        }
+      }
+
+      if (shootBtn) {
+        shootBtn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          fireArrow();
+        });
+      }
+
+      /* =====================================================================
+       * 6. PARTICLES, POPUPS & HIT RESOLUTION
+       * =================================================================== */
+      function burstFeathers(x, y, color) {
+        for (let i = 0; i < 12; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 35 + Math.random() * 85;
+          state.feathers.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 20,
+            color,
+            size: 3 + Math.random() * 2.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 9,
+            life: 0.55 + Math.random() * 0.3
+          });
+        }
+      }
+
+      function spawnPopup(x, y, label, color) {
+        state.popups.push({
+          x,
+          y,
+          text: label,
+          color,
+          life: 1.05,
+          maxLife: 1.05
+        });
+      }
+
+      function resolveArrowBirdHit(arrow, bird) {
+        bird.hit = true;
+        burstFeathers(bird.x, bird.y, bird.body);
+
+        let effectiveMult = bird.mult;
+        let payout = 0;
+
+        if (arrow.roundPlan) {
+          if (arrow.roundPlan.shouldWin) {
+            const cappedReturn = arrow.roundPlan.maxAllowedTotalReturn > 0
+              ? Math.min(arrow.roundPlan.targetPayout, arrow.roundPlan.maxAllowedTotalReturn)
+              : arrow.roundPlan.targetPayout;
+            payout = Number(Math.max(0, cappedReturn).toFixed(2));
+            effectiveMult = Number((payout / arrow.stake).toFixed(2));
+          } else {
+            effectiveMult = pickSubLossSpec().mult;
+            payout = Number((arrow.stake * effectiveMult).toFixed(2));
+            if (isRealMode && state.balance + payout >= 496) {
+              payout = Math.max(0, Number((495.5 - state.balance).toFixed(2)));
+              effectiveMult = Number((payout / arrow.stake).toFixed(2));
+            }
+          }
+        } else {
+          const wave = getWavePhase();
+          if (wave === 'tease_burst' && state.cycleBurstsUsed < 4) {
+            effectiveMult = bird.mult >= 2.0 ? bird.mult : pickMidWinSpec().mult;
+            state.cycleBurstsUsed += 1;
+          } else if (wave === 'one_x_pullback') {
+            if (bird.mult >= 2.0) {
+              effectiveMult = Math.random() < 0.55 ? 1.0 : pickAroundOneSpec().mult;
+            } else if (bird.band === 'subloss') {
+              effectiveMult = Math.random() < 0.5 ? 1.0 : bird.mult;
+            } else {
+              effectiveMult = bird.mult;
+            }
+          } else {
+            if (bird.mult >= 1.2) {
+              effectiveMult = Math.random() < 0.78 ? pickSubLossSpec().mult : 1.0;
+            } else if (bird.mult === 1.0 && Math.random() < 0.65) {
+              effectiveMult = pickSubLossSpec().mult;
+            }
+          }
+          payout = Number((arrow.stake * effectiveMult).toFixed(2));
+        }
+
+        if (isRealMode) {
+          if (payout > 0) {
+            state.balance = Number(
+              spgBridge.creditRealWin(
+                payout,
+                'Ridgeflight',
+                'Bet ' + arrow.stake + ' -> ' + effectiveMult + 'X'
+              ) || 0
+            );
+          } else {
+            state.balance = Number(spgBridge.getRealBalance() || 0);
+          }
+        } else {
+          state.balance += payout;
+        }
+        state.lastWin = payout;
+
+        if (effectiveMult >= 2.0) {
+          audio.hitWin();
+          spawnPopup(bird.x, bird.y - 14, `${effectiveMult}X +${formatAmount(payout)}`, '#10b981');
+        } else if (effectiveMult >= 1.0) {
+          audio.hitWin();
+          spawnPopup(bird.x, bird.y - 14, `${effectiveMult}X (${formatAmount(payout)})`, '#f59e0b');
+        } else {
+          audio.hitLoss();
+          spawnPopup(bird.x, bird.y - 14, `${effectiveMult}X (${formatAmount(payout)})`, '#f87171');
+        }
+
+        const idx = state.birds.indexOf(bird);
+        if (idx !== -1) {
+          const nextSpec = pickWeightedBirdSpec();
+          state.birds[idx] = createBirdInstance(nextSpec, true);
+        }
+        syncUI();
+      }
+
+      /* =====================================================================
+       * 7. SIMULATION STEP (Wrapped Safely)
+       * =================================================================== */
+      function stepSimulation(dt) {
+        try {
+          state.time += dt;
+
+          // Drift clouds
+          for (let i = 0; i < state.clouds.length; i++) {
+            const c = state.clouds[i];
+            c.x += c.speed * dt;
+            if (c.x > viewW + 90) c.x = -90;
+          }
+
+          // Periodic bait flyover birds (50X, 100X, 250X, 500X)
+          state.baitTimer -= dt;
+          if (state.baitTimer <= 0 && state.baitBirds.length < 2) {
+            spawnBaitFlyover();
+            state.baitTimer = 6.5 + Math.random() * 4.5;
+          }
+
+          for (let i = state.baitBirds.length - 1; i >= 0; i--) {
+            const bb = state.baitBirds[i];
+            bb.x += bb.dir * bb.speed * dt;
+            bb.y += Math.sin(state.time * 3.5 + bb.mult) * 14 * dt;
+            bb.flapPhase += dt * 13;
+            if ((bb.dir === 1 && bb.x > viewW + 80) || (bb.dir === -1 && bb.x < -80)) {
+              state.baitBirds.splice(i, 1);
+            }
+          }
+
+          // Regular birds
+          const groundY = viewH - 36;
+          for (let i = 0; i < state.birds.length; i++) {
+            const b = state.birds[i];
+            if (b.dashTimer > 0) b.dashTimer = Math.max(0, b.dashTimer - dt);
+            const spd = b.dashTimer > 0 ? b.baseSpeed * 1.45 : b.baseSpeed;
+            b.x += b.dir * spd * dt;
+            b.y += Math.sin(state.time * 2.6 + b.flapPhase * 0.25) * 16 * dt;
+            b.y = Math.max(38, Math.min(groundY - 30, b.y));
+            b.flapPhase += dt * 11;
+
+            if (b.dir === 1 && b.x > viewW + 55) {
+              const nextSpec = pickWeightedBirdSpec();
+              state.birds[i] = createBirdInstance(nextSpec, false, -45, undefined, 1, 1);
+            } else if (b.dir === -1 && b.x < -55) {
+              const nextSpec = pickWeightedBirdSpec();
+              state.birds[i] = createBirdInstance(nextSpec, false, viewW + 45, undefined, -1, 1);
+            }
+          }
+
+          // Arrows (pass straight through baitBirds; collide with regular birds)
+          for (let i = state.arrows.length - 1; i >= 0; i--) {
+            const a = state.arrows[i];
+            a.trail.push({ x: a.x, y: a.y });
+            if (a.trail.length > 8) a.trail.shift();
+
+            a.x += a.vx * dt;
+            a.y += a.vy * dt + 0.5 * gravityPx * dt * dt;
+            a.vy += gravityPx * dt;
+            a.angle = Math.atan2(a.vy, a.vx);
+
+            let hitSomething = false;
+            for (let b = 0; b < state.birds.length; b++) {
+              const bird = state.birds[b];
+              if (bird.hit) continue;
+              const dist = Math.hypot(a.x - bird.x, a.y - bird.y);
+              if (dist <= bird.radius + 10) {
+                resolveArrowBirdHit(a, bird);
+                hitSomething = true;
+                break;
+              }
+            }
+
+            if (hitSomething || a.x > viewW + 40 || a.y > groundY || a.x < -40) {
+              if (!hitSomething && a.y >= groundY) {
+                audio.miss();
+                spawnPopup(Math.max(40, Math.min(viewW - 40, a.x)), groundY - 12, 'MISS', '#e2e8f0');
+              }
+              state.arrows.splice(i, 1);
+              syncUI();
+            }
+          }
+
+          // Feathers
+          for (let i = state.feathers.length - 1; i >= 0; i--) {
+            const f = state.feathers[i];
+            f.life -= dt;
+            if (f.life <= 0) {
+              state.feathers.splice(i, 1);
+              continue;
+            }
+            f.vy += 120 * dt;
+            f.x += f.vx * dt;
+            f.y += f.vy * dt;
+            f.rot += f.vRot * dt;
+          }
+
+          // Popups
+          for (let i = state.popups.length - 1; i >= 0; i--) {
+            const p = state.popups[i];
+            p.life -= dt;
+            if (p.life <= 0) {
+              state.popups.splice(i, 1);
+              continue;
+            }
+            p.y -= 28 * dt;
+          }
+        } catch (err) {
+          // Never throw inside simulation loop
+        }
+      }
+
+      /* =====================================================================
+       * 8. DAYLIGHT RENDERER (Sky Drawn First Every Frame, Never Black)
+       * =================================================================== */
+      function renderScene() {
+        if (!ctx) return;
+        try {
+          // 1. Always paint bright daytime sky first
+          const sky = ctx.createLinearGradient(0, 0, 0, viewH);
+          sky.addColorStop(0, '#56ccf2');
+          sky.addColorStop(0.62, '#a8e6cf');
+          sky.addColorStop(1, '#fff9c4');
+          ctx.fillStyle = sky;
+          ctx.fillRect(0, 0, viewW, viewH);
+
+          // 2. Sun & Halo
+          const sunX = Math.min(viewW - 55, Math.max(55, viewW * 0.82));
+          const sunY = Math.max(46, viewH * 0.14);
+          const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 76);
+          sunGlow.addColorStop(0, 'rgba(255, 253, 224, 0.95)');
+          sunGlow.addColorStop(0.4, 'rgba(254, 240, 138, 0.45)');
+          sunGlow.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = sunGlow;
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 76, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3. Clouds
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.86)';
+          for (let i = 0; i < state.clouds.length; i++) {
+            const c = state.clouds[i];
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.scale(c.scale, c.scale);
+            ctx.beginPath();
+            ctx.arc(0, 0, 15, 0, Math.PI * 2);
+            ctx.arc(14, -4, 18, 0, Math.PI * 2);
+            ctx.arc(31, 0, 14, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          // 4. Distant Blue-Green Mountain Ridges
+          const ridgeBase = viewH * 0.72;
+          ctx.fillStyle = '#5fa8b8';
+          ctx.beginPath();
+          ctx.moveTo(0, viewH);
+          ctx.lineTo(0, ridgeBase);
+          ctx.lineTo(viewW * 0.25, ridgeBase - 65);
+          ctx.lineTo(viewW * 0.52, ridgeBase - 25);
+          ctx.lineTo(viewW * 0.78, ridgeBase - 78);
+          ctx.lineTo(viewW, ridgeBase - 34);
+          ctx.lineTo(viewW, viewH);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#3b8d8c';
+          ctx.beginPath();
+          ctx.moveTo(0, viewH);
+          ctx.lineTo(0, ridgeBase + 18);
+          ctx.lineTo(viewW * 0.34, ridgeBase - 35);
+          ctx.lineTo(viewW * 0.66, ridgeBase + 8);
+          ctx.lineTo(viewW, ridgeBase - 42);
+          ctx.lineTo(viewW, viewH);
+          ctx.closePath();
+          ctx.fill();
+
+          // 5. Swaying Jungle Canopy & Valley Mist
+          const canopyY = viewH - 28;
+          for (let i = 0; i < state.trees.length; i++) {
+            const t = state.trees[i];
+            const sway = Math.sin(state.time * 1.9 + t.swayPhase) * 4;
+            ctx.fillStyle = t.shade;
+            ctx.beginPath();
+            ctx.arc(t.x + sway, canopyY - t.r * 0.45, t.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const mistGrad = ctx.createLinearGradient(0, canopyY - 26, 0, viewH);
+          mistGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          mistGrad.addColorStop(0.55, 'rgba(220, 252, 231, 0.55)');
+          mistGrad.addColorStop(1, '#14532d');
+          ctx.fillStyle = mistGrad;
+          ctx.fillRect(0, canopyY - 26, viewW, 34);
+
+          // 6. Rocky Mountain Ledge on Left
+          ctx.fillStyle = '#57534e';
+          ctx.beginPath();
+          ctx.moveTo(0, viewH);
+          ctx.lineTo(0, state.bowY + 14);
+          ctx.lineTo(state.bowX + 24, state.bowY + 14);
+          ctx.lineTo(state.bowX + 44, state.bowY + 56);
+          ctx.lineTo(state.bowX + 66, viewH);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#78716c';
+          ctx.beginPath();
+          ctx.moveTo(0, state.bowY + 14);
+          ctx.lineTo(state.bowX + 24, state.bowY + 14);
+          ctx.lineTo(state.bowX + 18, state.bowY + 24);
+          ctx.lineTo(0, state.bowY + 24);
+          ctx.closePath();
+          ctx.fill();
+
+          // 7. Trajectory Preview Dots
+          const traj = computeTrajectoryPoints(14);
+          for (let i = 0; i < traj.length; i++) {
+            const p = traj[i];
+            ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.22, 0.88 - i * 0.048)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, Math.max(2.2, 4.4 - i * 0.14), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 8. Bait Flyover Birds (50X - 500X Lure)
+          for (let i = 0; i < state.baitBirds.length; i++) {
+            drawBird(state.baitBirds[i], true);
+          }
+
+          // 9. Regular Flock Birds
+          for (let i = 0; i < state.birds.length; i++) {
+            if (!state.birds[i].hit) {
+              drawBird(state.birds[i], false);
+            }
+          }
+
+          // 10. Standalone Mounted Bow (NO human character figure)
+          drawMountedBow();
+
+          // 11. Flying Arrows
+          for (let i = 0; i < state.arrows.length; i++) {
+            drawArrow(state.arrows[i]);
+          }
+
+          // 12. Feathers & Popups
+          for (let i = 0; i < state.feathers.length; i++) {
+            const f = state.feathers[i];
+            ctx.save();
+            ctx.translate(f.x, f.y);
+            ctx.rotate(f.rot);
+            ctx.fillStyle = f.color;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, f.size * 1.4, f.size * 0.6, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          for (let i = 0; i < state.popups.length; i++) {
+            const pop = state.popups[i];
+            const alpha = Math.min(1, pop.life / (pop.maxLife * 0.45));
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, alpha);
+            ctx.font = '900 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.lineWidth = 3.5;
+            ctx.strokeText(pop.text, pop.x, pop.y);
+            ctx.fillStyle = pop.color;
+            ctx.fillText(pop.text, pop.x, pop.y);
+            ctx.restore();
+          }
+        } catch (err) {
+          // Emergency sky fallback so screen never goes black
+          ctx.fillStyle = '#56ccf2';
+          ctx.fillRect(0, 0, viewW, viewH);
+        }
+      }
+
+      function drawBird(b, isBait) {
+        ctx.save();
+        ctx.translate(b.x, b.y);
+
+        if (isBait) {
+          ctx.globalAlpha = 0.82;
+          const halo = ctx.createRadialGradient(0, 0, 4, 0, 0, b.radius * 1.9);
+          halo.addColorStop(0, 'rgba(254, 240, 138, 0.65)');
+          halo.addColorStop(1, 'rgba(254, 240, 138, 0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(0, 0, b.radius * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+        if (b.dir === -1) ctx.scale(-1, 1);
+
+        const wingY = Math.sin(b.flapPhase) * (b.radius * 0.72);
+
+        // Tail
+        ctx.fillStyle = b.wing;
+        ctx.beginPath();
+        ctx.moveTo(-b.radius * 0.85, 0);
+        ctx.lineTo(-b.radius * 1.4, -b.radius * 0.35);
+        ctx.lineTo(-b.radius * 1.4, b.radius * 0.35);
+        ctx.closePath();
+        ctx.fill();
+
+        // Body
+        ctx.fillStyle = b.body;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, b.radius * 1.05, b.radius * 0.62, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Belly highlight
+        ctx.fillStyle = b.belly;
+        ctx.beginPath();
+        ctx.ellipse(b.radius * 0.1, b.radius * 0.22, b.radius * 0.65, b.radius * 0.26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Beak
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(b.radius * 0.98, -3);
+        ctx.lineTo(b.radius * 1.42, 1);
+        ctx.lineTo(b.radius * 0.98, 5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Wing
+        ctx.fillStyle = b.wing;
+        ctx.beginPath();
+        ctx.moveTo(-b.radius * 0.35, -2);
+        ctx.quadraticCurveTo(0, -b.radius * 0.5 + wingY, b.radius * 0.35, wingY);
+        ctx.quadraticCurveTo(0, b.radius * 0.2, -b.radius * 0.35, -2);
+        ctx.fill();
+
+        // Eye
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(b.radius * 0.55, -b.radius * 0.14, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Multiplier Pill Badge
+        const label = b.label;
+        ctx.font = isBait
+          ? '900 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+          : '800 10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const tw = ctx.measureText(label).width;
+        const pw = tw + 12;
+        const ph = 16;
+
+        ctx.fillStyle = isBait ? 'rgba(120, 53, 15, 0.9)' : 'rgba(15, 23, 42, 0.84)';
+        ctx.strokeStyle = isBait ? '#fde047' : 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(-pw / 2, -b.radius - ph - 8, pw, ph, ph / 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isBait ? '#fef08a' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, 0, -b.radius - ph / 2 - 8);
+
+        ctx.restore();
+      }
+
+      function drawMountedBow() {
+        const bx = state.bowX;
+        const by = state.bowY;
+        const rad = (state.aimAngleDeg * Math.PI) / 180;
+        const pull = ((state.aimPowerPct - 20) / 80) * 11;
+
+        ctx.save();
+        ctx.translate(bx, by);
+
+        // Wooden mount bracket anchored into the rocky mountain ridge
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.roundRect(-14, -4, 18, 22, 4);
+        ctx.fill();
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(-8, 3, 2.6, 0, Math.PI * 2);
+        ctx.arc(-8, 12, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-4, 6);
+        ctx.lineTo(3, 0);
+        ctx.stroke();
+
+        // Aimed Standalone Recurve Bow & Nocked Arrow (no human figure)
+        ctx.save();
+        ctx.rotate(-rad);
+
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(4, 0, 24, -Math.PI * 0.45, Math.PI * 0.45);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(4, 0, 22.5, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+
+        const tipX = 4 + Math.cos(Math.PI * 0.45) * 24;
+        const tipY = Math.sin(Math.PI * 0.45) * 24;
+        const nockX = -6 - pull;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(tipX, -tipY);
+        ctx.lineTo(nockX, 0);
+        ctx.lineTo(tipX, tipY);
+        ctx.stroke();
+
+        if (state.arrows.length === 0) {
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(nockX, 0);
+          ctx.lineTo(27, 0);
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath();
+          ctx.moveTo(33, 0);
+          ctx.lineTo(26, -4);
+          ctx.lineTo(26, 4);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.moveTo(nockX + 5, 0);
+          ctx.lineTo(nockX - 1, -4);
+          ctx.lineTo(nockX + 2, 0);
+          ctx.lineTo(nockX - 1, 4);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function drawArrow(a) {
+        if (a.trail && a.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(a.trail[0].x, a.trail[0].y);
+          for (let i = 1; i < a.trail.length; i++) {
+            ctx.lineTo(a.trail[i].x, a.trail[i].y);
+          }
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(a.x, a.y);
+        ctx.rotate(a.angle);
+
+        // Crisp high-speed arrow shaft & bright fletching
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.moveTo(-18, 0);
+        ctx.lineTo(12, 0);
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.moveTo(18, 0);
+        ctx.lineTo(11, -4.2);
+        ctx.lineTo(11, 4.2);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.moveTo(-13, 0);
+        ctx.lineTo(-22, -4.4);
+        ctx.lineTo(-16, 0);
+        ctx.lineTo(-22, 4.4);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      /* =====================================================================
+       * 9. INITIALIZATION & ANIMATION LOOP
+       * =================================================================== */
+      window.addEventListener('resize', handleResize);
+      if (typeof ResizeObserver !== 'undefined' && stageArea) {
+        try {
+          const ro = new ResizeObserver(handleResize);
+          ro.observe(stageArea);
+        } catch (err) {
+          // Safe fallback
+        }
+      }
+
+      if (isRealMode && typeof spgBridge.subscribeBalance === 'function') {
+        spgBridge.subscribeBalance(function (bal) {
+          if (state.arrows.length === 0) {
+            state.balance = Number(bal || 0);
+            syncUI();
+          }
+        });
+      }
+
+      handleResize();
+      syncUI();
+      renderBetPopoverChips();
+      renderScene();
+
+      let lastTime = performance.now();
+      function loop(now) {
+        try {
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+          lastTime = now;
+          stepSimulation(dt);
+          renderScene();
+        } catch (err) {
+          // Keep loop alive no matter what
+        }
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

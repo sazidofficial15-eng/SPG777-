@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PENGU SPORT</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700;800&family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #0d1218;
+      --panel-dark: #1d232b;
+      --panel-card: #272f39;
+      --panel-border: #384351;
+      --accent-green: #27ae60;
+      --accent-green-bright: #34d058;
+      --accent-gold: #ffd43b;
+      --accent-orange: #ff8c24;
+      --danger-red: #ff4757;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-outer);
+      color: #ffffff;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #app-shell {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 430px;
+      max-height: 940px;
+      display: flex;
+      flex-direction: column;
+      background: #48beee;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+    }
+
+    @media (min-width: 500px) {
+      #app-shell {
+        height: min(100dvh, 880px);
+        border-radius: 24px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+    }
+
+    /* Top Header Overlay */
+    #top-header {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 46px 1fr 46px;
+      align-items: start;
+      pointer-events: none;
+    }
+
+    #top-header button {
+      pointer-events: auto;
+    }
+
+    .circle-header-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      background: rgba(20, 28, 38, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .circle-header-btn:active {
+      transform: scale(0.93);
+      background: rgba(15, 21, 30, 0.9);
+    }
+
+    /* Stylized PENGU SPORT Logo */
+    .brand-logo {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      text-align: center;
+      line-height: 0.92;
+      margin-top: 2px;
+      filter: drop-shadow(0 4px 8px rgba(10, 48, 86, 0.35));
+      transform: skewX(-4deg);
+    }
+
+    .brand-pengu {
+      display: block;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      background: linear-gradient(180deg, #ffe957 0%, #ffa812 65%, #ef6c00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.6px #28190b;
+      paint-order: stroke fill;
+    }
+
+    .brand-sport {
+      display: block;
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #ffffff 0%, #c8eeff 52%, #47b5f5 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      -webkit-text-stroke: 1.6px #123252;
+      paint-order: stroke fill;
+    }
+
+    /* Main Gameplay Canvas Area */
+    #game-viewport {
+      position: relative;
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Bottom Control Deck */
+    #bottom-deck {
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+      background: var(--panel-dark);
+      border-top: 2px solid #2e3845;
+      padding: 8px 10px 6px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .info-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .info-box {
+      background: #141920;
+      border: 1px solid #2c3643;
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 30px;
+    }
+
+    .info-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #a9b6c7;
+    }
+
+    .info-value-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+    }
+
+    .coin-badge {
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: linear-gradient(145deg, #ffe066, #f59f00);
+      color: #4d2c00;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #fff3bf;
+      flex-shrink: 0;
+    }
+
+    .controls-main-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .selector-box {
+      background: var(--panel-card);
+      border: 1px solid var(--panel-border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 76px;
+    }
+
+    .selector-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #c3cfde;
+      line-height: 1.1;
+    }
+
+    .selector-stepper {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .step-btn {
+      width: 26px;
+      height: 34px;
+      border-radius: 6px;
+      background: #1b2129;
+      border: 1px solid #3c4857;
+      color: #d6e0ec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: background 0.12s ease, transform 0.1s ease;
+    }
+
+    .step-btn:active {
+      background: #323d4c;
+      transform: scale(0.94);
+    }
+
+    .selector-trigger {
+      flex: 1;
+      min-width: 0;
+      height: 34px;
+      border-radius: 6px;
+      background: #171c23;
+      border: 1px solid #35404e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 5px;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .selector-trigger:hover {
+      border-color: #5b6c82;
+      background: #1e252f;
+    }
+
+    /* Center Green Play / Hold to Autoplay Button */
+    #play-btn-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 86px;
+      height: 86px;
+    }
+
+    #autoplay-ring {
+      position: absolute;
+      inset: -3px;
+      border-radius: 9999px;
+      background: conic-gradient(#ffd43b var(--hold-pct, 0%), transparent var(--hold-pct, 0%));
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+
+    #autoplay-ring.active-hold {
+      opacity: 1;
+    }
+
+    #play-btn {
+      width: 82px;
+      height: 82px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 28%, #4be06b 0%, #27ae60 68%, #1b8246 100%);
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      box-shadow: 0 6px 18px rgba(18, 128, 63, 0.55), inset 0 2px 5px rgba(255, 255, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease;
+      touch-action: none;
+    }
+
+    #play-btn:active {
+      transform: scale(0.95);
+    }
+
+    #play-btn.autoplay-on {
+      background: radial-gradient(circle at 35% 28%, #ffb84d 0%, #f08c00 72%, #c46800 100%);
+      box-shadow: 0 6px 20px rgba(240, 140, 0, 0.6), inset 0 2px 5px rgba(255, 255, 255, 0.45);
+    }
+
+    #play-btn.disabled-round {
+      background: radial-gradient(circle at 35% 28%, #6c7886 0%, #48525e 75%, #343c46 100%);
+      border-color: rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      cursor: not-allowed;
+    }
+
+    .play-label-tiny {
+      font-family: 'Inter', sans-serif;
+      font-size: 7.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: rgba(255, 255, 255, 0.95);
+      text-transform: uppercase;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .last-win-bar {
+      background: #13181f;
+      border-top: 1px solid #29323e;
+      border-radius: 6px;
+      padding: 4px 10px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: #d6e0ec;
+      letter-spacing: 0.2px;
+    }
+
+    .last-win-bar span.win-amt {
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      color: #ffe066;
+      font-weight: 800;
+    }
+
+    /* Bottom Sheet Modals (Bet & Speed) */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(8, 12, 18, 0.72);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      background: #232a34;
+      border-top: 1.5px solid #3c4756;
+      border-radius: 18px 18px 0 0;
+      padding: 14px 14px 18px 14px;
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.6);
+      animation: slideUpSheet 0.18s ease-out;
+    }
+
+    @keyframes slideUpSheet {
+      from {
+        transform: translateY(30px);
+        opacity: 0.6;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .bet-chip {
+      background: #2e3744;
+      border: 1.5px solid #414e60;
+      border-radius: 8px;
+      padding: 8px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      color: #e6eef8;
+      transition: all 0.12s ease;
+    }
+
+    .bet-chip.selected {
+      background: rgba(39, 174, 96, 0.24);
+      border-color: #34d058;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px rgba(52, 208, 88, 0.35);
+    }
+
+    /* Custom Green Range Slider */
+    input[type="range"].green-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].green-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #34d058;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    input[type="range"].green-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: #34d058;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    .speed-option-row {
+      width: 100%;
+      background: #2c3542;
+      border: 1.5px solid #3d4959;
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+      color: #eef4fb;
+      transition: all 0.12s ease;
+    }
+
+    .speed-option-row.selected {
+      background: #273240;
+      border-color: #34d058;
+      color: #ffffff;
+    }
+
+    /* Center Info / Toast Modal */
+    .center-modal-card {
+      width: calc(100% - 28px);
+      max-width: 390px;
+      margin: auto;
+      background: #222933;
+      border: 1.5px solid #3c4858;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    #toast-banner {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 35;
+      background: rgba(17, 23, 31, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    #toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Top Header Bar (Lobby removed; Logo centered, Menu on right) -->
+    <header id="top-header">
+      <div aria-hidden="true"></div>
+
+      <div class="brand-logo" aria-label="PENGU SPORT">
+        <span class="brand-pengu">PENGU</span>
+        <span class="brand-sport">SPORT</span>
+      </div>
+
+      <button id="menu-btn" type="button" class="circle-header-btn" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M4 6H20M4 12H20M4 18H20" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast-banner"></div>
+
+    <!-- Main Gameplay Canvas Viewport -->
+    <main id="game-viewport">
+      <canvas id="game-canvas"></canvas>
+    </main>
+
+    <!-- Bottom Control Deck -->
+    <section id="bottom-deck">
+      <div class="info-strip">
+        <div class="info-box">
+          <span class="info-label">ব্যালেন্স</span>
+          <div class="info-value-wrap">
+            <span class="coin-badge">৳</span>
+            <span id="balance-display">15.97</span>
+          </div>
+        </div>
+        <div class="info-box">
+          <span class="info-label">মাল্টিপ্লায়ার</span>
+          <div class="info-value-wrap">
+            <span id="multiplier-display">x0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-main-row">
+        <!-- Bet Selector -->
+        <div class="selector-box">
+          <span class="selector-title">বাজি</span>
+          <div class="selector-stepper">
+            <button id="bet-up-btn" type="button" class="step-btn" title="বাজি বাড়ান">▲</button>
+            <button id="bet-open-btn" type="button" class="selector-trigger" title="বাজি অপশন">
+              <span class="coin-badge" style="width: 14px; height: 14px; font-size: 9px;">৳</span>
+              <span id="bet-display">5</span>
+            </button>
+            <button id="bet-down-btn" type="button" class="step-btn" title="বাজি কমান">▼</button>
+          </div>
+        </div>
+
+        <!-- Center Play / Hold to Autoplay Button -->
+        <div id="play-btn-wrap">
+          <div id="autoplay-ring"></div>
+          <button id="play-btn" type="button" aria-label="Play or Hold to Autoplay">
+            <span class="play-label-tiny" id="play-top-text">HOLD</span>
+            <svg id="play-icon-svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="M6.5 4.5L19.5 12L6.5 19.5V4.5Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" />
+            </svg>
+            <span class="play-label-tiny" id="play-bottom-text">TO AUTOPLAY</span>
+          </button>
+        </div>
+
+        <!-- Speed Selector -->
+        <div class="selector-box">
+          <span class="selector-title">গতি</span>
+          <div class="selector-stepper">
+            <button id="speed-up-btn" type="button" class="step-btn" title="গতি বাড়ান">▲</button>
+            <button id="speed-open-btn" type="button" class="selector-trigger" title="গতি অপশন">
+              <span id="speed-display">সাধারণ</span>
+            </button>
+            <button id="speed-down-btn" type="button" class="step-btn" title="গতি কমান">▼</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="last-win-bar">
+        সর্বশেষ জয়: <span class="win-amt" id="last-win-display">৳0.00</span>
+      </div>
+    </section>
+
+    <!-- Bet Pop-up Modal -->
+    <div id="bet-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="বাজি">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-white">বাজি:</h2>
+          <button id="bet-close-btn" type="button" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-700 text-slate-200">বন্ধ করুন</button>
+        </div>
+
+        <div id="bet-chips-grid" class="grid grid-cols-3 gap-2 mb-4"></div>
+
+        <div class="flex items-center gap-3 bg-slate-900/70 border border-slate-700/80 rounded-xl px-3 py-2.5">
+          <input id="bet-slider" type="range" min="0" max="7" step="1" value="0" class="green-slider flex-1" />
+          <div class="flex items-center gap-1.5 font-extrabold text-sm text-white min-w-[66px] justify-end">
+            <span class="coin-badge" style="width: 15px; height: 15px; font-size: 9px;">৳</span>
+            <span id="bet-modal-value">5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Speed Pop-up Modal -->
+    <div id="speed-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="গতি">
+      <div class="bottom-sheet" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-base font-bold text-white">গতি:</h2>
+          <button id="speed-close-btn" type="button" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-700 text-slate-200">বন্ধ করুন</button>
+        </div>
+
+        <div id="speed-options-list" class="flex flex-col gap-2"></div>
+      </div>
+    </div>
+
+    <!-- Menu / Rules / Reset Pop-up Modal -->
+    <div id="menu-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="মেনু">
+      <div class="center-modal-card" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2.5 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="font-extrabold text-base text-amber-300">PENGU SPORT</span>
+            <span class="text-xs text-slate-400">(ডেমো সিমুলেটর)</span>
+          </div>
+          <button id="menu-close-btn" type="button" class="text-xs font-bold px-2.5 py-1 rounded bg-slate-700 text-slate-200">✕</button>
+        </div>
+
+        <div class="space-y-2.5 text-xs leading-relaxed text-slate-200 mb-4">
+          <p>• সবুজ বোতামে এক ট্যাপে একটি রাউন্ড শুরু হয়; চেপে ধরে রাখলে অটোপ্লে (Autoplay) চালু বা বন্ধ হয়। সর্বনিম্ন বাজি ৳5।</p>
+          <p>• ইয়েতি কাঠের ব্যাট দিয়ে পেঙ্গুইনকে মারার পর পেঙ্গুইন বাতাস ও বরফের ওপর দিয়ে এগিয়ে যায়।</p>
+          <p>• <span class="text-emerald-400 font-bold">+1, +2, x2, x3, x4, x5</span> পজিটিভ ইফেক্ট মান বাড়ায়, আর <span class="text-rose-400 font-bold">/2</span> মান অর্ধেক করে।</p>
+          <p>• বেশিরভাগ রাউন্ডে বরফের খণ্ডে ধাক্কা বা বরফের গর্তে পড়ে গেলে রাউন্ড শেষ হয় এবং ওই রাউন্ডের জমে থাকা জয় হাতছাড়া হতে পারে।</p>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-2.5 mb-3">
+          <span class="text-xs font-bold text-slate-200">সাউন্ড ইফেক্ট</span>
+          <button id="sound-toggle-btn" type="button" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white">
+            চালু আছে
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="refill-balance-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">
+            ব্যালেন্স রিফিল (৳100)
+          </button>
+          <button id="reset-game-btn" type="button" class="py-2 px-3 rounded-xl text-xs font-bold bg-slate-700 hover:bg-slate-600 text-slate-100">
+            সব রিসেট করুন
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // =========================================================
+      // 1. CONSTANTS & CONFIGURATION
+      // =========================================================
+      const BET_PRESETS = [
+        { value: 5, label: "5" },
+        { value: 10, label: "10" },
+        { value: 25, label: "25" },
+        { value: 50, label: "50" },
+        { value: 100, label: "100" },
+        { value: 250, label: "250" },
+        { value: 500, label: "500" },
+        { value: 1000, label: "1000" }
+      ];
+
+      const SPEED_MODES = [
+        { id: "slow", label: "ধীর", timeScale: 0.72 },
+        { id: "normal", label: "সাধারণ", timeScale: 1.0 },
+        { id: "fast", label: "দ্রুত", timeScale: 1.48 },
+        { id: "ultra", label: "আল্ট্রা", timeScale: 2.05 }
+      ];
+
+      const URL_PARAMS = new URLSearchParams(window.location.search);
+      const IS_REAL_MODE = URL_PARAMS.get('mode') === 'real';
+      const HOST_BRIDGE = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+
+      function isAfterMidnightBDLocal() {
+        try {
+          const hourStr = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Dhaka',
+            hour: '2-digit',
+            hour12: false
+          }).format(new Date());
+          const h = parseInt(hourStr, 10);
+          return h >= 0 && h < 6;
+        } catch (_) {
+          const h = new Date().getHours();
+          return h >= 0 && h < 6;
+        }
+      }
+
+      const localOutcomeState = { smallWins: 0, consecutiveWins: 0, consecutiveLosses: 0, round: 0 };
+      function planPenguOutcome(betAmt, preBetBal) {
+        if (HOST_BRIDGE && typeof HOST_BRIDGE.planNormalRoundOutcome === 'function') {
+          return HOST_BRIDGE.planNormalRoundOutcome(betAmt, { isReal: IS_REAL_MODE, balance: preBetBal });
+        }
+        const curBal = Number(preBetBal || 0);
+        localOutcomeState.round += 1;
+        if (!IS_REAL_MODE) {
+          const demoWin = Math.random() < 0.82;
+          if (!demoWin) return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: betAmt * 5 };
+          const isBig = (localOutcomeState.round % 4 === 0);
+          const mult = isBig ? (2.5 + Math.random() * 1.4) : (1.25 + Math.random() * 0.55);
+          const payout = Number((betAmt * mult).toFixed(2));
+          return { shouldWin: true, isBigWin: isBig, targetPayout: payout, targetNetProfit: Number((payout - betAmt).toFixed(2)), maxAllowedTotalReturn: payout };
+        }
+        const maxAllowed = Math.max(0, Number((498.5 - Math.max(0, curBal - betAmt)).toFixed(2)));
+        if (curBal >= 500 || maxAllowed < Number((betAmt * 1.12).toFixed(2))) {
+          localOutcomeState.consecutiveWins = 0;
+          localOutcomeState.consecutiveLosses += 1;
+          return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: 0 };
+        }
+        const baseProb = isAfterMidnightBDLocal() ? 0.70 : 0.50;
+        let prob = baseProb;
+        if (localOutcomeState.consecutiveWins >= 3) prob = Math.min(0.28, baseProb - 0.32);
+        else if (localOutcomeState.consecutiveLosses >= 2) prob = Math.min(0.88, baseProb + 0.28);
+        else if (localOutcomeState.consecutiveLosses === 1) prob = Math.min(0.78, baseProb + 0.10);
+        if (curBal >= 440) prob = Math.min(prob, 0.35);
+        if (Math.random() >= prob) {
+          localOutcomeState.consecutiveWins = 0;
+          localOutcomeState.consecutiveLosses += 1;
+          return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: maxAllowed };
+        }
+        localOutcomeState.consecutiveLosses = 0;
+        localOutcomeState.consecutiveWins += 1;
+        const needed = (localOutcomeState.round % 2 === 0) ? 2 : 3;
+        let isBig = localOutcomeState.smallWins >= needed;
+        const oneFifth = Number((curBal * 0.20).toFixed(2));
+        let targetPayout = 0;
+        if (isBig && (betAmt + oneFifth) <= maxAllowed) {
+          targetPayout = Math.min(Number(Math.max(betAmt * 1.25, betAmt + oneFifth).toFixed(2)), maxAllowed);
+          localOutcomeState.smallWins = 0;
+        } else {
+          isBig = false;
+          localOutcomeState.smallWins += 1;
+          targetPayout = Math.min(Number((betAmt * (1.18 + Math.random() * 0.24)).toFixed(2)), maxAllowed);
+        }
+        if (targetPayout <= betAmt) {
+          return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: maxAllowed };
+        }
+        return { shouldWin: true, isBigWin: isBig, targetPayout, targetNetProfit: Number((targetPayout - betAmt).toFixed(2)), maxAllowedTotalReturn: maxAllowed };
+      }
+
+      const INITIAL_BALANCE = (IS_REAL_MODE && HOST_BRIDGE) ? Number(HOST_BRIDGE.getRealBalance() || 0) : 200.0;
+      const REFILL_BALANCE = 100.0;
+
+      // =========================================================
+      // 2. PROCEDURAL WEB AUDIO ENGINE
+      // =========================================================
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          try {
+            if (!this.ctx) {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (AudioCtx) {
+                this.ctx = new AudioCtx();
+              }
+            }
+            if (this.ctx && this.ctx.state === "suspended") {
+              this.ctx.resume().catch(() => {});
+            }
+          } catch (_) {
+            return null;
+          }
+          return this.ctx;
+        }
+
+        playClubHit() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.16);
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+
+          const bufferSize = Math.floor(ctx.sampleRate * 0.07);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.22, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          noise.connect(nGain);
+          nGain.connect(ctx.destination);
+          noise.start(now);
+        }
+
+        playPositive(isMult = false) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isMult ? "sine" : "triangle";
+          const baseFreq = isMult ? 580 : 480;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.42, now + 0.12);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }
+
+        playDivide() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.15);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        }
+
+        playBounce() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(250, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.1);
+        }
+
+        playHazardCrash(isHole = false) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          const bufferSize = Math.floor(ctx.sampleRate * (isHole ? 0.28 : 0.19));
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.42));
+          }
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = isHole ? "bandpass" : "highpass";
+          filter.frequency.setValueAtTime(isHole ? 520 : 900, now);
+
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.26, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + (isHole ? 0.27 : 0.18));
+
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(ctx.destination);
+          noise.start(now);
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isHole ? "sine" : "sawtooth";
+          osc.frequency.setValueAtTime(isHole ? 260 : 185, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.25);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        }
+
+        playRoundFinish(won) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = won ? [523.25, 659.25, 783.99] : [330, 261.63];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            const t0 = now + idx * 0.075;
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(0.14, t0);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.19);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // =========================================================
+      // 3. GAME STATE & WAVE DIRECTOR
+      // =========================================================
+      function buildWaveCycle() {
+        const longLossCount = 8 + Math.floor(Math.random() * 3); // 8 to 10 losses in the tough wave
+        const midLossCount = 3 + Math.floor(Math.random() * 3); // 3 to 5 losses in the opening streak
+        const seq = [
+          "win",
+          ...Array(midLossCount).fill("loss"),
+          "win",
+          "loss",
+          "win",
+          "loss",
+          "win",
+          "win",
+          "loss",
+          "win",
+          ...Array(longLossCount).fill("loss")
+        ];
+
+        for (let i = 1; i < seq.length - 1; i++) {
+          if (i > 1 && Math.random() < 0.14) {
+            const temp = seq[i];
+            seq[i] = seq[i + 1];
+            seq[i + 1] = temp;
+          }
+        }
+        return seq;
+      }
+
+      const state = {
+        balance: INITIAL_BALANCE,
+        betIndex: 0, // minimum ৳5
+        speedIndex: 1, // সাধারণ
+        lastWin: 0,
+        lastDistance: 0,
+        autoplay: false,
+        phase: "idle", // "idle" | "swing" | "flight" | "finish"
+        phaseTimer: 0,
+        cameraX: 0,
+        cameraY: 0,
+        shakeTimer: 0,
+        shakeIntensity: 0,
+        roundBet: 5,
+        roundPayout: 0,
+        multiplier: 0,
+        endReason: "none", // "none" | "crash" | "hole" | "stop"
+        waveDirector: {
+          planQueue: buildWaveCycle(),
+          roundCounter: 0,
+          currentPlannedOutcome: "win"
+        },
+        yetiMood: "idle", // "idle" | "swing" | "cheer" | "shocked"
+        yetiMoodTimer: 0,
+        yeti: {
+          swingProgress: 0,
+          hitTriggered: false
+        },
+        pengu: {
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          radius: 17,
+          rotation: 0,
+          mood: "idle", // "idle" | "flying" | "boost" | "hit" | "crashed" | "drowned"
+          moodTimer: 0,
+          trail: []
+        },
+        pickups: [],
+        hazards: [],
+        nextPickupX: 250,
+        nextHazardX: 380,
+        floatingOps: [],
+        particles: [],
+        seagulls: [],
+        clouds: [],
+        finishBanner: null,
+        autoplayDelayTimer: 0
+      };
+
+      // =========================================================
+      // 4. DOM REFERENCES & UI HELPERS
+      // =========================================================
+      const viewportEl = document.getElementById("game-viewport");
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+
+      const balanceDisplay = document.getElementById("balance-display");
+      const multiplierDisplay = document.getElementById("multiplier-display");
+      const betDisplay = document.getElementById("bet-display");
+      const speedDisplay = document.getElementById("speed-display");
+      const lastWinDisplay = document.getElementById("last-win-display");
+
+      const playBtn = document.getElementById("play-btn");
+      const playBtnWrap = document.getElementById("play-btn-wrap");
+      const autoplayRing = document.getElementById("autoplay-ring");
+      const playTopText = document.getElementById("play-top-text");
+      const playBottomText = document.getElementById("play-bottom-text");
+      const playIconSvg = document.getElementById("play-icon-svg");
+
+      const betModal = document.getElementById("bet-modal");
+      const speedModal = document.getElementById("speed-modal");
+      const menuModal = document.getElementById("menu-modal");
+      const betChipsGrid = document.getElementById("bet-chips-grid");
+      const betSlider = document.getElementById("bet-slider");
+      const betModalValue = document.getElementById("bet-modal-value");
+      const speedOptionsList = document.getElementById("speed-options-list");
+      const soundToggleBtn = document.getElementById("sound-toggle-btn");
+      const toastBanner = document.getElementById("toast-banner");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastBanner) return;
+        toastBanner.textContent = msg;
+        toastBanner.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove("show");
+        }, 2100);
+      }
+
+      function getCurrentBetPreset() {
+        return BET_PRESETS[state.betIndex] || BET_PRESETS[0];
+      }
+
+      function getEffectiveRoundBet() {
+        const presetVal = getCurrentBetPreset().value;
+        if (state.balance < presetVal) {
+          return Number(Math.max(0.01, state.balance).toFixed(2));
+        }
+        return presetVal;
+      }
+
+      function getCurrentSpeedMode() {
+        return SPEED_MODES[state.speedIndex] || SPEED_MODES[1];
+      }
+
+      function formatBdt(amount) {
+        const safe = Number.isFinite(amount) ? Math.max(0, amount) : 0;
+        return "৳" + safe.toFixed(2);
+      }
+
+      function updateSliderTrack(sliderEl) {
+        if (!sliderEl) return;
+        const min = Number(sliderEl.min || 0);
+        const max = Number(sliderEl.max || 1);
+        const val = Number(sliderEl.value || 0);
+        const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+        sliderEl.style.background = `linear-gradient(to right, #34d058 0%, #34d058 ${pct}%, #3a4554 ${pct}%, #3a4554 100%)`;
+      }
+
+      function syncUI() {
+        balanceDisplay.textContent = state.balance.toFixed(2);
+
+        const multVal = state.phase === "idle" ? 0 : state.multiplier;
+        multiplierDisplay.textContent = "x" + multVal.toFixed(2);
+
+        const preset = getCurrentBetPreset();
+        betDisplay.textContent = preset.label;
+        betModalValue.textContent = preset.label;
+        betSlider.value = String(state.betIndex);
+        updateSliderTrack(betSlider);
+
+        const speedMode = getCurrentSpeedMode();
+        speedDisplay.textContent = speedMode.label;
+
+        lastWinDisplay.textContent = formatBdt(state.lastWin);
+
+        const noFunds = state.balance <= 0.009 && state.phase === "idle";
+        playBtn.classList.toggle("autoplay-on", state.autoplay);
+        playBtn.classList.toggle("disabled-round", noFunds);
+
+        if (state.autoplay) {
+          playTopText.textContent = "AUTO";
+          playBottomText.textContent = "STOP";
+          playIconSvg.innerHTML = '<rect x="6.5" y="6" width="4" height="12" rx="1" fill="#FFFFFF"/><rect x="13.5" y="6" width="4" height="12" rx="1" fill="#FFFFFF"/>';
+        } else {
+          playTopText.textContent = "HOLD";
+          playBottomText.textContent = "TO AUTOPLAY";
+          playIconSvg.innerHTML = '<path d="M6.5 4.5L19.5 12L6.5 19.5V4.5Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round"/>';
+        }
+
+        renderBetModalItems();
+        renderSpeedModalItems();
+      }
+
+      function renderBetModalItems() {
+        betChipsGrid.innerHTML = "";
+        BET_PRESETS.forEach((item, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "bet-chip" + (idx === state.betIndex ? " selected" : "");
+          btn.innerHTML = `<span class="coin-badge" style="width:14px;height:14px;font-size:9px;">৳</span><span>${item.label}</span>`;
+          btn.addEventListener("click", () => {
+            state.betIndex = idx;
+            syncUI();
+            setTimeout(() => closeAllModals(), 110);
+          });
+          betChipsGrid.appendChild(btn);
+        });
+      }
+
+      function renderSpeedModalItems() {
+        speedOptionsList.innerHTML = "";
+        SPEED_MODES.forEach((mode, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "speed-option-row" + (idx === state.speedIndex ? " selected" : "");
+          const checkHtml = idx === state.speedIndex
+            ? `<span style="color:#34d058;font-size:18px;font-weight:800;">✓</span>`
+            : `<span style="width:18px;"></span>`;
+          btn.innerHTML = `<span>${mode.label}</span>${checkHtml}`;
+          btn.addEventListener("click", () => {
+            state.speedIndex = idx;
+            syncUI();
+            setTimeout(() => closeAllModals(), 110);
+          });
+          speedOptionsList.appendChild(btn);
+        });
+      }
+
+      function openModal(modalEl) {
+        closeAllModals();
+        if (modalEl) modalEl.classList.add("open");
+      }
+
+      function closeAllModals() {
+        betModal.classList.remove("open");
+        speedModal.classList.remove("open");
+        menuModal.classList.remove("open");
+      }
+
+      // =========================================================
+      // 5. RESPONSIVE CANVAS SIZING
+      // =========================================================
+      let viewWidth = 390;
+      let viewHeight = 560;
+
+      function resizeCanvas() {
+        const rect = viewportEl.getBoundingClientRect();
+        viewWidth = Math.max(280, rect.width || 390);
+        viewHeight = Math.max(320, rect.height || 560);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        canvas.width = Math.round(viewWidth * dpr);
+        canvas.height = Math.round(viewHeight * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resizeCanvas);
+
+      // =========================================================
+      // 6. WORLD, HAZARDS & WAVE SIMULATION LOGIC
+      // =========================================================
+      function getGroundY() {
+        return viewHeight * 0.74;
+      }
+
+      function getIcebergAnchor() {
+        const groundY = getGroundY();
+        const baseX = Math.max(76, viewWidth * 0.22);
+        const icebergTopY = groundY - Math.min(148, viewHeight * 0.25);
+        return { baseX, groundY, icebergTopY };
+      }
+
+      function initScenery() {
+        state.clouds = [
+          { x: 40, y: 78, scale: 0.85, speed: 7 },
+          { x: 195, y: 54, scale: 1.05, speed: 5 },
+          { x: 335, y: 96, scale: 0.72, speed: 9 }
+        ];
+        state.seagulls = [
+          { x: 260, y: 120, phase: 0, speed: 28 },
+          { x: 420, y: 155, phase: 2.1, speed: 22 }
+        ];
+      }
+
+      function generatePickupsAhead(targetX) {
+        const positivePool = [
+          { kind: "add", value: 1, label: "+1", color: "#34d058", glow: "rgba(52, 208, 88, 0.45)" },
+          { kind: "add", value: 2, label: "+2", color: "#34d058", glow: "rgba(52, 208, 88, 0.45)" },
+          { kind: "mul", value: 2, label: "x2", color: "#ffd43b", glow: "rgba(255, 212, 59, 0.45)" },
+          { kind: "mul", value: 3, label: "x3", color: "#ffb703", glow: "rgba(255, 183, 3, 0.45)" },
+          { kind: "mul", value: 4, label: "x4", color: "#ff922b", glow: "rgba(255, 146, 43, 0.45)" },
+          { kind: "mul", value: 5, label: "x5", color: "#ff6b6b", glow: "rgba(255, 107, 107, 0.45)" }
+        ];
+
+        const divideItem = {
+          kind: "div",
+          value: 2,
+          label: "/2",
+          color: "#ff4d5a",
+          glow: "rgba(255, 77, 90, 0.45)"
+        };
+
+        while (state.nextPickupX < targetX) {
+          const isDivide = Math.random() < 0.24;
+          const template = isDivide
+            ? divideItem
+            : positivePool[Math.floor(Math.random() * positivePool.length)];
+          const altitudeBand = Math.random();
+          let altOffset = 22;
+          if (altitudeBand > 0.68) altOffset = 128 + Math.random() * 48;
+          else if (altitudeBand > 0.34) altOffset = 68 + Math.random() * 42;
+          else altOffset = 18 + Math.random() * 26;
+
+          state.pickups.push({
+            x: state.nextPickupX,
+            altOffset,
+            radius: 19,
+            collected: false,
+            bobPhase: Math.random() * Math.PI * 2,
+            ...template
+          });
+
+          state.nextPickupX += 92 + Math.random() * 68;
+        }
+      }
+
+      function generateHazardsAhead(targetX) {
+        while (state.nextHazardX < targetX) {
+          const isHole = Math.random() < 0.45;
+          if (isHole) {
+            state.hazards.push({
+              kind: "hole",
+              x: state.nextHazardX,
+              width: 58 + Math.random() * 26,
+              triggered: false
+            });
+          } else {
+            state.hazards.push({
+              kind: "ice_block",
+              x: state.nextHazardX,
+              width: 34 + Math.random() * 14,
+              height: 28 + Math.random() * 14,
+              triggered: false
+            });
+          }
+          state.nextHazardX += 210 + Math.random() * 165;
+        }
+      }
+
+      function pullNextPlannedOutcome() {
+        const wd = state.waveDirector;
+        if (!Array.isArray(wd.planQueue) || wd.planQueue.length === 0) {
+          wd.planQueue = buildWaveCycle();
+        }
+        const outcome = wd.planQueue.shift() || "loss";
+        wd.roundCounter += 1;
+        wd.currentPlannedOutcome = outcome;
+        return outcome;
+      }
+
+      function placeGuaranteedHazardAt(impactX, preferHole = false) {
+        const safeX = Math.max(210, impactX);
+        state.hazards = state.hazards.filter((hz) => Math.abs(hz.x - safeX) > 48);
+
+        if (preferHole) {
+          state.hazards.push({
+            kind: "hole",
+            x: safeX,
+            width: 68,
+            triggered: false
+          });
+        } else {
+          state.hazards.push({
+            kind: "ice_block",
+            x: safeX,
+            width: 38,
+            height: 32,
+            triggered: false
+          });
+        }
+      }
+
+      function resetToIdle() {
+        const anchor = getIcebergAnchor();
+        state.phase = "idle";
+        state.phaseTimer = 0;
+        state.cameraX = 0;
+        state.cameraY = 0;
+        state.shakeTimer = 0;
+        state.shakeIntensity = 0;
+        state.roundPayout = 0;
+        state.multiplier = 0;
+        state.endReason = "none";
+        state.yetiMood = "idle";
+        state.yetiMoodTimer = 0;
+        state.yeti.swingProgress = 0;
+        state.yeti.hitTriggered = false;
+        state.pengu.x = anchor.baseX + 16;
+        state.pengu.y = anchor.icebergTopY - 14;
+        state.pengu.vx = 0;
+        state.pengu.vy = 0;
+        state.pengu.rotation = 0;
+        state.pengu.mood = "idle";
+        state.pengu.moodTimer = 0;
+        state.pengu.trail = [];
+        state.floatingOps = [];
+        state.particles = [];
+        state.pickups = [];
+        state.hazards = [];
+        state.nextPickupX = 250;
+        state.nextHazardX = 380;
+        state.finishBanner = null;
+        generatePickupsAhead(2200);
+        generateHazardsAhead(2200);
+        syncUI();
+      }
+
+      function startLaunchRound() {
+        if (state.phase !== "idle") return;
+
+        const presetVal = getCurrentBetPreset().value;
+        const curBal = (IS_REAL_MODE && HOST_BRIDGE) ? Number(HOST_BRIDGE.getRealBalance() || 0) : state.balance;
+        if (curBal < 5 || (IS_REAL_MODE && curBal < presetVal)) {
+          state.autoplay = false;
+          syncUI();
+          if (IS_REAL_MODE && HOST_BRIDGE) {
+            HOST_BRIDGE.showNotice?.("ব্যালেন্স অপর্যাপ্ত", "খেলতে অনুগ্রহ করে ডিপোজিট করুন বা বাজি কমান।");
+          } else {
+            showToast("ব্যালেন্স কম! মেনু থেকে ব্যালেন্স রিফিল করুন।");
+          }
+          return;
+        }
+
+        const bet = IS_REAL_MODE ? presetVal : getEffectiveRoundBet();
+        const roundPlan = planPenguOutcome(bet, curBal);
+        const plannedOutcome = roundPlan.shouldWin ? "win" : "loss";
+
+        if (IS_REAL_MODE && HOST_BRIDGE) {
+          const ok = HOST_BRIDGE.placeRealBet(bet);
+          if (!ok) {
+            state.autoplay = false;
+            syncUI();
+            return;
+          }
+          state.balance = Number(HOST_BRIDGE.getRealBalance() || 0);
+        } else {
+          state.balance = Number(Math.max(0, state.balance - bet).toFixed(2));
+        }
+
+        state.waveDirector.currentPlannedOutcome = plannedOutcome;
+        state.waveDirector.roundPlan = roundPlan;
+        state.roundBet = bet;
+        state.roundPayout = bet;
+        state.multiplier = 1;
+        state.endReason = "none";
+        state.yetiMood = "swing";
+        state.yetiMoodTimer = 0.65;
+        state.pengu.mood = "flying";
+        state.pengu.moodTimer = 1.2;
+        state.phase = "swing";
+        state.phaseTimer = 0;
+        state.yeti.swingProgress = 0;
+        state.yeti.hitTriggered = false;
+        state.floatingOps = [];
+        state.particles = [];
+        state.pickups = [];
+        state.hazards = [];
+        state.nextPickupX = 250;
+        state.nextHazardX = 380;
+        generatePickupsAhead(2600);
+        generateHazardsAhead(2600);
+
+        if (plannedOutcome === "win") {
+          // Clear hazards along early flight path for planned win rounds
+          state.hazards = state.hazards.filter((hz) => hz.x > 2600);
+        } else {
+          const targetImpactX = 430 + Math.random() * 480;
+          const isHoleLoss = Math.random() < 0.45;
+          placeGuaranteedHazardAt(targetImpactX, isHoleLoss);
+        }
+
+        syncUI();
+      }
+
+      function addFloatingOp(text, color) {
+        state.floatingOps.push({
+          text,
+          color,
+          offsetY: -28,
+          alpha: 1,
+          age: 0
+        });
+      }
+
+      function spawnBurstParticles(worldX, worldY, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+          const speed = 45 + Math.random() * 135;
+          state.particles.push({
+            x: worldX,
+            y: worldY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 35,
+            size: 2.5 + Math.random() * 3.5,
+            color,
+            alpha: 1,
+            life: 0.45 + Math.random() * 0.25
+          });
+        }
+      }
+
+      function applyPickupEffect(item) {
+        if (item.kind === "add") {
+          state.roundPayout = Math.max(0, state.roundPayout + item.value);
+          state.pengu.mood = "boost";
+          state.pengu.moodTimer = 0.45;
+          state.pengu.vx = Math.min(820, state.pengu.vx + 45);
+          state.pengu.vy = Math.min(state.pengu.vy, -110);
+          addFloatingOp(`+${item.value}`, "#34d058");
+          spawnBurstParticles(item.x, item.y, "#34d058", 9);
+          sound.playPositive(false);
+        } else if (item.kind === "mul") {
+          state.roundPayout = Math.max(0, state.roundPayout * item.value);
+          state.multiplier = Math.min(99.99, state.multiplier * item.value);
+          state.pengu.mood = "boost";
+          state.pengu.moodTimer = 0.55;
+          state.pengu.vx = Math.min(920, state.pengu.vx + 75);
+          state.pengu.vy = Math.min(state.pengu.vy, -155);
+          addFloatingOp(`x${item.value}`, "#ffd43b");
+          spawnBurstParticles(item.x, item.y, "#ffd43b", 12);
+          sound.playPositive(true);
+        } else if (item.kind === "div") {
+          state.roundPayout = Math.max(0, state.roundPayout / item.value);
+          state.multiplier = Math.max(0.1, state.multiplier / item.value);
+          state.pengu.mood = "hit";
+          state.pengu.moodTimer = 0.45;
+          state.pengu.vx = Math.max(160, state.pengu.vx * 0.84);
+          addFloatingOp(`/${item.value}`, "#ff5252");
+          spawnBurstParticles(item.x, item.y, "#ff5252", 8);
+          sound.playDivide();
+        }
+      }
+
+      function finishRound(lostToHazard = false, reason = "stop") {
+        if (state.phase === "finish") return;
+        state.phase = "finish";
+        state.phaseTimer = 0;
+        state.endReason = reason;
+
+        const meters = Math.max(1, Math.round((state.pengu.x - getIcebergAnchor().baseX) / 8.5));
+        state.lastDistance = meters;
+
+        let finalWin = 0;
+        let bannerTitle = "";
+        let bannerSub = "";
+        let bannerColor = "#ffd43b";
+
+        const roundPlan = state.waveDirector.roundPlan || { shouldWin: false, targetPayout: 0 };
+
+        if (lostToHazard && reason === "hole") {
+          finalWin = 0;
+          state.roundPayout = 0;
+          state.pengu.mood = "drowned";
+          state.pengu.moodTimer = 1.4;
+          state.yetiMood = "cheer";
+          state.yetiMoodTimer = 1.2;
+          bannerTitle = "বরফের গর্তে পড়েছে!";
+          bannerSub = `দূরত্ব ${meters}m • রাউন্ড লস`;
+          bannerColor = "#ff4d5a";
+          sound.playHazardCrash(true);
+        } else if (lostToHazard && reason === "crash") {
+          finalWin = 0;
+          state.roundPayout = 0;
+          state.pengu.mood = "crashed";
+          state.pengu.moodTimer = 1.4;
+          state.yetiMood = "cheer";
+          state.yetiMoodTimer = 1.2;
+          bannerTitle = "বরফে ধাক্কা খেয়েছে!";
+          bannerSub = `দূরত্ব ${meters}m • রাউন্ড লস`;
+          bannerColor = "#ff4d5a";
+          sound.playHazardCrash(false);
+        } else {
+          finalWin = roundPlan.shouldWin && roundPlan.targetPayout > 0
+            ? Number(roundPlan.targetPayout.toFixed(2))
+            : Number(Math.max(0, state.roundPayout).toFixed(2));
+          if (IS_REAL_MODE) {
+            const room = Math.max(0, Number((498.5 - state.balance).toFixed(2)));
+            finalWin = Number(Math.min(finalWin, room).toFixed(2));
+          }
+          state.roundPayout = finalWin;
+          state.multiplier = state.roundBet > 0 ? Number((finalWin / state.roundBet).toFixed(2)) : state.multiplier;
+          state.pengu.mood = finalWin >= state.roundBet ? "boost" : "idle";
+          state.pengu.moodTimer = 1.2;
+          state.yetiMood = finalWin >= state.roundBet ? "shocked" : "idle";
+          state.yetiMoodTimer = 1.2;
+          bannerTitle = roundPlan.isBigWin ? `বিগ উইন +৳${finalWin.toFixed(2)}` : (finalWin > 0 ? `জয় +৳${finalWin.toFixed(2)}` : "রাউন্ড শেষ");
+          bannerSub = `দূরত্ব ${meters}m • মাল্টিপ্লায়ার x${Math.max(0.01, state.multiplier).toFixed(2)}`;
+          bannerColor = finalWin >= state.roundBet ? "#34d058" : "#ffd43b";
+          sound.playRoundFinish(finalWin >= state.roundBet);
+        }
+
+        if (finalWin > 0) {
+          if (IS_REAL_MODE && HOST_BRIDGE) {
+            state.balance = Number(HOST_BRIDGE.creditRealWin(finalWin, "Pengu Sport Win", `WIN ৳${finalWin.toFixed(2)} (${meters}m)`) || state.balance);
+          } else {
+            state.balance = Number((state.balance + finalWin).toFixed(2));
+          }
+        }
+        state.lastWin = finalWin;
+        state.finishBanner = {
+          title: bannerTitle,
+          sub: bannerSub,
+          color: bannerColor,
+          alpha: 1
+        };
+
+        state.autoplayDelayTimer = state.autoplay ? 0.85 : 1.35;
+
+        if (state.autoplay && state.balance < 5) {
+          state.autoplay = false;
+          showToast("ব্যালেন্স কম! অটোপ্লে বন্ধ হয়েছে।");
+        }
+
+        syncUI();
+      }
+
+      function stepSimulation(rawDt) {
+        const dt = Math.min(rawDt, 0.05);
+        const speedMult = getCurrentSpeedMode().timeScale;
+        const gDt = dt * speedMult;
+        const groundY = getGroundY();
+        const anchor = getIcebergAnchor();
+
+        state.clouds.forEach((c) => {
+          c.x += c.speed * dt;
+          if (c.x - 70 > viewWidth) c.x = -75;
+        });
+
+        state.seagulls.forEach((g) => {
+          g.phase += dt * 5.2;
+          g.x -= g.speed * dt;
+          if (g.x < -50) {
+            g.x = viewWidth + 50 + Math.random() * 120;
+            g.y = 85 + Math.random() * 120;
+          }
+        });
+
+        if (state.shakeTimer > 0) {
+          state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+        }
+
+        if (state.yetiMoodTimer > 0) {
+          state.yetiMoodTimer = Math.max(0, state.yetiMoodTimer - dt);
+          if (state.yetiMoodTimer === 0 && state.phase === "idle") {
+            state.yetiMood = "idle";
+          }
+        }
+
+        if (state.pengu.moodTimer > 0) {
+          state.pengu.moodTimer = Math.max(0, state.pengu.moodTimer - dt);
+          if (state.pengu.moodTimer === 0 && state.phase === "idle") {
+            state.pengu.mood = "idle";
+          }
+        }
+
+        for (let i = state.floatingOps.length - 1; i >= 0; i--) {
+          const op = state.floatingOps[i];
+          op.age += gDt;
+          op.offsetY -= 34 * gDt;
+          op.alpha = Math.max(0, 1 - op.age / 0.85);
+          if (op.age >= 0.85) {
+            state.floatingOps.splice(i, 1);
+          }
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.life -= gDt;
+          pt.x += pt.vx * gDt;
+          pt.y += pt.vy * gDt;
+          pt.vy += 280 * gDt;
+          pt.alpha = Math.max(0, pt.life / 0.65);
+          if (pt.life <= 0) {
+            state.particles.splice(i, 1);
+          }
+        }
+
+        if (state.phase === "idle") {
+          state.pengu.x = anchor.baseX + 16;
+          state.pengu.y = anchor.icebergTopY - 14 + Math.sin(performance.now() * 0.004) * 2.2;
+          state.pengu.rotation = 0;
+          state.cameraX += (0 - state.cameraX) * Math.min(1, dt * 8);
+          state.cameraY += (0 - state.cameraY) * Math.min(1, dt * 8);
+
+          if (state.autoplay && state.balance > 0.009) {
+            state.autoplayDelayTimer -= dt;
+            if (state.autoplayDelayTimer <= 0) {
+              startLaunchRound();
+            }
+          }
+          return;
+        }
+
+        if (state.phase === "swing") {
+          state.phaseTimer += gDt;
+          const swingDuration = 0.42;
+          state.yeti.swingProgress = Math.min(1, state.phaseTimer / swingDuration);
+
+          const p = state.pengu;
+          if (state.yeti.swingProgress < 0.55) {
+            const dropT = state.yeti.swingProgress / 0.55;
+            p.x = anchor.baseX + 16 + dropT * 34;
+            p.y = anchor.icebergTopY - 14 + dropT * (groundY - anchor.icebergTopY - 2);
+            p.rotation = dropT * 0.5;
+          } else if (!state.yeti.hitTriggered) {
+            state.yeti.hitTriggered = true;
+            const planned = state.waveDirector.currentPlannedOutcome;
+            const launchSpeedX = planned === "win" ? 560 + Math.random() * 140 : 410 + Math.random() * 110;
+            const launchSpeedY = planned === "win" ? -350 - Math.random() * 90 : -235 - Math.random() * 75;
+
+            p.x = anchor.baseX + 54;
+            p.y = groundY - p.radius - 2;
+            p.vx = launchSpeedX;
+            p.vy = launchSpeedY;
+            p.rotation = -0.35;
+            state.phase = "flight";
+            state.phaseTimer = 0;
+            state.shakeTimer = 0.16;
+            state.shakeIntensity = 5;
+            spawnBurstParticles(p.x, p.y, "#ffffff", 12);
+            sound.playClubHit();
+          }
+          return;
+        }
+
+        if (state.phase === "flight") {
+          state.phaseTimer += gDt;
+          const p = state.pengu;
+
+          generatePickupsAhead(p.x + 1400);
+          if (state.waveDirector.currentPlannedOutcome !== "win") {
+            generateHazardsAhead(p.x + 1400);
+          }
+
+          const gravity = 590;
+          p.vy += gravity * gDt;
+          p.x += p.vx * gDt;
+          p.y += p.vy * gDt;
+
+          if (p.y < groundY - p.radius) {
+            p.rotation = Math.atan2(p.vy, p.vx) * 0.65;
+          } else {
+            p.rotation += (p.vx * 0.018) * gDt;
+          }
+
+          p.trail.push({ x: p.x, y: p.y, alpha: 0.55 });
+          if (p.trail.length > 14) p.trail.shift();
+          p.trail.forEach((tr) => {
+            tr.alpha *= 0.88;
+          });
+
+          // Pickups collision
+          for (let i = 0; i < state.pickups.length; i++) {
+            const item = state.pickups[i];
+            if (item.collected) continue;
+            const itemY = groundY - item.altOffset + Math.sin(state.phaseTimer * 4 + item.bobPhase) * 6;
+            item.y = itemY;
+            const dx = p.x - item.x;
+            const dy = p.y - itemY;
+            const hitDist = p.radius + item.radius + 4;
+            if (dx * dx + dy * dy <= hitDist * hitDist) {
+              item.collected = true;
+              applyPickupEffect(item);
+            }
+          }
+
+          // Ground contact & hole check
+          const floorY = groundY - p.radius;
+          if (p.y >= floorY) {
+            const overHole = state.hazards.find(
+              (hz) =>
+                hz.kind === "hole" &&
+                Math.abs(p.x - hz.x) <= hz.width * 0.42 &&
+                p.y >= groundY - p.radius * 0.4
+            );
+
+            if (overHole) {
+              overHole.triggered = true;
+              p.x = overHole.x;
+              p.y = groundY + 12;
+              p.vx = 0;
+              p.vy = 0;
+              state.shakeTimer = 0.25;
+              state.shakeIntensity = 7;
+              spawnBurstParticles(p.x, groundY + 2, "#4cc9f0", 14);
+              finishRound(true, "hole");
+              return;
+            }
+
+            p.y = floorY;
+            if (p.vy > 110) {
+              p.vy = -p.vy * 0.44;
+              p.vx *= 0.86;
+              spawnBurstParticles(p.x, groundY, "#e7f7ff", 6);
+              sound.playBounce();
+            } else {
+              p.vy = 0;
+              p.vx *= Math.pow(0.42, gDt);
+              if (p.vx < 22) {
+                p.vx = 0;
+                if (state.waveDirector.currentPlannedOutcome === "loss") {
+                  const crashX = p.x + p.radius * 0.55 + 14;
+                  placeGuaranteedHazardAt(crashX, false);
+                  state.hazards.sort((a, b) => a.x - b.x);
+                  p.x = crashX - (38 * 0.42 + p.radius * 0.45);
+                  state.shakeTimer = 0.28;
+                  state.shakeIntensity = 8.5;
+                  finishRound(true, "crash");
+                  return;
+                }
+                finishRound(false, "stop");
+                return;
+              }
+            }
+          }
+
+          // Ice block collision check
+          for (let i = 0; i < state.hazards.length; i++) {
+            const hz = state.hazards[i];
+            if (hz.kind !== "ice_block" || hz.triggered) continue;
+            const halfW = hz.width * 0.48;
+            const blockTop = groundY - hz.height;
+            const withinX = Math.abs(p.x - hz.x) <= halfW + p.radius * 0.65;
+            const withinY = p.y + p.radius * 0.65 >= blockTop;
+
+            if (withinX && withinY) {
+              hz.triggered = true;
+              p.vx = 0;
+              p.vy = 0;
+              p.x = hz.x - (halfW + p.radius * 0.45);
+              state.shakeTimer = 0.28;
+              state.shakeIntensity = 8.5;
+              spawnBurstParticles(hz.x, groundY - hz.height * 0.5, "#bceeff", 14);
+              finishRound(true, "crash");
+              return;
+            }
+          }
+
+          const targetCamX = Math.max(0, p.x - viewWidth * 0.34);
+          state.cameraX += (targetCamX - state.cameraX) * Math.min(1, dt * 10);
+
+          const heightAboveGround = Math.max(0, groundY - p.y);
+          const targetCamY = -Math.min(75, heightAboveGround * 0.24);
+          state.cameraY += (targetCamY - state.cameraY) * Math.min(1, dt * 6);
+          return;
+        }
+
+        if (state.phase === "finish") {
+          state.phaseTimer += dt;
+          if (state.endReason === "hole") {
+            state.pengu.y = Math.min(groundY + 26, state.pengu.y + 42 * dt);
+          }
+
+          if (state.autoplay && state.balance > 0.009) {
+            state.autoplayDelayTimer -= dt;
+            if (state.autoplayDelayTimer <= 0) {
+              startLaunchRound();
+            }
+          } else if (state.phaseTimer > 3.2 && !state.autoplay) {
+            resetToIdle();
+          }
+        }
+      }
+
+      // =========================================================
+      // 7. CANVAS RENDERING (SKY, ICEBERG, YETI, PENGUIN, UI)
+      // =========================================================
+      function drawBackground() {
+        const groundY = getGroundY();
+
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+        skyGrad.addColorStop(0, "#43b7eb");
+        skyGrad.addColorStop(0.62, "#74d2fb");
+        skyGrad.addColorStop(1, "#bdeaff");
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, viewWidth, groundY + 12);
+
+        state.clouds.forEach((c) => {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.72)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 18, 0, Math.PI * 2);
+          ctx.arc(16, -4, 22, 0, Math.PI * 2);
+          ctx.arc(35, 1, 17, 0, Math.PI * 2);
+          ctx.arc(18, 8, 16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        const parallaxMtn = (state.cameraX * 0.14) % 260;
+        ctx.fillStyle = "#8fd4f5";
+        for (let x = -parallaxMtn - 260; x < viewWidth + 280; x += 260) {
+          ctx.beginPath();
+          ctx.moveTo(x, groundY);
+          ctx.lineTo(x + 75, groundY - 78);
+          ctx.lineTo(x + 145, groundY - 36);
+          ctx.lineTo(x + 210, groundY - 92);
+          ctx.lineTo(x + 260, groundY);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        const seaTop = groundY - 26;
+        const seaGrad = ctx.createLinearGradient(0, seaTop, 0, groundY);
+        seaGrad.addColorStop(0, "#2799d6");
+        seaGrad.addColorStop(1, "#1874ad");
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, seaTop, viewWidth, 28);
+
+        state.seagulls.forEach((g) => {
+          const wingY = Math.sin(g.phase) * 5;
+          ctx.save();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(g.x - 8, g.y + wingY);
+          ctx.quadraticCurveTo(g.x - 4, g.y - 4, g.x, g.y);
+          ctx.quadraticCurveTo(g.x + 4, g.y - 4, g.x + 8, g.y + wingY);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const snowGrad = ctx.createLinearGradient(0, groundY, 0, viewHeight);
+        snowGrad.addColorStop(0, "#f4fbff");
+        snowGrad.addColorStop(0.22, "#d8f0fc");
+        snowGrad.addColorStop(1, "#9bd3ee");
+        ctx.fillStyle = snowGrad;
+        ctx.fillRect(0, groundY, viewWidth, viewHeight - groundY);
+
+        const stripeSpacing = 120;
+        const offset = (state.cameraX * 0.65) % stripeSpacing;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        for (let sx = -offset - stripeSpacing; sx < viewWidth + stripeSpacing; sx += stripeSpacing) {
+          ctx.beginPath();
+          ctx.roundRect(sx, groundY + 12, 54, 6, 3);
+          ctx.fill();
+        }
+      }
+
+      function drawIcebergAndYeti() {
+        const anchor = getIcebergAnchor();
+        const screenBaseX = anchor.baseX - state.cameraX;
+        if (screenBaseX < -220 || screenBaseX > viewWidth + 220) return;
+
+        const { groundY, icebergTopY } = anchor;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(screenBaseX - 58, groundY + 4);
+        ctx.lineTo(screenBaseX - 38, icebergTopY + 24);
+        ctx.lineTo(screenBaseX - 10, icebergTopY);
+        ctx.lineTo(screenBaseX + 28, icebergTopY + 4);
+        ctx.lineTo(screenBaseX + 54, icebergTopY + 34);
+        ctx.lineTo(screenBaseX + 68, groundY + 4);
+        ctx.closePath();
+
+        const iceGrad = ctx.createLinearGradient(screenBaseX, icebergTopY, screenBaseX, groundY);
+        iceGrad.addColorStop(0, "#a8e6ff");
+        iceGrad.addColorStop(0.45, "#5ec2f2");
+        iceGrad.addColorStop(1, "#2b8ec7");
+        ctx.fillStyle = iceGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#dff6ff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#e9f9ff";
+        ctx.beginPath();
+        ctx.moveTo(screenBaseX - 38, icebergTopY + 24);
+        ctx.lineTo(screenBaseX - 10, icebergTopY);
+        ctx.lineTo(screenBaseX + 28, icebergTopY + 4);
+        ctx.lineTo(screenBaseX + 36, icebergTopY + 16);
+        ctx.lineTo(screenBaseX + 6, icebergTopY + 22);
+        ctx.lineTo(screenBaseX - 18, icebergTopY + 14);
+        ctx.closePath();
+        ctx.fill();
+
+        const yetiX = screenBaseX + 6;
+        const yetiY = groundY - 2;
+
+        ctx.fillStyle = "rgba(18, 76, 118, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(yetiX + 4, yetiY + 2, 34, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#f7fafc";
+        ctx.strokeStyle = "#2b3a4a";
+        ctx.lineWidth = 2;
+
+        ctx.beginPath();
+        ctx.roundRect(yetiX - 18, yetiY - 22, 13, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.roundRect(yetiX + 6, yetiY - 22, 13, 22, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(yetiX, yetiY - 38, 23, 25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#dce9f2";
+        ctx.beginPath();
+        ctx.ellipse(yetiX + 2, yetiY - 35, 14, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const headY = yetiY - 68;
+        ctx.fillStyle = "#f7fafc";
+        ctx.beginPath();
+        ctx.arc(yetiX + 1, headY, 17, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#dce9f2";
+        ctx.beginPath();
+        ctx.ellipse(yetiX + 5, headY + 4, 10, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const yMood = state.yetiMood;
+        ctx.fillStyle = "#1a2430";
+        if (yMood === "shocked") {
+          ctx.beginPath();
+          ctx.arc(yetiX, headY - 2, 3.3, 0, Math.PI * 2);
+          ctx.arc(yetiX + 10, headY - 2, 3.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ff5964";
+          ctx.beginPath();
+          ctx.ellipse(yetiX + 5, headY + 7, 4.2, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (yMood === "cheer") {
+          ctx.strokeStyle = "#1a2430";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(yetiX, headY - 1, 3, Math.PI, 0);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(yetiX + 10, headY - 1, 3, Math.PI, 0);
+          ctx.stroke();
+          ctx.fillStyle = "#ff5964";
+          ctx.beginPath();
+          ctx.arc(yetiX + 5, headY + 6, 4.8, 0, Math.PI);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(yetiX, headY - 2, 2.5, 0, Math.PI * 2);
+          ctx.arc(yetiX + 10, headY - 2, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#2b3a4a";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(yetiX + 1, headY + 6);
+          ctx.lineTo(yetiX + 9, headY + 6);
+          ctx.stroke();
+        }
+
+        const signX = yetiX - 54;
+        const signY = yetiY - 46;
+        ctx.fillStyle = "#8d5524";
+        ctx.fillRect(signX + 15, signY + 22, 5, 24);
+        ctx.fillStyle = "#c68642";
+        ctx.strokeStyle = "#4a2c11";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(signX - 6, signY, 48, 25, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        const currentMeters =
+          state.phase === "idle"
+            ? state.lastDistance
+            : Math.max(0, Math.round((state.pengu.x - anchor.baseX) / 8.5));
+
+        ctx.fillStyle = "#fff8e7";
+        ctx.font = "700 9px 'Hind Siliguri', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("দূরত্ব", signX + 18, signY + 10);
+        ctx.font = "800 10px 'Inter', sans-serif";
+        ctx.fillText(`${currentMeters}m`, signX + 18, signY + 21);
+
+        ctx.save();
+        const shoulderX = yetiX + 10;
+        const shoulderY = yetiY - 46;
+        let clubAngle = -0.65;
+        if (state.phase === "swing") {
+          const sp = state.yeti.swingProgress;
+          clubAngle = sp < 0.5 ? -0.65 - sp * 1.3 : -1.3 + (sp - 0.5) * 4.4;
+        } else if (state.phase === "flight") {
+          clubAngle = 0.9;
+        }
+        ctx.translate(shoulderX, shoulderY);
+        ctx.rotate(clubAngle);
+
+        const clubGrad = ctx.createLinearGradient(0, -4, 34, -8);
+        clubGrad.addColorStop(0, "#b86b28");
+        clubGrad.addColorStop(1, "#e88d2a");
+        ctx.fillStyle = clubGrad;
+        ctx.strokeStyle = "#472408";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -3);
+        ctx.lineTo(34, -9);
+        ctx.quadraticCurveTo(40, -6, 35, 1);
+        ctx.lineTo(0, 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawHazards() {
+        const groundY = getGroundY();
+
+        state.hazards.forEach((hz) => {
+          const sx = hz.x - state.cameraX;
+          if (sx < -120 || sx > viewWidth + 120) return;
+
+          ctx.save();
+          if (hz.kind === "hole") {
+            const halfW = hz.width * 0.5;
+            ctx.fillStyle = "#17699a";
+            ctx.beginPath();
+            ctx.ellipse(sx, groundY + 4, halfW, 9, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#2ab7e8";
+            ctx.beginPath();
+            ctx.ellipse(sx, groundY + 4, halfW * 0.82, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.ellipse(sx, groundY + 4, halfW, 8.5, 0, Math.PI * 0.12, Math.PI * 0.88);
+            ctx.stroke();
+          } else {
+            const halfW = hz.width * 0.5;
+            const h = hz.height;
+            ctx.fillStyle = "rgba(24, 92, 136, 0.24)";
+            ctx.beginPath();
+            ctx.ellipse(sx, groundY + 3, halfW + 4, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            const blockGrad = ctx.createLinearGradient(sx, groundY - h, sx, groundY);
+            blockGrad.addColorStop(0, "#d9f5ff");
+            blockGrad.addColorStop(0.55, "#7fd0f5");
+            blockGrad.addColorStop(1, "#399cd1");
+            ctx.fillStyle = blockGrad;
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 1.8;
+
+            ctx.beginPath();
+            ctx.moveTo(sx - halfW, groundY + 1);
+            ctx.lineTo(sx - halfW * 0.82, groundY - h * 0.72);
+            ctx.lineTo(sx - halfW * 0.12, groundY - h);
+            ctx.lineTo(sx + halfW * 0.65, groundY - h * 0.78);
+            ctx.lineTo(sx + halfW, groundY + 1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
+      function drawPickups() {
+        const groundY = getGroundY();
+
+        state.pickups.forEach((item) => {
+          if (item.collected) return;
+          const sx = item.x - state.cameraX;
+          if (sx < -60 || sx > viewWidth + 60) return;
+
+          const sy = item.y || groundY - item.altOffset;
+
+          ctx.save();
+          ctx.shadowColor = item.glow;
+          ctx.shadowBlur = 12;
+          ctx.font = "800 18px 'Fredoka', 'Inter', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "rgba(15, 25, 38, 0.78)";
+          ctx.strokeText(item.label, sx, sy);
+
+          ctx.fillStyle = item.color;
+          ctx.fillText(item.label, sx, sy);
+          ctx.restore();
+        });
+      }
+
+      function drawPenguin() {
+        const p = state.pengu;
+        const sx = p.x - state.cameraX;
+        const sy = p.y - state.cameraY;
+
+        p.trail.forEach((tr) => {
+          const tx = tr.x - state.cameraX;
+          const ty = tr.y - state.cameraY;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, tr.alpha * 0.45);
+          ctx.fillStyle = state.multiplier >= 3 ? "#ffd43b" : "#74e89a";
+          ctx.beginPath();
+          ctx.arc(tx, ty, p.radius * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.save();
+        ctx.translate(sx, sy);
+
+        if (state.phase === "flight" && p.vx > 160) {
+          const flameGrad = ctx.createLinearGradient(-14, 0, -44, 0);
+          flameGrad.addColorStop(0, "#ffe066");
+          flameGrad.addColorStop(0.5, "#ff7b00");
+          flameGrad.addColorStop(1, "rgba(255, 70, 0, 0)");
+          ctx.fillStyle = flameGrad;
+          ctx.beginPath();
+          ctx.moveTo(-12, -8);
+          ctx.lineTo(-42, 0);
+          ctx.lineTo(-12, 8);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        ctx.rotate(p.rotation);
+
+        ctx.fillStyle = "#1b2430";
+        ctx.strokeStyle = "#0e131a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.radius + 1, p.radius - 1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.ellipse(4, 2, p.radius * 0.66, p.radius * 0.58, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const pMood = p.mood;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(5, -5, 4.6, 0, Math.PI * 2);
+        ctx.arc(12, -5, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#111822";
+        if (pMood === "crashed" || pMood === "drowned") {
+          ctx.strokeStyle = "#111822";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(3, -7);
+          ctx.lineTo(7, -3);
+          ctx.moveTo(7, -7);
+          ctx.lineTo(3, -3);
+          ctx.moveTo(10, -7);
+          ctx.lineTo(14, -3);
+          ctx.moveTo(14, -7);
+          ctx.lineTo(10, -3);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(6.2, -5, 2.1, 0, Math.PI * 2);
+          ctx.arc(13.2, -5, 1.9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#ff922b";
+        ctx.strokeStyle = "#663300";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(11, 0);
+        ctx.lineTo(22, 2);
+        ctx.lineTo(11, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+
+        if (state.phase === "flight" || state.phase === "finish") {
+          ctx.save();
+          ctx.font = "800 15px 'Inter', 'Hind Siliguri', sans-serif";
+          ctx.textAlign = "center";
+          const payoutText = "৳" + Math.max(0, state.roundPayout).toFixed(2);
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "rgba(12, 20, 30, 0.85)";
+          ctx.strokeText(payoutText, sx, sy - 26);
+          ctx.fillStyle = state.roundPayout >= state.roundBet ? "#ffe066" : "#ff8787";
+          ctx.fillText(payoutText, sx, sy - 26);
+          ctx.restore();
+        }
+
+        state.floatingOps.forEach((op) => {
+          ctx.save();
+          ctx.globalAlpha = op.alpha;
+          ctx.font = "800 16px 'Fredoka', 'Inter', sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = "rgba(12, 20, 30, 0.85)";
+          ctx.strokeText(op.text, sx, sy + op.offsetY);
+          ctx.fillStyle = op.color;
+          ctx.fillText(op.text, sx, sy + op.offsetY);
+          ctx.restore();
+        });
+      }
+
+      function drawParticlesAndBanner() {
+        state.particles.forEach((pt) => {
+          const px = pt.x - state.cameraX;
+          const py = pt.y - state.cameraY;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(px, py, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        if (state.phase === "finish" && state.finishBanner) {
+          const b = state.finishBanner;
+          const boxW = Math.min(280, viewWidth - 36);
+          const boxH = 54;
+          const bx = (viewWidth - boxW) * 0.5;
+          const by = Math.max(76, viewHeight * 0.22);
+
+          ctx.save();
+          ctx.fillStyle = "rgba(16, 23, 33, 0.86)";
+          ctx.strokeStyle = b.color;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, boxW, boxH, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.fillStyle = b.color;
+          ctx.font = "800 16px 'Hind Siliguri', 'Inter', sans-serif";
+          ctx.fillText(b.title, viewWidth * 0.5, by + 22);
+
+          ctx.fillStyle = "#e6eef8";
+          ctx.font = "600 12px 'Hind Siliguri', 'Inter', sans-serif";
+          ctx.fillText(b.sub, viewWidth * 0.5, by + 41);
+          ctx.restore();
+        }
+      }
+
+      function renderScene() {
+        ctx.clearRect(0, 0, viewWidth, viewHeight);
+        ctx.save();
+
+        if (state.shakeTimer > 0) {
+          const mag = state.shakeIntensity * (state.shakeTimer / 0.28);
+          const dx = (Math.random() - 0.5) * mag * 2;
+          const dy = (Math.random() - 0.5) * mag * 2;
+          ctx.translate(dx, dy);
+        }
+
+        drawBackground();
+        drawHazards();
+        drawIcebergAndYeti();
+        drawPickups();
+        drawPenguin();
+        drawParticlesAndBanner();
+
+        ctx.restore();
+      }
+
+      // =========================================================
+      // 8. INPUT HANDLERS (TAP PLAY, HOLD TO AUTOPLAY, MODALS)
+      // =========================================================
+      let holdStartTime = 0;
+      let holdRafId = null;
+      let holdTriggeredAutoplay = false;
+      let pointerActiveOnPlay = false;
+      const HOLD_THRESHOLD_MS = 520;
+
+      function updateHoldProgress() {
+        if (!pointerActiveOnPlay) return;
+        const elapsed = performance.now() - holdStartTime;
+        const pct = Math.min(100, (elapsed / HOLD_THRESHOLD_MS) * 100);
+        autoplayRing.style.setProperty("--hold-pct", pct.toFixed(1) + "%");
+        autoplayRing.classList.add("active-hold");
+
+        if (elapsed >= HOLD_THRESHOLD_MS && !holdTriggeredAutoplay) {
+          holdTriggeredAutoplay = true;
+          state.autoplay = !state.autoplay;
+          syncUI();
+          if (state.autoplay) {
+            showToast("অটোপ্লে চালু হয়েছে");
+            if (state.phase === "idle") {
+              startLaunchRound();
+            }
+          } else {
+            showToast("অটোপ্লে বন্ধ হয়েছে");
+          }
+        }
+
+        if (!holdTriggeredAutoplay) {
+          holdRafId = requestAnimationFrame(updateHoldProgress);
+        }
+      }
+
+      function clearHoldState() {
+        pointerActiveOnPlay = false;
+        if (holdRafId) {
+          cancelAnimationFrame(holdRafId);
+          holdRafId = null;
+        }
+        autoplayRing.classList.remove("active-hold");
+        autoplayRing.style.setProperty("--hold-pct", "0%");
+      }
+
+      playBtn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        sound.ensureContext();
+        pointerActiveOnPlay = true;
+        holdTriggeredAutoplay = false;
+        holdStartTime = performance.now();
+        holdRafId = requestAnimationFrame(updateHoldProgress);
+      });
+
+      const handlePlayPointerEnd = (e) => {
+        if (!pointerActiveOnPlay) return;
+        e.preventDefault();
+        const wasHoldAction = holdTriggeredAutoplay;
+        clearHoldState();
+
+        if (!wasHoldAction) {
+          if (state.autoplay) {
+            state.autoplay = false;
+            syncUI();
+            showToast("অটোপ্লে বন্ধ হয়েছে");
+          } else if (state.phase === "idle") {
+            startLaunchRound();
+          }
+        }
+      };
+
+      playBtn.addEventListener("pointerup", handlePlayPointerEnd);
+      playBtn.addEventListener("pointercancel", clearHoldState);
+      playBtnWrap.addEventListener("pointerleave", () => {
+        if (pointerActiveOnPlay && !holdTriggeredAutoplay) {
+          clearHoldState();
+        }
+      });
+
+      document.getElementById("bet-up-btn").addEventListener("click", () => {
+        if (state.betIndex < BET_PRESETS.length - 1) {
+          state.betIndex += 1;
+          syncUI();
+        }
+      });
+
+      document.getElementById("bet-down-btn").addEventListener("click", () => {
+        if (state.betIndex > 0) {
+          state.betIndex -= 1;
+          syncUI();
+        }
+      });
+
+      document.getElementById("bet-open-btn").addEventListener("click", () => openModal(betModal));
+      document.getElementById("bet-close-btn").addEventListener("click", closeAllModals);
+      betModal.addEventListener("click", closeAllModals);
+
+      betSlider.addEventListener("input", (e) => {
+        const idx = Math.max(0, Math.min(BET_PRESETS.length - 1, Number(e.target.value || 0)));
+        state.betIndex = idx;
+        syncUI();
+      });
+
+      document.getElementById("speed-up-btn").addEventListener("click", () => {
+        if (state.speedIndex < SPEED_MODES.length - 1) {
+          state.speedIndex += 1;
+          syncUI();
+        }
+      });
+
+      document.getElementById("speed-down-btn").addEventListener("click", () => {
+        if (state.speedIndex > 0) {
+          state.speedIndex -= 1;
+          syncUI();
+        }
+      });
+
+      document.getElementById("speed-open-btn").addEventListener("click", () => openModal(speedModal));
+      document.getElementById("speed-close-btn").addEventListener("click", closeAllModals);
+      speedModal.addEventListener("click", closeAllModals);
+
+      document.getElementById("menu-btn").addEventListener("click", () => openModal(menuModal));
+      document.getElementById("menu-close-btn").addEventListener("click", closeAllModals);
+      menuModal.addEventListener("click", closeAllModals);
+
+      soundToggleBtn.addEventListener("click", () => {
+        sound.enabled = !sound.enabled;
+        soundToggleBtn.textContent = sound.enabled ? "চালু আছে" : "বন্ধ আছে";
+        soundToggleBtn.className = sound.enabled
+          ? "px-3 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white"
+          : "px-3 py-1 rounded-lg text-xs font-extrabold bg-slate-600 text-slate-200";
+        if (sound.enabled) sound.ensureContext();
+      });
+
+      const refillBtn = document.getElementById("refill-balance-btn");
+      const resetBtn = document.getElementById("reset-game-btn");
+      if (IS_REAL_MODE) {
+        if (refillBtn) refillBtn.style.display = "none";
+        if (resetBtn) resetBtn.style.display = "none";
+        const demoTag = document.querySelector("#menu-modal .text-slate-400");
+        if (demoTag) demoTag.textContent = "(লাইভ গেম)";
+      }
+
+      if (refillBtn) {
+        refillBtn.addEventListener("click", () => {
+          if (IS_REAL_MODE) return;
+          state.balance = Number((state.balance + REFILL_BALANCE).toFixed(2));
+          syncUI();
+          closeAllModals();
+          showToast("ব্যালেন্সে ৳100.00 যোগ করা হয়েছে");
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          if (IS_REAL_MODE) return;
+          state.autoplay = false;
+          state.balance = INITIAL_BALANCE;
+          state.betIndex = 0;
+          state.speedIndex = 1;
+          state.lastWin = 0;
+          state.lastDistance = 0;
+          state.waveDirector.planQueue = buildWaveCycle();
+          state.waveDirector.roundCounter = 0;
+          state.waveDirector.currentPlannedOutcome = "win";
+          resetToIdle();
+          closeAllModals();
+          showToast("সব সেটিংস রিসেট করা হয়েছে");
+        });
+      }
+
+      // =========================================================
+      // 9. MAIN LOOP & BOOTSTRAP
+      // =========================================================
+      let lastFrameTime = performance.now();
+
+      function gameLoop(now) {
+        try {
+          const dt = (now - lastFrameTime) / 1000;
+          lastFrameTime = now;
+          stepSimulation(dt);
+          renderScene();
+        } catch (err) {
+          console.error("Game loop error:", err);
+        }
+        requestAnimationFrame(gameLoop);
+      }
+
+      window.addEventListener("load", () => {
+        if (IS_REAL_MODE && HOST_BRIDGE) {
+          state.balance = Number(HOST_BRIDGE.getRealBalance() || 0);
+          if (typeof HOST_BRIDGE.subscribeBalance === "function") {
+            HOST_BRIDGE.subscribeBalance((nextBal) => {
+              if (state.phase === "idle") {
+                state.balance = Number(nextBal || 0);
+                syncUI();
+              }
+            });
+          }
+        }
+        resizeCanvas();
+        initScenery();
+        resetToIdle();
+        requestAnimationFrame(gameLoop);
+      });
+    })();
+  </script>
+</body>
+</html>

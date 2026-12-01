@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SKY BALLOON — Neel Akash Aviator Crash Game</title>
+  <style>
+    /* ==========================================================================
+       1. NEEL AKASH (VIBRANT BLUE SKY) DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --sky-top: #0284c7;
+      --sky-mid: #38bdf8;
+      --sky-bottom: #bae6fd;
+      --panel-bg: rgba(12, 26, 46, 0.94);
+      --card-bg: rgba(20, 41, 71, 0.92);
+      --card-border: rgba(125, 211, 252, 0.25);
+      --text-white: #ffffff;
+      --text-muted: #cbd5e1;
+      --btn-green: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      --btn-green-shadow: rgba(22, 163, 74, 0.45);
+      --btn-cashout: linear-gradient(180deg, #fbbf24 0%, #f59e0b 55%, #d97706 100%);
+      --btn-cashout-shadow: rgba(245, 158, 11, 0.55);
+      --btn-cancel: linear-gradient(180deg, #f43f5e 0%, #e11d48 100%);
+      --btn-cancel-shadow: rgba(225, 29, 72, 0.45);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #071324;
+      color: var(--text-white);
+      font-family: var(--font-sans);
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Mobile-First Non-Scrolling 100dvh App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 500px;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--sky-top);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ==========================================================================
+       2. TOP HEADER BAR & RECENT MULTIPLIERS STRIP
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: rgba(9, 22, 40, 0.88);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      border: 1.5px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.5);
+    }
+
+    .brand-title {
+      font-weight: 900;
+      font-size: 14px;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .balance-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 35, 62, 0.95);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+
+    .refill-btn {
+      background: #facc15;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(250, 204, 21, 0.4);
+    }
+
+    .refill-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(15, 35, 62, 0.95);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Recent Multipliers History Strip */
+    .history-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      background: rgba(9, 22, 40, 0.72);
+      backdrop-filter: blur(4px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+      z-index: 15;
+    }
+
+    .history-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .history-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .chip-low {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .chip-mid {
+      background: rgba(168, 85, 247, 0.25);
+      color: #e9d5ff;
+      border: 1px solid rgba(192, 132, 252, 0.5);
+    }
+
+    .chip-high {
+      background: rgba(244, 63, 94, 0.28);
+      color: #fda4af;
+      border: 1px solid rgba(251, 113, 133, 0.55);
+    }
+
+    /* ==========================================================================
+       3. NEEL AKASH SKY CANVAS & WHITE MULTIPLIER HUD
+       ========================================================================== */
+    .sky-arena {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 175px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #0284c7 0%, #38bdf8 58%, #bae6fd 100%);
+    }
+
+    canvas#gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Centered Crisp WHITE Live Multiplier */
+    .hud-center {
+      position: absolute;
+      top: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+      width: 92%;
+      text-align: center;
+    }
+
+    .altitude-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      background: rgba(7, 25, 48, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      padding: 2px 10px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      backdrop-filter: blur(4px);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Crisp White Live Multiplier Text */
+    .multiplier-display {
+      font-family: var(--font-mono);
+      font-size: clamp(46px, 13vw, 66px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -1.5px;
+      color: #ffffff;
+      text-shadow:
+        0 3px 12px rgba(3, 25, 54, 0.65),
+        0 1px 3px rgba(0, 0, 0, 0.75);
+      transition: transform 0.08s ease-out, color 0.15s ease;
+    }
+
+    .multiplier-display.crashed {
+      color: #ff2a55;
+      text-shadow:
+        0 4px 18px rgba(159, 18, 57, 0.8),
+        0 2px 4px rgba(0, 0, 0, 0.85);
+      animation: shakeHard 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .crash-banner {
+      margin-top: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.9);
+      border: 1.5px solid #fecdd3;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      box-shadow: 0 4px 16px rgba(225, 29, 72, 0.55);
+      display: none;
+    }
+
+    .crash-banner.visible {
+      display: inline-block;
+      animation: popIn 0.22s ease-out;
+    }
+
+    /* 5-Second Countdown Overlay */
+    .waiting-overlay {
+      position: absolute;
+      top: 44%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 78%;
+      max-width: 280px;
+      background: rgba(9, 24, 46, 0.84);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 14px;
+      padding: 10px 14px;
+      text-align: center;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(2, 24, 54, 0.45);
+      z-index: 12;
+      display: none;
+    }
+
+    .waiting-overlay.visible {
+      display: block;
+      animation: popIn 0.2s ease-out;
+    }
+
+    .waiting-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #22c55e, #4ade80, #facc15);
+      border-radius: 999px;
+      transition: width 0.05s linear;
+    }
+
+    /* Floating Cashout Toast Stack */
+    .toast-container {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 18;
+      pointer-events: none;
+      width: 85%;
+      max-width: 290px;
+    }
+
+    .win-toast {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.96), rgba(21, 128, 61, 0.98));
+      border: 1.5px solid #86efac;
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 8px 22px rgba(22, 163, 74, 0.5);
+      text-align: center;
+      animation: toastFloat 2.3s forwards ease-out;
+    }
+
+    /* ==========================================================================
+       4. DUAL BET CONTROL PANEL (BET 1 & BET 2 SIDE-BY-SIDE / COMPACT)
+       ========================================================================== */
+    .dual-control-panel {
+      background: var(--panel-bg);
+      border-top: 1.5px solid rgba(125, 211, 252, 0.3);
+      padding: 8px 8px 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .bet-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .bet-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      color: #7dd3fc;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    /* Auto Cashout Mini Toggle */
+    .auto-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 9.5px;
+    }
+
+    .auto-mini-input {
+      width: 40px;
+      background: rgba(9, 22, 40, 0.8);
+      border: 1px solid rgba(125, 211, 252, 0.25);
+      border-radius: 5px;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-align: center;
+      padding: 1px 2px;
+      outline: none;
+    }
+
+    .auto-mini-input:disabled {
+      opacity: 0.4;
+    }
+
+    .mini-switch {
+      position: relative;
+      display: inline-block;
+      width: 24px;
+      height: 14px;
+    }
+
+    .mini-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .mini-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #1e293b;
+      transition: 0.2s;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .mini-slider:before {
+      position: absolute;
+      content: "";
+      height: 8px;
+      width: 8px;
+      left: 2px;
+      bottom: 2px;
+      background-color: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+
+    input:checked + .mini-slider {
+      background-color: #16a34a;
+      border-color: #4ade80;
+    }
+
+    input:checked + .mini-slider:before {
+      transform: translateX(10px);
+      background-color: #ffffff;
+    }
+
+    /* Stepper Row (- Amount +) */
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(8, 19, 36, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      border-radius: 8px;
+      padding: 3px 4px;
+    }
+
+    .step-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: none;
+      background: rgba(56, 189, 248, 0.18);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .step-btn:active {
+      background: rgba(56, 189, 248, 0.4);
+      transform: scale(0.92);
+    }
+
+    .bet-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 800;
+      text-align: center;
+      outline: none;
+      min-width: 0;
+    }
+
+    /* 4 Quick Presets Grid */
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3px;
+    }
+
+    .preset-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 5px;
+      padding: 4px 0;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn:active {
+      background: rgba(56, 189, 248, 0.3);
+      color: #ffffff;
+    }
+
+    /* Primary Dynamic Bet / Live Cash-Out Button */
+    .bet-action-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 10px;
+      border: none;
+      font-family: var(--font-sans);
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .bet-action-btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-title {
+      font-size: 13px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .btn-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0.95;
+    }
+
+    /* State 1: Ready to Bet (Vibrant Green) */
+    .state-bet {
+      background: var(--btn-green);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--btn-green-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* State 2: Queued / Waiting (Crimson Cancel) */
+    .state-cancel {
+      background: var(--btn-cancel);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--btn-cancel-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    /* State 3: LIVE CASH OUT during Flight (Bright Gold/Orange) */
+    .state-cashout {
+      background: var(--btn-cashout);
+      color: #1e1b08;
+      border: 1.5px solid #fef08a;
+      box-shadow: 0 0 18px var(--btn-cashout-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+      animation: pulseCashout 0.85s infinite alternate;
+    }
+
+    @keyframes pulseCashout {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.02); }
+    }
+
+    @keyframes shakeHard {
+      10%, 90% { transform: translate3d(-2px, 0, 0); }
+      20%, 80% { transform: translate3d(4px, 0, 0); }
+      30%, 50%, 70% { transform: translate3d(-5px, 0, 0); }
+      40%, 60% { transform: translate3d(5px, 0, 0); }
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes toastFloat {
+      0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+      15% { opacity: 1; transform: translateY(0) scale(1); }
+      80% { opacity: 1; transform: translateY(-6px) scale(1); }
+      100% { opacity: 0; transform: translateY(-16px) scale(0.96); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER BAR -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon">🎈</div>
+        <div class="brand-title">SKY BALLOON</div>
+      </div>
+      <div class="top-actions">
+        <div class="balance-pill">
+          <span>🪙</span>
+          <span id="balanceText">10,000.00</span>
+          <button id="refillBtn" class="refill-btn" type="button" title="Add 10,000 Demo Coins">+10K</button>
+        </div>
+        <button id="soundToggleBtn" class="icon-btn" type="button" aria-label="Toggle Sound">🔊</button>
+      </div>
+    </header>
+
+    <!-- RECENT MULTIPLIERS HISTORY -->
+    <div id="historyBar" class="history-bar"></div>
+
+    <!-- NEEL AKASH SKY CANVAS ARENA -->
+    <main class="sky-arena" id="skyArena">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Centered Crisp WHITE Live Multiplier HUD -->
+      <div class="hud-center">
+        <div id="altitudePill" class="altitude-pill">ALTITUDE: 0m • READY FOR TAKEOFF</div>
+        <div id="multiplierDisplay" class="multiplier-display">1.00x</div>
+        <div id="crashBanner" class="crash-banner">PUNCTURED! @ 1.00x</div>
+      </div>
+
+      <!-- 5-Second Waiting Countdown Overlay -->
+      <div id="waitingOverlay" class="waiting-overlay">
+        <div class="waiting-title">NEXT FLIGHT IN <span id="countdownText">5.0s</span></div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Floating Win Toasts -->
+      <div id="toastContainer" class="toast-container"></div>
+    </main>
+
+    <!-- DUAL BET CONTROL PANEL (BET 1 & BET 2) -->
+    <section class="dual-control-panel">
+      <!-- BET BOX 1 -->
+      <div class="bet-box" id="betBox0">
+        <div class="bet-box-header">
+          <span>BET 1</span>
+          <div class="auto-wrap">
+            <span>AUTO</span>
+            <input id="autoInput0" class="auto-mini-input" type="number" min="1.10" max="1000" step="0.10" value="2.00" disabled />
+            <label class="mini-switch">
+              <input id="autoToggle0" type="checkbox" />
+              <span class="mini-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="stepper-row">
+          <button class="step-btn" data-slot="0" data-dir="-1" type="button">−</button>
+          <input id="betInput0" class="bet-input" type="number" min="10" max="100000" step="10" value="100" />
+          <button class="step-btn" data-slot="0" data-dir="1" type="button">+</button>
+        </div>
+
+        <div class="presets-grid">
+          <button class="preset-btn" data-slot="0" data-val="100" type="button">100</button>
+          <button class="preset-btn" data-slot="0" data-val="500" type="button">500</button>
+          <button class="preset-btn" data-slot="0" data-val="1000" type="button">1000</button>
+          <button class="preset-btn" data-slot="0" data-val="5000" type="button">5000</button>
+        </div>
+
+        <button id="actionBtn0" class="bet-action-btn state-bet" type="button">
+          <span class="btn-title" id="btnTitle0">BET</span>
+          <span class="btn-sub" id="btnSub0">100.00 BDT</span>
+        </button>
+      </div>
+
+      <!-- BET BOX 2 -->
+      <div class="bet-box" id="betBox1">
+        <div class="bet-box-header">
+          <span>BET 2</span>
+          <div class="auto-wrap">
+            <span>AUTO</span>
+            <input id="autoInput1" class="auto-mini-input" type="number" min="1.10" max="1000" step="0.10" value="3.00" disabled />
+            <label class="mini-switch">
+              <input id="autoToggle1" type="checkbox" />
+              <span class="mini-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="stepper-row">
+          <button class="step-btn" data-slot="1" data-dir="-1" type="button">−</button>
+          <input id="betInput1" class="bet-input" type="number" min="10" max="100000" step="10" value="200" />
+          <button class="step-btn" data-slot="1" data-dir="1" type="button">+</button>
+        </div>
+
+        <div class="presets-grid">
+          <button class="preset-btn" data-slot="1" data-val="100" type="button">100</button>
+          <button class="preset-btn" data-slot="1" data-val="500" type="button">500</button>
+          <button class="preset-btn" data-slot="1" data-val="1000" type="button">1000</button>
+          <button class="preset-btn" data-slot="1" data-val="5000" type="button">5000</button>
+        </div>
+
+        <button id="actionBtn1" class="bet-action-btn state-bet" type="button">
+          <span class="btn-title" id="btnTitle1">BET</span>
+          <span class="btn-sub" id="btnSub1">200.00 BDT</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * SKY BALLOON — NEEL AKASH AVIATOR CRASH GAME
+     * Self-contained 60fps Canvas + Web Audio API + Dual Independent Bet Slots
+     * ============================================================================
+     */
+    (() => {
+      'use strict';
+
+      /* --------------------------------------------------------------------------
+         1. WEB AUDIO SYNTHESIZER (Pop, Falling Whistle, Cash-out Chime, Burner)
+         -------------------------------------------------------------------------- */
+      class SoundFX {
+        constructor() {
+          this.enabled = true;
+          this.ctx = null;
+          this.ascendOsc = null;
+          this.ascendGain = null;
+        }
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        toggle() {
+          this.enabled = !this.enabled;
+          if (!this.enabled) this.stopAscendTone();
+          return this.enabled;
+        }
+
+        playClick() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.045);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.05);
+        }
+
+        startAscendTone() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          this.stopAscendTone();
+
+          const now = this.ctx.currentTime;
+          this.ascendOsc = this.ctx.createOscillator();
+          this.ascendGain = this.ctx.createGain();
+          this.ascendOsc.type = 'sine';
+          this.ascendOsc.frequency.setValueAtTime(140, now);
+
+          this.ascendGain.gain.setValueAtTime(0.001, now);
+          this.ascendGain.gain.linearRampToValueAtTime(0.04, now + 0.25);
+
+          this.ascendOsc.connect(this.ascendGain);
+          this.ascendGain.connect(this.ctx.destination);
+          this.ascendOsc.start(now);
+        }
+
+        updateAscendTone(mult) {
+          if (!this.enabled || !this.ctx || !this.ascendOsc) return;
+          const freq = Math.min(140 + (mult - 1) * 48, 780);
+          this.ascendOsc.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.07);
+        }
+
+        stopAscendTone() {
+          if (this.ascendOsc) {
+            try {
+              this.ascendOsc.stop();
+              this.ascendOsc.disconnect();
+            } catch (_) {}
+            this.ascendOsc = null;
+          }
+          if (this.ascendGain) {
+            try {
+              this.ascendGain.disconnect();
+            } catch (_) {}
+            this.ascendGain = null;
+          }
+        }
+
+        playCashoutChime() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const freqs = [659.25, 830.61, 987.77, 1318.51]; // E5, G#5, B5, E6
+          freqs.forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + i * 0.05;
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.18, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.36);
+          });
+        }
+
+        playPunctureAndFall() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+
+          // 1. Crisp Balloon Pop Noise Burst
+          const len = Math.floor(this.ctx.sampleRate * 0.28);
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (this.ctx.sampleRate * 0.035));
+          }
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buf;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1100, now);
+
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.6, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+          noise.connect(filter);
+          filter.connect(nGain);
+          nGain.connect(this.ctx.destination);
+          noise.start(now);
+
+          // 2. Deflating / Falling Whistle Sound
+          const whistle = this.ctx.createOscillator();
+          const wGain = this.ctx.createGain();
+          whistle.type = 'sine';
+          whistle.frequency.setValueAtTime(760, now + 0.06);
+          whistle.frequency.exponentialRampToValueAtTime(165, now + 0.95);
+
+          wGain.gain.setValueAtTime(0.001, now + 0.06);
+          wGain.gain.linearRampToValueAtTime(0.14, now + 0.14);
+          wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.96);
+
+          whistle.connect(wGain);
+          wGain.connect(this.ctx.destination);
+          whistle.start(now + 0.06);
+          whistle.stop(now + 0.98);
+        }
+      }
+
+      const sound = new SoundFX();
+
+      /* --------------------------------------------------------------------------
+         2. GAME STATE & DUAL BET SLOTS
+         -------------------------------------------------------------------------- */
+      const spgSearch = new URLSearchParams(window.location.search);
+      const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+      const isRealMode = spgSearch.get('mode') === 'real' && !!spgBridge;
+
+      const STORAGE_KEY = 'sky_balloon_neel_akash_bal_v1';
+      const DEFAULT_BALANCE = 10000.0;
+      const WAITING_MS = 5000;
+
+      const state = {
+        balance: loadBalance(),
+        phase: 'WAITING', // 'WAITING' | 'FLYING' | 'CRASHED'
+        phaseStart: performance.now(),
+        multiplier: 1.0,
+        crashPoint: 2.0,
+        altitudeMeters: 0,
+
+        // Two completely independent bet slots (Bet 1 & Bet 2)
+        slots: [
+          { activeBet: 0, queuedBet: 0, cashedOut: false },
+          { activeBet: 0, queuedBet: 0, cashedOut: false }
+        ],
+
+        history: (spgBridge && typeof spgBridge.generateCrashHistory === 'function')
+          ? spgBridge.generateCrashHistory(20, isRealMode)
+          : Array.from({ length: 20 }, () => generateCrashPoint()),
+
+        // Sky & Crash Visual Entities
+        clouds: [],
+        birds: [],
+        sunRaysAngle: 0,
+        particles: [],
+        punctureStrike: null,
+        fallingBalloon: null,
+        screenShake: 0
+      };
+
+      function loadBalance() {
+        if (isRealMode) {
+          return Number(spgBridge.getRealBalance()) || 0;
+        }
+        try {
+          const val = localStorage.getItem(STORAGE_KEY);
+          if (val !== null && !isNaN(parseFloat(val))) {
+            return Math.max(0, parseFloat(val));
+          }
+        } catch (_) {}
+        return DEFAULT_BALANCE;
+      }
+
+      function saveBalance() {
+        if (isRealMode) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, state.balance.toFixed(2));
+        } catch (_) {}
+      }
+
+      /* --------------------------------------------------------------------------
+         3. DOM REFERENCES
+         -------------------------------------------------------------------------- */
+      const el = {
+        balanceText: document.getElementById('balanceText'),
+        refillBtn: document.getElementById('refillBtn'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        historyBar: document.getElementById('historyBar'),
+        skyArena: document.getElementById('skyArena'),
+        canvas: document.getElementById('gameCanvas'),
+        altitudePill: document.getElementById('altitudePill'),
+        multiplierDisplay: document.getElementById('multiplierDisplay'),
+        crashBanner: document.getElementById('crashBanner'),
+        waitingOverlay: document.getElementById('waitingOverlay'),
+        countdownText: document.getElementById('countdownText'),
+        progressFill: document.getElementById('progressFill'),
+        toastContainer: document.getElementById('toastContainer'),
+
+        slotUI: [0, 1].map((idx) => ({
+          betInput: document.getElementById(`betInput${idx}`),
+          autoInput: document.getElementById(`autoInput${idx}`),
+          autoToggle: document.getElementById(`autoToggle${idx}`),
+          actionBtn: document.getElementById(`actionBtn${idx}`),
+          btnTitle: document.getElementById(`btnTitle${idx}`),
+          btnSub: document.getElementById(`btnSub${idx}`)
+        }))
+      };
+
+      const ctx = el.canvas.getContext('2d');
+      let cw = 0;
+      let ch = 0;
+
+      /* --------------------------------------------------------------------------
+         4. CANVAS RESIZING & SKY ENTITIES
+         -------------------------------------------------------------------------- */
+      function resizeCanvas() {
+        const rect = el.skyArena.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        cw = rect.width;
+        ch = rect.height;
+        el.canvas.width = Math.floor(cw * dpr);
+        el.canvas.height = Math.floor(ch * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (state.clouds.length === 0) initSkyEntities();
+      }
+
+      function initSkyEntities() {
+        state.clouds = [];
+        for (let i = 0; i < 9; i++) {
+          state.clouds.push({
+            x: Math.random() * 480,
+            y: Math.random() * 520,
+            scale: Math.random() * 0.65 + 0.55,
+            speedY: Math.random() * 0.65 + 0.45,
+            driftX: (Math.random() - 0.5) * 14,
+            opacity: Math.random() * 0.35 + 0.55
+          });
+        }
+
+        state.birds = [];
+        for (let i = 0; i < 4; i++) {
+          state.birds.push({
+            x: Math.random() * 480,
+            y: Math.random() * 360,
+            vx: (Math.random() > 0.5 ? 1 : -1) * (Math.random() * 24 + 18),
+            wing: Math.random() * Math.PI * 2,
+            size: Math.random() * 3.5 + 5.5
+          });
+        }
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      /* --------------------------------------------------------------------------
+         5. CRASH MULTIPLIER GENERATOR
+         -------------------------------------------------------------------------- */
+      function generateCrashPoint() {
+        if (spgBridge && typeof spgBridge.generateCrashPoint === 'function') {
+          return Math.max(1.0, Math.round(Number(spgBridge.generateCrashPoint(isRealMode) || 1.0) * 100) / 100);
+        }
+        if (!isRealMode) {
+          const r = Math.random();
+          if (r < 0.08) return Math.round((1.05 + Math.random() * 0.35) * 100) / 100;
+          if (r < 0.18) return Math.round((1.45 + Math.random() * 0.55) * 100) / 100;
+          if (r < 0.56) return Math.round((2.10 + Math.random() * 2.40) * 100) / 100;
+          if (r < 0.84) return Math.round((4.50 + Math.random() * 5.50) * 100) / 100;
+          return Math.round((10.00 + Math.random() * 14.00) * 100) / 100;
+        }
+        const r = Math.random();
+        if (r < 0.12) return Math.round((1.00 + Math.random() * 0.07) * 100) / 100;
+        if (r < 0.50) return Math.round((1.08 + Math.random() * 0.37) * 100) / 100;
+        if (r < 0.74) return Math.round((1.46 + Math.random() * 0.64) * 100) / 100;
+        if (r < 0.91) return Math.round((2.11 + Math.random() * 2.39) * 100) / 100;
+        if (r < 0.98) return Math.round((4.51 + Math.random() * 6.49) * 100) / 100;
+        return Math.round((11.01 + Math.random() * 14.00) * 100) / 100;
+      }
+
+      /* --------------------------------------------------------------------------
+         6. UI HELPERS & DUAL BUTTON STATE RENDERER
+         -------------------------------------------------------------------------- */
+      function formatMoney(num) {
+        return num.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function getSlotBetInput(idx) {
+        let v = parseFloat(el.slotUI[idx].betInput.value);
+        if (isNaN(v) || v < 10) v = 10;
+        if (v > 100000) v = 100000;
+        return Math.round(v * 100) / 100;
+      }
+
+      function getSlotAutoTarget(idx) {
+        let v = parseFloat(el.slotUI[idx].autoInput.value);
+        if (isNaN(v) || v < 1.05) v = 1.05;
+        return Math.round(v * 100) / 100;
+      }
+
+      function renderBalance() {
+        el.balanceText.textContent = formatMoney(state.balance);
+      }
+
+      function renderHistory() {
+        el.historyBar.innerHTML = '';
+        state.history.slice(0, 15).forEach((m) => {
+          const span = document.createElement('span');
+          span.className = 'history-chip ' + (m < 2 ? 'chip-low' : m < 10 ? 'chip-mid' : 'chip-high');
+          span.textContent = m.toFixed(2) + 'x';
+          el.historyBar.appendChild(span);
+        });
+      }
+
+      function showWinToast(slotIdx, winAmt, mult) {
+        const div = document.createElement('div');
+        div.className = 'win-toast';
+        div.innerHTML = `BET ${slotIdx + 1} CASHED OUT @ ${mult.toFixed(2)}x<br><span style="font-size:15px;color:#fef08a;">+${formatMoney(winAmt)} BDT</span>`;
+        el.toastContainer.appendChild(div);
+        setTimeout(() => {
+          div.remove();
+        }, 2350);
+      }
+
+      function updateSlotButton(idx) {
+        const slot = state.slots[idx];
+        const ui = el.slotUI[idx];
+        const inputAmt = getSlotBetInput(idx);
+
+        ui.actionBtn.className = 'bet-action-btn';
+
+        // 1. Match is FLYING and this slot has an active uncashed bet -> LIVE CASH OUT!
+        if (state.phase === 'FLYING' && slot.activeBet > 0 && !slot.cashedOut) {
+          const livePayout = slot.activeBet * state.multiplier;
+          ui.actionBtn.classList.add('state-cashout');
+          ui.btnTitle.textContent = `CASH OUT ${formatMoney(livePayout)}`;
+          ui.btnSub.textContent = `@ ${state.multiplier.toFixed(2)}x`;
+          return;
+        }
+
+        // 2. Slot has a queued bet waiting for the next round -> CANCEL
+        if (slot.queuedBet > 0) {
+          ui.actionBtn.classList.add('state-cancel');
+          ui.btnTitle.textContent = 'CANCEL';
+          ui.btnSub.textContent = state.phase === 'WAITING'
+            ? `${formatMoney(slot.queuedBet)} BDT`
+            : 'WAITING NEXT ROUND';
+          return;
+        }
+
+        // 3. Otherwise -> BET (or BET FOR NEXT ROUND during flight/crash)
+        ui.actionBtn.classList.add('state-bet');
+        if (state.phase === 'WAITING') {
+          ui.btnTitle.textContent = 'BET';
+          ui.btnSub.textContent = `${formatMoney(inputAmt)} BDT`;
+        } else {
+          ui.btnTitle.textContent = 'BET NEXT ROUND';
+          ui.btnSub.textContent = `${formatMoney(inputAmt)} BDT`;
+        }
+      }
+
+      function updateAllSlotButtons() {
+        updateSlotButton(0);
+        updateSlotButton(1);
+      }
+
+      /* --------------------------------------------------------------------------
+         7. ROUND LIFECYCLE & CASH-OUT EXECUTION
+         -------------------------------------------------------------------------- */
+      function enterWaitingPhase() {
+        state.phase = 'WAITING';
+        state.phaseStart = performance.now();
+        state.multiplier = 1.0;
+        state.altitudeMeters = 0;
+        state.punctureStrike = null;
+        state.fallingBalloon = null;
+        state.particles = [];
+
+        state.slots.forEach((s) => {
+          s.activeBet = 0;
+          s.cashedOut = false;
+        });
+
+        el.multiplierDisplay.classList.remove('crashed');
+        el.multiplierDisplay.textContent = '1.00x';
+        el.crashBanner.classList.remove('visible');
+        el.waitingOverlay.classList.add('visible');
+        el.altitudePill.textContent = 'ALTITUDE: 0m • READY FOR TAKEOFF';
+
+        updateAllSlotButtons();
+      }
+
+      function startFlyingPhase() {
+        state.phase = 'FLYING';
+        state.phaseStart = performance.now();
+        state.multiplier = 1.0;
+        state.crashPoint = generateCrashPoint();
+
+        // Promote queued bets into live active bets
+        state.slots.forEach((s) => {
+          if (s.queuedBet > 0) {
+            s.activeBet = s.queuedBet;
+            s.queuedBet = 0;
+            s.cashedOut = false;
+          } else {
+            s.activeBet = 0;
+            s.cashedOut = false;
+          }
+        });
+
+        el.waitingOverlay.classList.remove('visible');
+        el.crashBanner.classList.remove('visible');
+        el.multiplierDisplay.classList.remove('crashed');
+
+        sound.startAscendTone();
+        updateAllSlotButtons();
+
+        if (state.crashPoint <= 1.0) {
+          triggerPunctureCrash();
+        }
+      }
+
+      function cashoutSlot(idx, atMult) {
+        const slot = state.slots[idx];
+        if (state.phase !== 'FLYING' || slot.activeBet <= 0 || slot.cashedOut) return;
+
+        slot.cashedOut = true;
+        const payout = Math.round(slot.activeBet * atMult * 100) / 100;
+        if (isRealMode) {
+          spgBridge.creditRealWin(
+            payout,
+            'Balloon Crash Win',
+            `Cashed out @ ${atMult.toFixed(2)}x`
+          );
+          state.balance = Number(spgBridge.getRealBalance()) || 0;
+        } else {
+          state.balance = Math.round((state.balance + payout) * 100) / 100;
+        }
+
+        saveBalance();
+        renderBalance();
+        sound.playCashoutChime();
+        showWinToast(idx, payout, atMult);
+        spawnCashoutConfetti(cw * 0.5, getBalloonY());
+        updateSlotButton(idx);
+      }
+
+      function triggerPunctureCrash() {
+        state.phase = 'CRASHED';
+        state.phaseStart = performance.now();
+        state.multiplier = state.crashPoint;
+        state.screenShake = 15;
+
+        sound.stopAscendTone();
+        sound.playPunctureAndFall();
+
+        // Uncashed active bets are lost and reset
+        state.slots.forEach((s) => {
+          s.activeBet = 0;
+          s.cashedOut = false;
+        });
+
+        el.multiplierDisplay.textContent = state.crashPoint.toFixed(2) + 'x';
+        el.multiplierDisplay.classList.add('crashed');
+        el.crashBanner.textContent = `FLEW AWAY / PUNCTURED! @ ${state.crashPoint.toFixed(2)}x`;
+        el.crashBanner.classList.add('visible');
+        el.altitudePill.textContent = `MAX HEIGHT: ${Math.floor(state.altitudeMeters)}m • POPPED`;
+
+        state.history.unshift(state.crashPoint);
+        if (state.history.length > 20) state.history.pop();
+        renderHistory();
+
+        const bx = cw * 0.5;
+        const by = getBalloonY();
+
+        // Needle / Bird puncture strike visual
+        state.punctureStrike = {
+          x: bx + 68,
+          y: by - 22,
+          tx: bx + 6,
+          ty: by - 14,
+          alpha: 1.0
+        };
+
+        spawnPopShreds(bx, by - 14);
+
+        state.fallingBalloon = {
+          x: bx,
+          y: by,
+          vx: (Math.random() - 0.5) * 1.8,
+          vy: 1.0,
+          rot: 0,
+          vRot: (Math.random() > 0.5 ? 1 : -1) * 0.05
+        };
+
+        updateAllSlotButtons();
+      }
+
+      /* --------------------------------------------------------------------------
+         8. PARTICLE FX
+         -------------------------------------------------------------------------- */
+      function spawnPopShreds(x, y) {
+        const colors = ['#ef4444', '#facc15', '#3b82f6', '#ffffff', '#fb923c'];
+        for (let i = 0; i < 46; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = Math.random() * 6.5 + 2;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            size: Math.random() * 5.5 + 2.5,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            decay: Math.random() * 0.02 + 0.014,
+            rot: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function spawnCashoutConfetti(x, y) {
+        const colors = ['#4ade80', '#facc15', '#ffffff', '#38bdf8'];
+        for (let i = 0; i < 24; i++) {
+          const ang = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+          const spd = Math.random() * 4.5 + 2;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: Math.random() * 4 + 2,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            alpha: 1,
+            decay: 0.02,
+            rot: Math.random() * Math.PI
+          });
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         9. CONTROLS & EVENT BINDINGS
+         -------------------------------------------------------------------------- */
+      el.soundToggleBtn.addEventListener('click', () => {
+        const on = sound.toggle();
+        el.soundToggleBtn.textContent = on ? '🔊' : '🔇';
+        if (on) sound.playClick();
+      });
+
+      el.refillBtn.addEventListener('click', () => {
+        if (isRealMode) return;
+        sound.playCashoutChime();
+        state.balance = Math.round((state.balance + 10000) * 100) / 100;
+        saveBalance();
+        renderBalance();
+      });
+
+      // Stepper (- / +) buttons for Bet 1 & Bet 2
+      document.querySelectorAll('.step-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sound.playClick();
+          const slotIdx = parseInt(btn.getAttribute('data-slot'), 10);
+          const dir = parseInt(btn.getAttribute('data-dir'), 10);
+          const cur = getSlotBetInput(slotIdx);
+          const step = cur >= 1000 ? 500 : cur >= 100 ? 50 : 10;
+          const next = Math.max(10, Math.min(100000, cur + dir * step));
+          el.slotUI[slotIdx].betInput.value = next;
+          updateSlotButton(slotIdx);
+        });
+      });
+
+      // Preset amount chips (100, 500, 1000, 5000)
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sound.playClick();
+          const slotIdx = parseInt(btn.getAttribute('data-slot'), 10);
+          const val = parseFloat(btn.getAttribute('data-val'));
+          el.slotUI[slotIdx].betInput.value = val;
+          updateSlotButton(slotIdx);
+        });
+      });
+
+      // Input & Auto Cash-Out toggles for Bet 1 & Bet 2
+      [0, 1].forEach((idx) => {
+        const ui = el.slotUI[idx];
+
+        ui.betInput.addEventListener('input', () => {
+          updateSlotButton(idx);
+        });
+
+        ui.autoToggle.addEventListener('change', () => {
+          sound.playClick();
+          ui.autoInput.disabled = !ui.autoToggle.checked;
+        });
+
+        // Main Bet / Cancel / Live Cash-Out Action Button
+        ui.actionBtn.addEventListener('click', () => {
+          sound.init();
+          const slot = state.slots[idx];
+
+          // 1. Live Cash-Out during flight
+          if (state.phase === 'FLYING' && slot.activeBet > 0 && !slot.cashedOut) {
+            cashoutSlot(idx, state.multiplier);
+            return;
+          }
+
+          // 2. Cancel queued bet
+          if (slot.queuedBet > 0) {
+            sound.playClick();
+            if (isRealMode) {
+              spgBridge.refundRealBet(slot.queuedBet);
+              state.balance = Number(spgBridge.getRealBalance()) || 0;
+            } else {
+              state.balance = Math.round((state.balance + slot.queuedBet) * 100) / 100;
+            }
+            slot.queuedBet = 0;
+            saveBalance();
+            renderBalance();
+            updateSlotButton(idx);
+            return;
+          }
+
+          // 3. Place new bet (or queue for next round)
+          const amount = getSlotBetInput(idx);
+          if (amount > state.balance) {
+            el.balanceText.style.color = '#f87171';
+            setTimeout(() => {
+              el.balanceText.style.color = '#4ade80';
+            }, 450);
+            return;
+          }
+
+          if (isRealMode && !spgBridge.placeRealBet(amount)) {
+            el.balanceText.style.color = '#f87171';
+            setTimeout(() => {
+              el.balanceText.style.color = '#4ade80';
+            }, 450);
+            return;
+          }
+
+          sound.playClick();
+          state.balance = isRealMode
+            ? (Number(spgBridge.getRealBalance()) || 0)
+            : Math.round((state.balance - amount) * 100) / 100;
+          slot.queuedBet = amount;
+          saveBalance();
+          renderBalance();
+          updateSlotButton(idx);
+        });
+      });
+
+      /* --------------------------------------------------------------------------
+         10. NEEL AKASH SKY & BALLOON CANVAS RENDERING
+         -------------------------------------------------------------------------- */
+      function getBalloonY() {
+        const launchY = ch * 0.76;
+        if (state.phase === 'WAITING') return launchY;
+        const progress = Math.min((state.multiplier - 1) / 3.2, 1);
+        const eased = 1 - Math.pow(1 - progress, 2.4);
+        return launchY - eased * (ch * 0.22);
+      }
+
+      function drawNeelAkashSky(dt) {
+        // Rich, vibrant Blue Sky gradient
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, ch);
+        skyGrad.addColorStop(0, '#0369a1');   // Deep azure zenith
+        skyGrad.addColorStop(0.45, '#0ea5e9'); // Bright Neel Akash
+        skyGrad.addColorStop(0.85, '#7dd3fc'); // Soft horizon sky
+        skyGrad.addColorStop(1, '#e0f2fe');    // Bright misty base
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Subtle warm sun glow & rotating sun rays in upper-right corner
+        state.sunRaysAngle += dt * 0.08;
+        const sunX = cw * 0.86;
+        const sunY = ch * 0.14;
+
+        ctx.save();
+        ctx.translate(sunX, sunY);
+        ctx.rotate(state.sunRaysAngle);
+        for (let i = 0; i < 12; i++) {
+          ctx.rotate(Math.PI / 6);
+          const rayGrad = ctx.createLinearGradient(0, 0, 0, 170);
+          rayGrad.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+          rayGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(-8, 0);
+          ctx.lineTo(8, 0);
+          ctx.lineTo(24, 170);
+          ctx.lineTo(-24, 170);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        const sunHalo = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 75);
+        sunHalo.addColorStop(0, 'rgba(255, 255, 240, 0.75)');
+        sunHalo.addColorStop(0.35, 'rgba(254, 240, 138, 0.28)');
+        sunHalo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = sunHalo;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, 75, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawVerticalAltitudeScale() {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.font = 'bold 9px monospace';
+        ctx.lineWidth = 1.2;
+
+        const step = 48;
+        const scroll = (state.altitudeMeters * 2.2) % step;
+
+        for (let y = scroll; y < ch; y += step) {
+          // Right-side clean vertical ruler ticks
+          ctx.beginPath();
+          ctx.moveTo(cw - 14, y);
+          ctx.lineTo(cw - 4, y);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(cw - 9, y + step * 0.5);
+          ctx.lineTo(cw - 4, y + step * 0.5);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawFluffyClouds(dt, speedMult) {
+        state.clouds.forEach((c) => {
+          c.x += c.driftX * dt;
+          if (state.phase === 'FLYING') {
+            c.y += c.speedY * speedMult * 75 * dt;
+          }
+          if (c.y > ch + 55) {
+            c.y = -55;
+            c.x = Math.random() * cw;
+          }
+          if (c.x > cw + 70) c.x = -70;
+          if (c.x < -70) c.x = cw + 70;
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(c.scale, c.scale);
+
+          // Soft shadow underside
+          ctx.fillStyle = `rgba(186, 230, 253, ${(c.opacity * 0.6).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(0, 5, 24, 0, Math.PI * 2);
+          ctx.arc(22, 2, 28, 0, Math.PI * 2);
+          ctx.arc(46, 5, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Bright pure white cloud puffs
+          ctx.fillStyle = `rgba(255, 255, 255, ${c.opacity.toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(0, 0, 23, 0, Math.PI * 2);
+          ctx.arc(21, -7, 27, 0, Math.PI * 2);
+          ctx.arc(45, 0, 21, 0, Math.PI * 2);
+          ctx.arc(23, 8, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        });
+      }
+
+      function drawBirds(dt, speedMult) {
+        state.birds.forEach((b) => {
+          b.wing += dt * 9.5;
+          b.x += b.vx * dt;
+          if (state.phase === 'FLYING') {
+            b.y += speedMult * 55 * dt;
+          }
+          if (b.x > cw + 20) b.x = -20;
+          if (b.x < -20) b.x = cw + 20;
+          if (b.y > ch + 25) {
+            b.y = -20;
+            b.x = Math.random() * cw;
+          }
+
+          const flap = Math.sin(b.wing) * 3.8;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.55)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(b.x - b.size, b.y + flap);
+          ctx.quadraticCurveTo(b.x - b.size * 0.4, b.y - 3, b.x, b.y);
+          ctx.quadraticCurveTo(b.x + b.size * 0.4, b.y - 3, b.x + b.size, b.y + flap);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      function drawColorfulBalloon(x, y, timeSec) {
+        const swayX = Math.sin(timeSec * 2.4) * 4.5;
+        const bobY = Math.cos(timeSec * 3.0) * 2.5;
+        const bx = x + swayX;
+        const by = y + bobY;
+
+        ctx.save();
+        ctx.translate(bx, by);
+
+        // 1. Suspension Ropes
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-13, 30);
+        ctx.lineTo(-9, 46);
+        ctx.moveTo(13, 30);
+        ctx.lineTo(9, 46);
+        ctx.stroke();
+
+        // 2. Burner Flame
+        const flicker = 0.85 + Math.sin(timeSec * 32) * 0.2;
+        const flameR = (state.phase === 'FLYING' ? 16 : 9) * flicker;
+        const flameGrad = ctx.createRadialGradient(0, 38, 1, 0, 38, flameR);
+        flameGrad.addColorStop(0, '#ffffff');
+        flameGrad.addColorStop(0.4, '#fde047');
+        flameGrad.addColorStop(0.8, '#f97316');
+        flameGrad.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.arc(0, 38, flameR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Woven Passenger Basket
+        ctx.fillStyle = '#92400e';
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(-11, 46, 22, 15, 3.5);
+        ctx.fill();
+        ctx.stroke();
+
+        // 4. Colorful Hot Air Balloon Envelope
+        const r = 38;
+        const topY = -18;
+
+        const tracePanel = (scaleW) => {
+          ctx.beginPath();
+          ctx.moveTo(0, topY - r);
+          ctx.bezierCurveTo(
+            r * 1.24 * scaleW, topY - r,
+            r * 1.14 * scaleW, topY + r * 0.45,
+            13 * scaleW, 30
+          );
+          ctx.lineTo(-13 * scaleW, 30);
+          ctx.bezierCurveTo(
+            -r * 1.14 * scaleW, topY + r * 0.45,
+            -r * 1.24 * scaleW, topY - r,
+            0, topY - r
+          );
+          ctx.closePath();
+        };
+
+        // Outer Red/Coral Panels
+        tracePanel(1.0);
+        ctx.fillStyle = '#ef4444';
+        ctx.fill();
+
+        // Middle Bright Gold/Yellow Panels
+        tracePanel(0.66);
+        ctx.fillStyle = '#facc15';
+        ctx.fill();
+
+        // Center Vibrant Royal Blue Stripe
+        tracePanel(0.32);
+        ctx.fillStyle = '#2563eb';
+        ctx.fill();
+
+        // Crisp White Highlight & Outline
+        tracePanel(1.0);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Collar Ring
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-13, 27, 26, 3.5);
+
+        ctx.restore();
+      }
+
+      function drawCrashAnimation(dt) {
+        // 1. Sharp Pin / Needle Strike
+        if (state.punctureStrike && state.punctureStrike.alpha > 0) {
+          const p = state.punctureStrike;
+          p.x += (p.tx - p.x) * 0.3;
+          p.y += (p.ty - p.y) * 0.3;
+          p.alpha -= dt * 1.4;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(-Math.PI * 0.22);
+
+          // Metallic Needle Shaft + Red Pinhead
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-24, 0);
+          ctx.lineTo(26, -3.5);
+          ctx.lineTo(26, 3.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(28, 0, 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Deflated Balloon Plummeting Down
+        if (state.fallingBalloon) {
+          const fb = state.fallingBalloon;
+          fb.vy += 15 * dt;
+          fb.x += fb.vx;
+          fb.y += fb.vy;
+          fb.rot += fb.vRot;
+
+          if (fb.y < ch + 100) {
+            ctx.save();
+            ctx.translate(fb.x, fb.y);
+            ctx.rotate(fb.rot);
+
+            // Crumpled deflated balloon cloth
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(-20, -8);
+            ctx.quadraticCurveTo(-6, -24, 5, -10);
+            ctx.quadraticCurveTo(18, -18, 22, -4);
+            ctx.quadraticCurveTo(8, 12, -16, 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Falling basket
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(-9, 18, 18, 12);
+            ctx.strokeRect(-9, 18, 18, 12);
+            ctx.restore();
+          }
+        }
+
+        // 3. Confetti & Balloon Shreds
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.16;
+          pt.alpha -= pt.decay;
+          pt.rot += 0.14;
+
+          if (pt.alpha <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(pt.rot);
+          ctx.fillStyle = pt.color;
+          ctx.fillRect(-pt.size * 0.6, -pt.size * 0.4, pt.size * 1.2, pt.size * 0.8);
+          ctx.restore();
+        }
+      }
+
+      /* --------------------------------------------------------------------------
+         11. MAIN 60FPS ANIMATION LOOP
+         -------------------------------------------------------------------------- */
+      let lastTime = performance.now();
+
+      function loop(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        const timeSec = now / 1000;
+
+        if (state.phase === 'WAITING') {
+          const elapsed = now - state.phaseStart;
+          const rem = Math.max(0, WAITING_MS - elapsed);
+          el.countdownText.textContent = (rem / 1000).toFixed(1) + 's';
+          el.progressFill.style.width = ((rem / WAITING_MS) * 100) + '%';
+
+          if (rem <= 0) {
+            startFlyingPhase();
+          }
+        } else if (state.phase === 'FLYING') {
+          const sec = (now - state.phaseStart) / 1000;
+          const nextMult = Math.pow(Math.E, 0.07 * sec + 0.009 * sec * sec);
+          state.multiplier = Math.floor(nextMult * 100) / 100;
+          state.altitudeMeters += dt * (42 + state.multiplier * 26);
+
+          el.multiplierDisplay.textContent = state.multiplier.toFixed(2) + 'x';
+          el.altitudePill.textContent = `ALTITUDE: ${Math.floor(state.altitudeMeters).toLocaleString()}m • CLIMBING`;
+          sound.updateAscendTone(state.multiplier);
+
+          // Check Auto Cash-Out independently for Bet 1 & Bet 2
+          [0, 1].forEach((idx) => {
+            const slot = state.slots[idx];
+            if (
+              slot.activeBet > 0 &&
+              !slot.cashedOut &&
+              el.slotUI[idx].autoToggle.checked
+            ) {
+              const target = getSlotAutoTarget(idx);
+              if (state.multiplier >= target && target <= state.crashPoint) {
+                cashoutSlot(idx, target);
+              }
+            }
+          });
+
+          if (state.multiplier >= state.crashPoint) {
+            triggerPunctureCrash();
+          } else {
+            updateAllSlotButtons();
+          }
+        } else if (state.phase === 'CRASHED') {
+          if (now - state.phaseStart >= 3000) {
+            enterWaitingPhase();
+          }
+        }
+
+        // Render Sky & Balloon
+        ctx.save();
+        if (state.screenShake > 0) {
+          ctx.translate(
+            (Math.random() - 0.5) * state.screenShake,
+            (Math.random() - 0.5) * state.screenShake
+          );
+          state.screenShake *= 0.85;
+          if (state.screenShake < 0.4) state.screenShake = 0;
+        }
+
+        const speedMult = state.phase === 'FLYING' ? Math.min(1 + (state.multiplier - 1) * 0.45, 6.5) : 0.25;
+
+        drawNeelAkashSky(dt);
+        drawVerticalAltitudeScale();
+        drawFluffyClouds(dt, speedMult);
+        drawBirds(dt, speedMult);
+
+        if (state.phase !== 'CRASHED') {
+          drawColorfulBalloon(cw * 0.5, getBalloonY(), timeSec);
+        }
+        drawCrashAnimation(dt);
+
+        ctx.restore();
+        requestAnimationFrame(loop);
+      }
+
+      /* --------------------------------------------------------------------------
+         12. INITIALIZE ON WINDOW LOAD
+         -------------------------------------------------------------------------- */
+      window.addEventListener('load', () => {
+        if (isRealMode) {
+          if (el.refillBtn) el.refillBtn.style.display = 'none';
+          state.balance = Number(spgBridge.getRealBalance()) || 0;
+          if (spgBridge.subscribeBalance) {
+            spgBridge.subscribeBalance((newBal) => {
+              state.balance = Number(newBal) || 0;
+              renderBalance();
+            });
+          }
+        }
+        resizeCanvas();
+        renderBalance();
+        renderHistory();
+        enterWaitingPhase();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

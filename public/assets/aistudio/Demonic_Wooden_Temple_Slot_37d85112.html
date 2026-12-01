@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Demonic Wooden Temple Slot</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Creepster&family=Inter:wght@400;600;700;800&family=Nosifer&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* Base typography and full-screen lock without vertical page scrolling */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #060403;
+      color: #f5ebd6;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-horror-title {
+      font-family: 'Nosifer', 'Creepster', cursive;
+      letter-spacing: 0.04em;
+    }
+
+    .font-horror-creep {
+      font-family: 'Creepster', cursive;
+      letter-spacing: 0.05em;
+    }
+
+    .font-horror-cinzel {
+      font-family: 'Cinzel Decorative', Georgia, serif;
+    }
+
+    /* Outer-margin fire ember canvas behind the central machine */
+    #outerFireCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Main machine container sized to fit cleanly inside viewport */
+    #appShell {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 8px;
+      box-sizing: border-box;
+    }
+
+    /* Unified carved dark wood & obsidian horror temple chassis */
+    .unified-wood-chassis {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 22px;
+      padding: 8px 10px 10px;
+      background:
+        repeating-linear-gradient(
+          92deg,
+          rgba(28, 13, 6, 0.45) 0px,
+          rgba(16, 7, 3, 0.55) 6px,
+          rgba(42, 20, 9, 0.35) 12px,
+          rgba(12, 5, 2, 0.65) 19px
+        ),
+        linear-gradient(180deg, #271208 0%, #160904 48%, #0d0502 100%);
+      border: 2px solid #592b12;
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.94),
+        inset 0 1px 0 rgba(217, 132, 66, 0.22),
+        inset 0 -3px 10px rgba(0, 0, 0, 0.88);
+      box-sizing: border-box;
+    }
+
+    /* Carved dark obsidian 5x5 reel chamber (zero border flashes) */
+    .obsidian-chamber {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: min(46dvh, 360px);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      padding: 6px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(62, 24, 9, 0.24), rgba(6, 4, 3, 0.96) 76%),
+        linear-gradient(180deg, #0b0706 0%, #140c09 100%);
+      border: 1.5px solid #3c1e0e;
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.95);
+      box-sizing: border-box;
+    }
+
+    .reel-col {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .reel-col-cells {
+      display: grid;
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      height: 100%;
+    }
+
+    .reel-spin-strip {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      width: 100%;
+      will-change: transform;
+    }
+
+    .reel-spin-strip .reel-socket {
+      flex: 0 0 auto;
+    }
+
+    .reel-socket {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #120b08 0%, #090605 100%);
+      border: 1px solid rgba(110, 58, 26, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Soft inner shimmer strictly inside gem colors — no border highlights */
+    @keyframes gemInnerShimmer {
+      0%, 100% {
+        filter: brightness(0.92) drop-shadow(0 0 2px currentColor);
+        transform: scale(0.99);
+      }
+      50% {
+        filter: brightness(1.3) drop-shadow(0 0 6px currentColor);
+        transform: scale(1.03);
+      }
+    }
+
+    /* Brief soft inward flash-and-vanish on matched symbols */
+    @keyframes flashAndVanish {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+        filter: brightness(1);
+      }
+      40% {
+        transform: translateY(0) scale(0.91);
+        opacity: 0.95;
+        filter: brightness(1.45);
+      }
+      100% {
+        transform: translateY(6px) scale(0.7);
+        opacity: 0;
+        filter: brightness(1.1);
+      }
+    }
+
+    /* Smooth straight top-to-bottom column scroll */
+    @keyframes straightColumnScroll {
+      0% {
+        transform: translateY(-32%);
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(32%);
+        opacity: 0.94;
+      }
+    }
+
+    /* Smooth straight top-to-bottom cascade drop */
+    @keyframes straightCascadeDrop {
+      0% {
+        transform: translateY(-38px);
+        opacity: 0.35;
+      }
+      80% {
+        transform: translateY(2px);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes torchFlameLeft {
+      0%, 100% { transform: scaleY(0.94) scaleX(0.98); }
+      50% { transform: scaleY(1.08) scaleX(1.03); }
+    }
+
+    @keyframes torchFlameRight {
+      0%, 100% { transform: scaleY(1.06) scaleX(1.02); }
+      50% { transform: scaleY(0.93) scaleX(0.97); }
+    }
+
+    @keyframes liveWinPulse {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+
+    .shimmer-red {
+      color: #fb7185;
+      animation: gemInnerShimmer 2.0s ease-in-out infinite;
+    }
+
+    .shimmer-green {
+      color: #34d399;
+      animation: gemInnerShimmer 2.35s ease-in-out infinite 0.3s;
+    }
+
+    .shimmer-blue {
+      color: #38bdf8;
+      animation: gemInnerShimmer 2.15s ease-in-out infinite 0.65s;
+    }
+
+    .match-vanish-anim {
+      animation: flashAndVanish 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .col-scroll-anim {
+      animation: straightColumnScroll 0.14s linear infinite;
+    }
+
+    .cascade-drop-anim {
+      animation: straightCascadeDrop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .torch-left-anim {
+      transform-origin: 50% 85%;
+      animation: torchFlameLeft 0.35s ease-in-out infinite;
+    }
+
+    .torch-right-anim {
+      transform-origin: 50% 85%;
+      animation: torchFlameRight 0.38s ease-in-out infinite;
+    }
+
+    .live-win-bump {
+      animation: liveWinPulse 0.36s ease-out;
+    }
+
+    /* Serial wooden multiplier boxes */
+    .wooden-mult-box {
+      position: relative;
+      flex: 1 1 0;
+      min-width: 0;
+      height: 36px;
+      border-radius: 8px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(38, 18, 8, 0.5) 0px,
+          rgba(20, 9, 4, 0.65) 5px,
+          rgba(52, 25, 11, 0.4) 10px
+        ),
+        linear-gradient(180deg, #2d1509 0%, #140804 100%);
+      border: 1px solid #5c2e14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+    }
+
+    .wooden-mult-box .mult-value {
+      font-family: 'Creepster', cursive;
+      font-size: 0.95rem;
+      color: #f3c677;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .wooden-mult-box.lid-closed .mult-value {
+      opacity: 0.28;
+      transform: translateY(3px) scale(0.88);
+    }
+
+    .wooden-mult-box .box-lid-plate {
+      position: absolute;
+      inset: 0;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #3b1c0c 0%, #1b0b05 100%);
+      border: 1px solid #6b3617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: #d69e58;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-100%);
+      transition: transform 0.26s ease, opacity 0.26s ease;
+    }
+
+    .wooden-mult-box.lid-closed .box-lid-plate {
+      opacity: 1;
+      transform: translateY(0%);
+    }
+
+    /* Flying multiplier badge that emerges from its box onto live WIN and retracts */
+    .flying-mult-badge {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #4b140c 0%, #220704 100%);
+      border: 1.5px solid #f59e0b;
+      color: #fde68a;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+
+    /* Carved gothic bone & iron base frieze directly below the board */
+    .gothic-bone-frieze {
+      width: 100%;
+      height: 30px;
+      border-radius: 10px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          #160a05 0px,
+          #160a05 28px,
+          #2a140a 28px,
+          #2a140a 30px
+        );
+      border: 1px solid #492310;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 6px;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9);
+      box-sizing: border-box;
+    }
+
+    /* Bottom-center circular wood-toned gem SPIN button */
+    .wood-gem-spin-btn {
+      width: 66px;
+      height: 66px;
+      border-radius: 999px;
+      border: 2.5px solid #8c4a21;
+      background:
+        radial-gradient(circle at 35% 28%, rgba(235, 168, 108, 0.34), rgba(74, 34, 14, 0.25) 48%, rgba(20, 9, 4, 0.96) 82%),
+        linear-gradient(160deg, #3c1c0c 0%, #190b05 100%);
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.9),
+        inset 0 2px 4px rgba(255, 214, 168, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .wood-gem-spin-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-1px) scale(1.03);
+    }
+
+    .wood-gem-spin-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .wood-gem-spin-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .wood-ctrl-btn {
+      min-width: 38px;
+      height: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #2d1509 0%, #150804 100%);
+      border: 1px solid #643216;
+      color: #f5dfb8;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .wood-ctrl-btn:hover:not(:disabled) {
+      background: linear-gradient(180deg, #3d1d0d 0%, #1d0c06 100%);
+    }
+
+    .wood-ctrl-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .wood-ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .wood-ctrl-btn.active-toggle {
+      border-color: #f59e0b;
+      color: #fde68a;
+      background: linear-gradient(180deg, #4a1c0c 0%, #200a05 100%);
+    }
+  </style>
+</head>
+<body>
+  <!-- Outer-margin flickering fire embers canvas -->
+  <canvas id="outerFireCanvas" aria-hidden="true"></canvas>
+
+  <main id="appShell">
+    <section class="unified-wood-chassis" aria-label="Demonic Wooden Temple Slot Machine">
+      <!-- Top Header with Horned Guardian and Flickering Side Torches -->
+      <div class="w-full flex items-center justify-between px-1 mb-1">
+        <!-- Left Flickering Torch -->
+        <div class="flex flex-col items-center w-9 shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 40 46" class="w-8 h-9">
+            <g class="torch-left-anim">
+              <path d="M20 4 C26 12, 29 19, 24 26 C22 23, 21 20, 20 18 C18 22, 16 24, 15 26 C11 19, 14 11, 20 4 Z" fill="#f97316" />
+              <path d="M20 11 C23 16, 24 21, 20 25 C17 21, 18 16, 20 11 Z" fill="#fde047" />
+            </g>
+            <rect x="15" y="25" width="10" height="5" rx="1.5" fill="#4b2511" stroke="#854520" stroke-width="1" />
+            <path d="M17 30 L23 30 L21.5 44 L18.5 44 Z" fill="#291308" stroke="#5c2f14" stroke-width="1" />
+          </svg>
+        </div>
+
+        <!-- Horned Guardian & Title -->
+        <div class="flex flex-col items-center min-w-0 flex-1">
+          <svg viewBox="0 0 84 36" class="w-16 h-7 mb-0.5" aria-hidden="true">
+            <path d="M24 22 C11 18, 7 7, 14 3 C18 1, 20 6, 17 10 C15 13, 19 16, 27 17 Z" fill="#3a1709" stroke="#8a4720" stroke-width="1.2" />
+            <path d="M60 22 C73 18, 77 7, 70 3 C66 1, 64 6, 67 10 C69 13, 65 16, 57 17 Z" fill="#3a1709" stroke="#8a4720" stroke-width="1.2" />
+            <path d="M26 11 L42 6 L58 11 L54 27 L42 33 L30 27 Z" fill="#1e0c06" stroke="#7c3e1b" stroke-width="1.4" />
+            <circle cx="36" cy="19" r="2.3" fill="#ef4444" />
+            <circle cx="48" cy="19" r="2.3" fill="#ef4444" />
+            <path d="M37 26 L40 24 L42 26 L44 24 L47 26" fill="none" stroke="#d97706" stroke-width="1.2" />
+          </svg>
+          <h1 class="font-horror-title text-xs sm:text-sm text-amber-200 truncate w-full text-center">
+            DEMONIC TEMPLE
+          </h1>
+        </div>
+
+        <!-- Right Flickering Torch -->
+        <div class="flex flex-col items-center w-9 shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 40 46" class="w-8 h-9">
+            <g class="torch-right-anim">
+              <path d="M20 4 C26 12, 29 19, 24 26 C22 23, 21 20, 20 18 C18 22, 16 24, 15 26 C11 19, 14 11, 20 4 Z" fill="#f97316" />
+              <path d="M20 11 C23 16, 24 21, 20 25 C17 21, 18 16, 20 11 Z" fill="#fde047" />
+            </g>
+            <rect x="15" y="25" width="10" height="5" rx="1.5" fill="#4b2511" stroke="#854520" stroke-width="1" />
+            <path d="M17 30 L23 30 L21.5 44 L18.5 44 Z" fill="#291308" stroke="#5c2f14" stroke-width="1" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- HUD Bar: BALANCE | LIVE WIN | BET -->
+      <div class="w-full grid grid-cols-3 items-center gap-1.5 bg-black/75 border border-amber-900/50 rounded-xl px-2.5 py-1 mb-1.5">
+        <div class="flex flex-col items-start min-w-0">
+          <span class="font-horror-cinzel text-[9px] sm:text-[10px] text-amber-300/75 leading-none">BALANCE</span>
+          <span id="balanceText" class="font-horror-creep text-base sm:text-xl text-amber-100 leading-tight truncate">$100.00</span>
+        </div>
+
+        <div id="liveWinBox" class="flex flex-col items-center justify-center bg-[#150804] border border-amber-700/55 rounded-lg py-0.5 px-2 min-w-0">
+          <span class="font-horror-cinzel text-[9px] sm:text-[10px] text-rose-300/90 leading-none">WIN</span>
+          <span id="winAmountText" class="font-horror-creep text-base sm:text-xl text-amber-300 leading-tight truncate">$0.00</span>
+        </div>
+
+        <div class="flex flex-col items-end min-w-0">
+          <span class="font-horror-cinzel text-[9px] sm:text-[10px] text-amber-300/75 leading-none">BET</span>
+          <span id="betText" class="font-horror-creep text-base sm:text-xl text-amber-100 leading-tight truncate">$2.00</span>
+        </div>
+      </div>
+
+      <!-- Status Line -->
+      <div
+        id="statusBanner"
+        class="w-full text-center text-[11px] sm:text-xs text-amber-200/85 bg-black/55 border border-amber-950/80 rounded-lg px-2 py-0.5 mb-1.5 truncate"
+      >
+        3+ Red Gems or 4+ matching relics/stones score. Press SPIN.
+      </div>
+
+      <!-- 5x5 Obsidian Reel Grid -->
+      <div id="reelGrid" class="obsidian-chamber" role="grid" aria-label="5 by 5 Slot Grid"></div>
+
+      <!-- 5 Serial Wooden Multiplier Boxes -->
+      <div id="multiplierBoxesRow" class="w-full flex items-center gap-1.5 mt-2" aria-label="Serial Wooden Multiplier Boxes">
+        <div id="multBox_0" class="wooden-mult-box lid-closed">
+          <span class="mult-value">1X</span>
+          <span class="box-lid-plate">SEALED</span>
+        </div>
+        <div id="multBox_1" class="wooden-mult-box">
+          <span class="mult-value">2X</span>
+          <span class="box-lid-plate">SEALED</span>
+        </div>
+        <div id="multBox_2" class="wooden-mult-box lid-closed">
+          <span class="mult-value">3X</span>
+          <span class="box-lid-plate">SEALED</span>
+        </div>
+        <div id="multBox_3" class="wooden-mult-box lid-closed">
+          <span class="mult-value">5X</span>
+          <span class="box-lid-plate">SEALED</span>
+        </div>
+        <div id="multBox_4" class="wooden-mult-box lid-closed">
+          <span class="mult-value">10X</span>
+          <span class="box-lid-plate">SEALED</span>
+        </div>
+      </div>
+
+      <!-- Carved Gothic Bone & Iron Base Frieze Directly Below the Board -->
+      <div class="gothic-bone-frieze mt-1.5" aria-hidden="true">
+        <svg viewBox="0 0 28 18" class="w-6 h-4 opacity-80">
+          <circle cx="4" cy="6" r="2.3" fill="#d6c5a5" />
+          <circle cx="4" cy="12" r="2.3" fill="#d6c5a5" />
+          <rect x="5" y="7.5" width="18" height="3" rx="1" fill="#cbb793" />
+          <circle cx="24" cy="6" r="2.3" fill="#d6c5a5" />
+          <circle cx="24" cy="12" r="2.3" fill="#d6c5a5" />
+        </svg>
+        <svg viewBox="0 0 28 18" class="w-6 h-4 opacity-85">
+          <path d="M14 2 L21 7 L18 16 L10 16 L7 7 Z" fill="#3a190b" stroke="#8a4922" stroke-width="1.1" />
+          <circle cx="11.5" cy="9.5" r="1.3" fill="#ef4444" />
+          <circle cx="16.5" cy="9.5" r="1.3" fill="#ef4444" />
+        </svg>
+        <svg viewBox="0 0 28 18" class="w-6 h-4 opacity-80">
+          <circle cx="4" cy="6" r="2.3" fill="#d6c5a5" />
+          <circle cx="4" cy="12" r="2.3" fill="#d6c5a5" />
+          <rect x="5" y="7.5" width="18" height="3" rx="1" fill="#cbb793" />
+          <circle cx="24" cy="6" r="2.3" fill="#d6c5a5" />
+          <circle cx="24" cy="12" r="2.3" fill="#d6c5a5" />
+        </svg>
+        <svg viewBox="0 0 28 18" class="w-6 h-4 opacity-85">
+          <path d="M14 2 L21 7 L18 16 L10 16 L7 7 Z" fill="#3a190b" stroke="#8a4922" stroke-width="1.1" />
+          <circle cx="11.5" cy="9.5" r="1.3" fill="#ef4444" />
+          <circle cx="16.5" cy="9.5" r="1.3" fill="#ef4444" />
+        </svg>
+        <svg viewBox="0 0 28 18" class="w-6 h-4 opacity-80">
+          <circle cx="4" cy="6" r="2.3" fill="#d6c5a5" />
+          <circle cx="4" cy="12" r="2.3" fill="#d6c5a5" />
+          <rect x="5" y="7.5" width="18" height="3" rx="1" fill="#cbb793" />
+          <circle cx="24" cy="6" r="2.3" fill="#d6c5a5" />
+          <circle cx="24" cy="12" r="2.3" fill="#d6c5a5" />
+        </svg>
+      </div>
+
+      <!-- Bottom Controls: TURBO, -, Circular Wood-Gem SPIN, +, SOUND -->
+      <div class="w-full flex items-center justify-between gap-1.5 mt-2 px-1">
+        <button id="turboBtn" type="button" class="wood-ctrl-btn text-xs tracking-wide" aria-pressed="false">
+          TURBO
+        </button>
+
+        <div class="flex items-center gap-1.5">
+          <button id="betMinusBtn" type="button" class="wood-ctrl-btn text-lg leading-none" aria-label="Decrease Bet">
+            -
+          </button>
+
+          <button id="centerGemSpinBtn" type="button" class="wood-gem-spin-btn" aria-label="Spin Reels">
+            <span class="font-horror-creep text-base sm:text-lg text-amber-100 tracking-wider">SPIN</span>
+          </button>
+
+          <button id="betPlusBtn" type="button" class="wood-ctrl-btn text-lg leading-none" aria-label="Increase Bet">
+            +
+          </button>
+        </div>
+
+        <button id="soundBtn" type="button" class="wood-ctrl-btn active-toggle text-xs tracking-wide" aria-pressed="true">
+          SOUND
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const spgSearch = new URLSearchParams(window.location.search);
+      const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE)
+        ? window.parent.SPG_BRIDGE
+        : null;
+      const isRealMode = spgSearch.get("mode") === "real" && !!spgBridge;
+
+      const ROWS = 5;
+      const COLS = 5;
+      const INITIAL_BALANCE = 100.0;
+      const MIN_BET = 2.0;
+      const BET_STEPS = [2, 4, 6, 10, 20];
+
+      const BOX_TIERS = [
+        { mult: 1, label: "1X" },
+        { mult: 2, label: "2X" },
+        { mult: 3, label: "3X" },
+        { mult: 5, label: "5X" },
+        { mult: 10, label: "10X" }
+      ];
+
+      const SYMBOLS = [
+        { id: "red_gem", name: "Red Gem", minMatch: 3, mult: 1.4, weight: 21 },
+        { id: "green_gem", name: "Green Gem", minMatch: 4, mult: 1.2, weight: 16 },
+        { id: "blue_gem", name: "Blue Gem", minMatch: 4, mult: 1.2, weight: 16 },
+        { id: "black_stone", name: "Black Stone", minMatch: 4, mult: 1.0, weight: 17 },
+        { id: "skull_idol", name: "Skull Idol", minMatch: 4, mult: 1.6, weight: 8 },
+        { id: "eye_totem", name: "Eye Totem", minMatch: 4, mult: 1.5, weight: 8 },
+        { id: "bone_chalice", name: "Bone Chalice", minMatch: 4, mult: 1.35, weight: 7 },
+        { id: "fang_sigil", name: "Fang Sigil", minMatch: 4, mult: 1.45, weight: 7 }
+      ];
+
+      const SYMBOL_MAP = {};
+      for (let i = 0; i < SYMBOLS.length; i++) {
+        SYMBOL_MAP[SYMBOLS[i].id] = SYMBOLS[i];
+      }
+
+      const state = {
+        balance: isRealMode ? Number(spgBridge.getRealBalance() || 0) : INITIAL_BALANCE,
+        winAmount: 0,
+        betIdx: 0,
+        spinning: false,
+        turbo: false,
+        soundEnabled: true,
+        spinCount: 0,
+        consecutiveLosses: 0,
+        activeBoxIdx: 1,
+        grid: []
+      };
+
+      let liveWinAnimId = null;
+      let displayedWinVal = 0;
+
+      const dom = {
+        balanceText: document.getElementById("balanceText"),
+        winAmountText: document.getElementById("winAmountText"),
+        liveWinBox: document.getElementById("liveWinBox"),
+        betText: document.getElementById("betText"),
+        statusBanner: document.getElementById("statusBanner"),
+        reelGrid: document.getElementById("reelGrid"),
+        centerGemSpinBtn: document.getElementById("centerGemSpinBtn"),
+        betMinusBtn: document.getElementById("betMinusBtn"),
+        betPlusBtn: document.getElementById("betPlusBtn"),
+        turboBtn: document.getElementById("turboBtn"),
+        soundBtn: document.getElementById("soundBtn")
+      };
+
+      /* User-gated Web Audio API horror ambient drone & sound effects */
+      const horrorAudio = {
+        ctx: null,
+        droneStarted: false,
+        masterGain: null,
+
+        ensureContext() {
+          if (!state.soundEnabled) return null;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!this.ctx) {
+              this.ctx = new AudioCtx();
+              this.masterGain = this.ctx.createGain();
+              this.masterGain.gain.value = 0.65;
+              this.masterGain.connect(this.ctx.destination);
+            }
+            if (this.ctx.state === "suspended") {
+              this.ctx.resume().catch(function () {});
+            }
+            if (!this.droneStarted && this.masterGain) {
+              this.startDarkDrone();
+            }
+            return this.ctx;
+          } catch (_) {
+            return null;
+          }
+        },
+
+        startDarkDrone() {
+          try {
+            if (this.droneStarted || !this.ctx || !this.masterGain) return;
+            this.droneStarted = true;
+            const now = this.ctx.currentTime;
+
+            const osc1 = this.ctx.createOscillator();
+            const osc2 = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const droneGain = this.ctx.createGain();
+
+            osc1.type = "sawtooth";
+            osc1.frequency.setValueAtTime(55, now);
+
+            osc2.type = "triangle";
+            osc2.frequency.setValueAtTime(58.27, now);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(145, now);
+
+            droneGain.gain.setValueAtTime(0.055, now);
+
+            osc1.connect(filter);
+            osc2.connect(filter);
+            filter.connect(droneGain);
+            droneGain.connect(this.masterGain);
+
+            osc1.start(now);
+            osc2.start(now);
+          } catch (_) {}
+        },
+
+        playStoneClick() {
+          const ctx = this.ensureContext();
+          if (!ctx || !this.masterGain) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(155, now);
+            osc.frequency.exponentialRampToValueAtTime(54, now + 0.11);
+            gain.gain.setValueAtTime(0.22, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          } catch (_) {}
+        },
+
+        playReelStop(colIndex) {
+          const ctx = this.ensureContext();
+          if (!ctx || !this.masterGain) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(115 - colIndex * 6, now);
+            osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.11);
+          } catch (_) {}
+        },
+
+        playMatchVanish(step) {
+          const ctx = this.ensureContext();
+          if (!ctx || !this.masterGain) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(320 + step * 55, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.28);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.31);
+          } catch (_) {}
+        },
+
+        playLiveTick() {
+          const ctx = this.ensureContext();
+          if (!ctx || !this.masterGain) return;
+          try {
+            const now = ctx.currentTime;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(540, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.03);
+            gain.gain.setValueAtTime(0.04, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now);
+            osc.stop(now + 0.04);
+          } catch (_) {}
+        },
+
+        playMultiplierHit() {
+          const ctx = this.ensureContext();
+          if (!ctx || !this.masterGain) return;
+          try {
+            const now = ctx.currentTime;
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc1.type = "sawtooth";
+            osc1.frequency.setValueAtTime(196, now);
+            osc1.frequency.exponentialRampToValueAtTime(98, now + 0.42);
+            osc2.type = "triangle";
+            osc2.frequency.setValueAtTime(277.18, now);
+            osc2.frequency.exponentialRampToValueAtTime(130.81, now + 0.42);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(this.masterGain);
+            osc1.start(now);
+            osc2.start(now);
+            osc1.stop(now + 0.46);
+            osc2.stop(now + 0.46);
+          } catch (_) {}
+        },
+
+        setEnabled(enabled) {
+          state.soundEnabled = Boolean(enabled);
+          if (this.masterGain && this.ctx) {
+            try {
+              this.masterGain.gain.setValueAtTime(state.soundEnabled ? 0.65 : 0.0, this.ctx.currentTime);
+            } catch (_) {}
+          }
+        }
+      };
+
+      /* Outer-margin fire embers animation */
+      function initOuterEmbers() {
+        try {
+          const canvas = document.getElementById("outerFireCanvas");
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) return;
+
+          let width = 0;
+          let height = 0;
+          const embers = [];
+
+          function resize() {
+            width = canvas.width = window.innerWidth || 800;
+            height = canvas.height = window.innerHeight || 600;
+          }
+
+          function createEmber(randomY) {
+            return {
+              x: Math.random() * width,
+              y: typeof randomY === "number" ? randomY : height + Math.random() * 24,
+              r: 1.2 + Math.random() * 2.3,
+              vy: 0.65 + Math.random() * 1.45,
+              vx: (Math.random() - 0.5) * 0.7,
+              alpha: 0.25 + Math.random() * 0.55,
+              hue: Math.random() < 0.7 ? "249, 115, 22" : "251, 191, 36"
+            };
+          }
+
+          resize();
+          for (let i = 0; i < 48; i++) {
+            embers.push(createEmber(Math.random() * height));
+          }
+
+          window.addEventListener("resize", resize);
+
+          function tick() {
+            ctx.clearRect(0, 0, width, height);
+
+            const bottomGrad = ctx.createLinearGradient(0, height - 90, 0, height);
+            bottomGrad.addColorStop(0, "rgba(234, 88, 12, 0)");
+            bottomGrad.addColorStop(1, "rgba(194, 65, 12, 0.2)");
+            ctx.fillStyle = bottomGrad;
+            ctx.fillRect(0, height - 90, width, 90);
+
+            for (let i = 0; i < embers.length; i++) {
+              const e = embers[i];
+              e.y -= e.vy;
+              e.x += e.vx + Math.sin(e.y * 0.025 + i) * 0.25;
+              e.alpha -= 0.0018;
+
+              if (e.y < -10 || e.alpha <= 0.02) {
+                embers[i] = createEmber(height + 8);
+                continue;
+              }
+
+              ctx.beginPath();
+              ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(${e.hue}, ${e.alpha.toFixed(3)})`;
+              ctx.fill();
+            }
+
+            requestAnimationFrame(tick);
+          }
+
+          requestAnimationFrame(tick);
+        } catch (_) {}
+      }
+
+      /* SVG Symbol Renderer: stone-embedded gems, black stones, and horror relics */
+      function renderSymbolSvg(symbolId) {
+        const baseStone = `<rect x="4" y="5" width="40" height="38" rx="9" fill="#181210" stroke="#38251a" stroke-width="1.6" />
+          <path d="M9 11 L17 8 L28 9 L39 14" fill="none" stroke="#473022" stroke-width="1" opacity="0.65" />`;
+
+        if (symbolId === "red_gem") {
+          return `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-10 sm:h-10 shimmer-red" aria-hidden="true">
+            ${baseStone}
+            <polygon points="24,11 35,20 24,38 13,20" fill="#be123c" stroke="#fda4af" stroke-width="1.2" />
+            <polygon points="24,11 35,20 24,23" fill="#fb7185" opacity="0.55" />
+          </svg>`;
+        }
+
+        if (symbolId === "green_gem") {
+          return `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-10 sm:h-10 shimmer-green" aria-hidden="true">
+            ${baseStone}
+            <polygon points="24,11 35,20 24,38 13,20" fill="#047857" stroke="#6ee7b7" stroke-width="1.2" />
+            <polygon points="24,11 35,20 24,23" fill="#34d399" opacity="0.55" />
+          </svg>`;
+        }
+
+        if (symbolId === "blue_gem") {
+          return `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-10 sm:h-10 shimmer-blue" aria-hidden="true">
+            ${baseStone}
+            <polygon points="24,11 35,20 24,38 13,20" fill="#0369a1" stroke="#7dd3fc" stroke-width="1.2" />
+            <polygon points="24,11 35,20 24,23" fill="#38bdf8" opacity="0.55" />
+          </svg>`;
+        }
+
+        if (symbolId === "black_stone") {
+          return `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+            <polygon points="24,8 37,16 34,35 24,41 14,35 11,16" fill="#171413" stroke="#3f3632" stroke-width="1.5" />
+            <path d="M16 18 L24 13 L31 19 L25 28" fill="none" stroke="#574b45" stroke-width="1.2" />
+          </svg>`;
+        }
+
+        if (symbolId === "skull_idol") {
+          return `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+            ${baseStone}
+            <path d="M16 14 L12 9 L18 13 Z" fill="#9a3412" />
+            <path d="M32 14 L36 9 L30 13 Z" fill="#9a3412" />
+            <circle cx="24" cy="22" r="9" fill="#e7d7b9" stroke="#5c3a21" stroke-width="1.2" />
+            <circle cx="20.5" cy="21" r="2.1" fill="#1c0d07" />
+            <circle cx="27.5" cy="21" r="2.1" fill="#1c0d07" />
+            <rect x="20" y="29" width="8" height="5" rx="1.5" fill="#d6c29e" />
+          </svg>`;
+        }
+
+        if (symbolId === "eye_totem") {
+          return `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+            ${baseStone}
+            <path d="M12 24 Q24 14 36 24 Q24 34 12 24 Z" fill="#291208" stroke="#f59e0b" stroke-width="1.4" />
+            <circle cx="24" cy="24" r="4.5" fill="#dc2626" />
+            <line x1="24" y1="20.5" x2="24" y2="27.5" stroke="#090503" stroke-width="1.6" />
+          </svg>`;
+        }
+
+        if (symbolId === "bone_chalice") {
+          return `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+            ${baseStone}
+            <path d="M15 13 H33 L29 25 H19 Z" fill="#991b1b" stroke="#fca5a5" stroke-width="1.2" />
+            <rect x="22" y="25" width="4" height="9" fill="#d6c5a5" />
+            <rect x="17" y="34" width="14" height="3.5" rx="1.5" fill="#d6c5a5" />
+          </svg>`;
+        }
+
+        return `<svg viewBox="0 0 48 48" class="w-9 h-9 sm:w-10 sm:h-10" aria-hidden="true">
+          ${baseStone}
+          <polygon points="24,10 29,24 24,38 19,24" fill="#7f1d1d" stroke="#f87171" stroke-width="1.3" />
+          <polygon points="12,24 24,19 36,24 24,29" fill="#450a0a" stroke="#f87171" stroke-width="1.1" />
+        </svg>`;
+      }
+
+      function pickRandomSymbol() {
+        let totalWeight = 0;
+        for (let i = 0; i < SYMBOLS.length; i++) {
+          totalWeight += SYMBOLS[i].weight;
+        }
+        let r = Math.random() * totalWeight;
+        for (let i = 0; i < SYMBOLS.length; i++) {
+          r -= SYMBOLS[i].weight;
+          if (r <= 0) return SYMBOLS[i].id;
+        }
+        return SYMBOLS[0].id;
+      }
+
+      function createInitialGrid() {
+        const g = [];
+        for (let r = 0; r < ROWS; r++) {
+          const row = [];
+          for (let c = 0; c < COLS; c++) {
+            row.push(pickRandomSymbol());
+          }
+          g.push(row);
+        }
+        return g;
+      }
+
+      function getCurrentBet() {
+        const step = BET_STEPS[state.betIdx] || MIN_BET;
+        return Math.max(MIN_BET, step);
+      }
+
+      function formatMoney(val) {
+        const safe = Math.max(0, Number(val) || 0);
+        return "$" + safe.toFixed(2);
+      }
+
+      /* Live rolling WIN counter */
+      function rollLiveWinTo(targetAmount, durationMs) {
+        const target = Math.max(0, Number(targetAmount) || 0);
+        if (liveWinAnimId !== null) {
+          cancelAnimationFrame(liveWinAnimId);
+          liveWinAnimId = null;
+        }
+
+        const start = displayedWinVal;
+        if (Math.abs(target - start) < 0.01 || durationMs <= 0) {
+          displayedWinVal = target;
+          state.winAmount = target;
+          if (dom.winAmountText) dom.winAmountText.textContent = formatMoney(target);
+          return;
+        }
+
+        const startTime = performance.now();
+        let lastTick = 0;
+
+        function animateCounter(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(1, elapsed / durationMs);
+          const eased = 1 - Math.pow(1 - t, 3);
+          const current = start + (target - start) * eased;
+
+          displayedWinVal = current;
+          state.winAmount = current;
+          if (dom.winAmountText) dom.winAmountText.textContent = formatMoney(current);
+
+          if (now - lastTick > 70 && t < 0.95) {
+            lastTick = now;
+            horrorAudio.playLiveTick();
+          }
+
+          if (t < 1) {
+            liveWinAnimId = requestAnimationFrame(animateCounter);
+          } else {
+            displayedWinVal = target;
+            state.winAmount = target;
+            if (dom.winAmountText) dom.winAmountText.textContent = formatMoney(target);
+            liveWinAnimId = null;
+          }
+        }
+
+        liveWinAnimId = requestAnimationFrame(animateCounter);
+      }
+
+      function updateHud() {
+        if (dom.balanceText) dom.balanceText.textContent = formatMoney(state.balance);
+        if (dom.betText) dom.betText.textContent = formatMoney(getCurrentBet());
+        if (dom.winAmountText && liveWinAnimId === null) {
+          dom.winAmountText.textContent = formatMoney(state.winAmount);
+        }
+
+        const outOfFunds = !isRealMode && state.balance < MIN_BET;
+        if (dom.centerGemSpinBtn) {
+          if (outOfFunds) {
+            dom.centerGemSpinBtn.disabled = false;
+            dom.centerGemSpinBtn.innerHTML = `<span class="font-horror-creep text-sm text-amber-200">RESET</span>`;
+          } else {
+            dom.centerGemSpinBtn.disabled = state.spinning;
+            dom.centerGemSpinBtn.innerHTML = `<span class="font-horror-creep text-base sm:text-lg text-amber-100 tracking-wider">SPIN</span>`;
+          }
+        }
+
+        if (dom.betMinusBtn) {
+          dom.betMinusBtn.disabled = state.spinning || outOfFunds || state.betIdx <= 0;
+        }
+        if (dom.betPlusBtn) {
+          dom.betPlusBtn.disabled = state.spinning || outOfFunds || state.betIdx >= BET_STEPS.length - 1;
+        }
+        if (dom.turboBtn) {
+          dom.turboBtn.disabled = state.spinning;
+          dom.turboBtn.classList.toggle("active-toggle", state.turbo);
+        }
+        if (dom.soundBtn) {
+          dom.soundBtn.classList.toggle("active-toggle", state.soundEnabled);
+        }
+      }
+
+      function updateWoodenBoxes() {
+        for (let i = 0; i < BOX_TIERS.length; i++) {
+          const el = document.getElementById("multBox_" + i);
+          if (!el) continue;
+          if (i === state.activeBoxIdx) {
+            el.classList.remove("lid-closed");
+          } else {
+            el.classList.add("lid-closed");
+          }
+        }
+      }
+
+      function renderGrid(vanishSet, spinningCols, cascadeSet) {
+        if (!dom.reelGrid) return;
+        const vSet = vanishSet || new Set();
+        const sCols = spinningCols || new Set();
+        const cSet = cascadeSet || new Set();
+
+        let html = "";
+        for (let c = 0; c < COLS; c++) {
+          html += `<div class="reel-col"><div class="reel-col-cells">`;
+          for (let r = 0; r < ROWS; r++) {
+            const symId = (state.grid[r] && state.grid[r][c]) || pickRandomSymbol();
+            const key = r + "," + c;
+            const isVanish = vSet.has(key);
+            const isColSpin = sCols.has(c);
+            const isCascade = cSet.has(key);
+
+            let animCls = "";
+            if (isVanish) {
+              animCls = "match-vanish-anim";
+            } else if (isColSpin) {
+              animCls = "col-scroll-anim";
+            } else if (isCascade) {
+              animCls = "cascade-drop-anim";
+            }
+
+            html += `<div class="reel-socket"><div class="${animCls}">${renderSymbolSvg(symId)}</div></div>`;
+          }
+          html += `</div></div>`;
+        }
+        dom.reelGrid.innerHTML = html;
+      }
+
+      function animateAllColumnsTopToBottom(prevGrid, targetGrid) {
+        return new Promise(function (resolve) {
+          if (!dom.reelGrid) {
+            resolve();
+            return;
+          }
+          const colEls = dom.reelGrid.querySelectorAll(".reel-col");
+          const refCol = colEls[0];
+          const colH = refCol ? refCol.clientHeight : 320;
+          const gap = 4;
+          const cellH = Math.max(36, (colH - gap * (ROWS - 1)) / ROWS);
+          const fillerCount = state.turbo ? 9 : 13;
+          const travelPx = (fillerCount + ROWS) * (cellH + gap);
+          const baseMs = state.turbo ? 340 : 660;
+          const staggerMs = state.turbo ? 55 : 100;
+
+          const strips = [];
+          let html = "";
+          for (let c = 0; c < COLS; c++) {
+            let stripHtml = `<div class="reel-col"><div class="reel-spin-strip" data-col="${c}" style="transform: translate3d(0, -${travelPx.toFixed(2)}px, 0);">`;
+            // Top 5 cells: final target symbols that glide in from top to bottom
+            for (let r = 0; r < ROWS; r++) {
+              const symId = (targetGrid[r] && targetGrid[r][c]) || pickRandomSymbol();
+              stripHtml += `<div class="reel-socket" style="height:${cellH.toFixed(2)}px">${renderSymbolSvg(symId)}</div>`;
+            }
+            // Middle filler cells scrolling downward
+            for (let f = 0; f < fillerCount; f++) {
+              stripHtml += `<div class="reel-socket" style="height:${cellH.toFixed(2)}px">${renderSymbolSvg(pickRandomSymbol())}</div>`;
+            }
+            // Bottom 5 cells: previous visible grid so spin starts seamlessly without jump
+            for (let r = 0; r < ROWS; r++) {
+              const prevSym = (prevGrid[r] && prevGrid[r][c]) || pickRandomSymbol();
+              stripHtml += `<div class="reel-socket" style="height:${cellH.toFixed(2)}px">${renderSymbolSvg(prevSym)}</div>`;
+            }
+            stripHtml += `</div></div>`;
+            html += stripHtml;
+          }
+
+          dom.reelGrid.innerHTML = html;
+          const stripNodes = dom.reelGrid.querySelectorAll(".reel-spin-strip");
+          stripNodes.forEach(function (node) {
+            strips.push(node);
+          });
+
+          // Force layout before triggering simultaneous top-to-bottom glide across all 5 columns
+          void dom.reelGrid.offsetHeight;
+
+          requestAnimationFrame(function () {
+            for (let c = 0; c < strips.length; c++) {
+              const strip = strips[c];
+              const colDuration = baseMs + c * staggerMs;
+              strip.style.transition = `transform ${colDuration}ms cubic-bezier(0.14, 0.88, 0.24, 1)`;
+              strip.style.transform = "translate3d(0, 0px, 0)";
+              setTimeout(function () {
+                horrorAudio.playReelStop(c);
+              }, colDuration);
+            }
+          });
+
+          const totalMs = baseMs + (COLS - 1) * staggerMs + 40;
+          setTimeout(function () {
+            resolve();
+          }, totalMs);
+        });
+      }
+
+      /* Connected cluster matcher: 3+ Red Gems or 4+ of any other symbol */
+      function evaluateMatches(grid) {
+        const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+        const clearSet = new Set();
+        const groups = [];
+        const dirs = [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1]
+        ];
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (visited[r][c]) continue;
+            const symId = grid[r][c];
+            const meta = SYMBOL_MAP[symId];
+            if (!meta) {
+              visited[r][c] = true;
+              continue;
+            }
+
+            const queue = [[r, c]];
+            const cluster = [];
+            visited[r][c] = true;
+
+            while (queue.length > 0) {
+              const cur = queue.shift();
+              const cr = cur[0];
+              const cc = cur[1];
+              cluster.push([cr, cc]);
+
+              for (let d = 0; d < dirs.length; d++) {
+                const nr = cr + dirs[d][0];
+                const nc = cc + dirs[d][1];
+                if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && !visited[nr][nc]) {
+                  if (grid[nr][nc] === symId) {
+                    visited[nr][nc] = true;
+                    queue.push([nr, nc]);
+                  }
+                }
+              }
+            }
+
+            if (cluster.length >= meta.minMatch) {
+              groups.push({
+                symId: symId,
+                name: meta.name,
+                count: cluster.length,
+                mult: meta.mult
+              });
+              for (let k = 0; k < cluster.length; k++) {
+                clearSet.add(cluster[k][0] + "," + cluster[k][1]);
+              }
+            }
+          }
+        }
+
+        return {
+          hasWin: groups.length > 0,
+          groups: groups,
+          clearSet: clearSet
+        };
+      }
+
+      /* Straight top-to-bottom cascade drop after clearing matched cells */
+      function cascadeColumnsDown(clearSet) {
+        const droppedSet = new Set();
+
+        for (let c = 0; c < COLS; c++) {
+          const remaining = [];
+          for (let r = ROWS - 1; r >= 0; r--) {
+            if (!clearSet.has(r + "," + c)) {
+              remaining.push(state.grid[r][c]);
+            }
+          }
+
+          let writeRow = ROWS - 1;
+          for (let i = 0; i < remaining.length; i++) {
+            state.grid[writeRow][c] = remaining[i];
+            writeRow--;
+          }
+
+          while (writeRow >= 0) {
+            state.grid[writeRow][c] = pickRandomSymbol();
+            droppedSet.add(writeRow + "," + c);
+            writeRow--;
+          }
+        }
+
+        return droppedSet;
+      }
+
+      function forceWinningClusterGrid() {
+        const g = createInitialGrid();
+        g[2][1] = "red_gem";
+        g[2][2] = "red_gem";
+        g[2][3] = "red_gem";
+        return g;
+      }
+
+      function forceNoMatchGrid() {
+        const g = [];
+        const cycle = ["red_gem", "green_gem", "blue_gem", "black_stone", "skull_idol"];
+        for (let r = 0; r < ROWS; r++) {
+          const row = [];
+          for (let c = 0; c < COLS; c++) {
+            row.push(cycle[(r * 2 + c) % cycle.length]);
+          }
+          g.push(row);
+        }
+        return g;
+      }
+
+      /* Paced win-then-drain balance curve / unified SPG_BRIDGE planner */
+      function applySessionOutcome(bet, roundPlan) {
+        state.spinCount += 1;
+
+        if (roundPlan) {
+          const wantsWin = Boolean(roundPlan.shouldWin);
+          const cappedWin = wantsWin
+            ? Number(
+                Math.max(
+                  0,
+                  roundPlan.maxAllowedTotalReturn > 0
+                    ? Math.min(roundPlan.targetPayout, roundPlan.maxAllowedTotalReturn)
+                    : roundPlan.targetPayout
+                ).toFixed(2)
+              )
+            : 0;
+
+          for (let attempt = 0; attempt < 28; attempt++) {
+            state.grid = createInitialGrid();
+            const evalRes = evaluateMatches(state.grid);
+            if (wantsWin && evalRes.hasWin) {
+              return { match: evalRes, targetWin: cappedWin, roundPlan: roundPlan };
+            }
+            if (!wantsWin && !evalRes.hasWin) {
+              return { match: evalRes, targetWin: 0, roundPlan: roundPlan };
+            }
+          }
+
+          state.grid = wantsWin ? forceWinningClusterGrid() : forceNoMatchGrid();
+          return {
+            match: evaluateMatches(state.grid),
+            targetWin: wantsWin ? cappedWin : 0,
+            roundPlan: roundPlan
+          };
+        }
+
+        const s = state.spinCount;
+        const canAffordFullDrain = state.balance <= bet * 1.4;
+
+        let wantsWin = false;
+        let winScale = 0.7;
+
+        if (canAffordFullDrain && s > 6) {
+          wantsWin = false;
+        } else if (s <= 3) {
+          wantsWin = true;
+          winScale = s === 2 ? 1.15 : 0.75;
+        } else if (s <= 6) {
+          wantsWin = s === 5;
+          winScale = 0.65;
+        } else {
+          // Gradual drain interspersed with occasional small wins to keep the session engaging
+          const teaserCadence = s % 5 === 0 && state.consecutiveLosses >= 2;
+          wantsWin = teaserCadence || Math.random() < 0.22;
+          winScale = teaserCadence ? 0.85 : 0.55;
+        }
+
+        for (let attempt = 0; attempt < 28; attempt++) {
+          state.grid = createInitialGrid();
+          const evalRes = evaluateMatches(state.grid);
+
+          if (wantsWin && evalRes.hasWin) {
+            const rawWin = Math.max(0.5, Number((bet * winScale).toFixed(2)));
+            return { match: evalRes, targetWin: rawWin, roundPlan: null };
+          }
+
+          if (!wantsWin && !evalRes.hasWin) {
+            return { match: evalRes, targetWin: 0, roundPlan: null };
+          }
+        }
+
+        return { match: evaluateMatches(state.grid), targetWin: wantsWin ? Number((bet * 0.6).toFixed(2)) : 0, roundPlan: null };
+      }
+
+      /* Multiplier badge slides out from its wooden box, flies onto live WIN, multiplies, and retracts */
+      function runMultiplierBadgeFlight(boxIdx, tier, currentWin) {
+        return new Promise(function (resolve) {
+          const multipliedWin = Number((currentWin * tier.mult).toFixed(2));
+          const boxEl = document.getElementById("multBox_" + boxIdx);
+          const winEl = dom.liveWinBox;
+
+          if (!boxEl || !winEl) {
+            rollLiveWinTo(multipliedWin, 260);
+            resolve(multipliedWin);
+            return;
+          }
+
+          boxEl.classList.remove("lid-closed");
+
+          const bRect = boxEl.getBoundingClientRect();
+          const wRect = winEl.getBoundingClientRect();
+
+          const badge = document.createElement("div");
+          badge.className = "flying-mult-badge font-horror-creep text-base";
+          badge.textContent = tier.label;
+          document.body.appendChild(badge);
+
+          const boxCenterX = bRect.left + bRect.width / 2 - 20;
+          const boxInsideY = bRect.top + bRect.height / 2 - 14;
+          const emergedY = bRect.top - 24;
+          const winTargetX = wRect.left + wRect.width / 2 - 20;
+          const winTargetY = wRect.top + wRect.height / 2 - 12;
+
+          badge.style.left = "0px";
+          badge.style.top = "0px";
+          badge.style.opacity = "0";
+          badge.style.transform = `translate3d(${boxCenterX}px, ${boxInsideY}px, 0) scale(0.75)`;
+
+          requestAnimationFrame(function () {
+            badge.style.opacity = "1";
+            badge.style.transform = `translate3d(${boxCenterX}px, ${emergedY}px, 0) scale(1.05)`;
+          });
+
+          const tFly = state.turbo ? 160 : 260;
+          const tLand = state.turbo ? 440 : 720;
+          const tRetract = state.turbo ? 860 : 1420;
+          const tDone = state.turbo ? 1140 : 1820;
+
+          setTimeout(function () {
+            badge.style.transform = `translate3d(${winTargetX}px, ${winTargetY}px, 0) scale(1.22)`;
+          }, tFly);
+
+          setTimeout(function () {
+            horrorAudio.playMultiplierHit();
+            if (dom.liveWinBox) {
+              dom.liveWinBox.classList.remove("live-win-bump");
+              void dom.liveWinBox.offsetWidth;
+              dom.liveWinBox.classList.add("live-win-bump");
+            }
+            rollLiveWinTo(multipliedWin, state.turbo ? 240 : 420);
+          }, tLand);
+
+          setTimeout(function () {
+            badge.style.transform = `translate3d(${boxCenterX}px, ${boxInsideY}px, 0) scale(0.7)`;
+            badge.style.opacity = "0.15";
+          }, tRetract);
+
+          setTimeout(function () {
+            if (badge.parentNode) badge.parentNode.removeChild(badge);
+            resolve(multipliedWin);
+          }, tDone);
+        });
+      }
+
+      async function resolveCascades(initialMatch, bet, plannedBaseWin, roundPlan) {
+        let match = initialMatch;
+        let step = 0;
+        let runningWin = 0;
+        let totalGroups = 0;
+        const summaryParts = [];
+
+        const activeTier = BOX_TIERS[state.activeBoxIdx] || BOX_TIERS[1];
+        const willTriggerFlight =
+          ((initialMatch.groups && initialMatch.groups.length >= 3) || (roundPlan && roundPlan.isBigWin)) &&
+          ((typeof plannedBaseWin === "number" && plannedBaseWin > 0) || !isRealMode);
+        const preFlightTarget =
+          (typeof plannedBaseWin === "number" && plannedBaseWin > 0)
+            ? (willTriggerFlight && activeTier.mult > 1
+                ? Math.max(0.25, Number((plannedBaseWin / activeTier.mult).toFixed(2)))
+                : plannedBaseWin)
+            : null;
+
+        while (match.hasWin && step < 4) {
+          step += 1;
+          totalGroups += match.groups.length;
+
+          for (let i = 0; i < match.groups.length; i++) {
+            const g = match.groups[i];
+            summaryParts.push(g.count + " " + g.name);
+            runningWin += Math.max(0.5, Number((bet * g.mult).toFixed(2)));
+          }
+
+          renderGrid(match.clearSet, new Set(), new Set());
+          horrorAudio.playMatchVanish(step);
+          const visualCap = (preFlightTarget !== null && isRealMode)
+            ? Math.min(runningWin, preFlightTarget)
+            : runningWin;
+          rollLiveWinTo(visualCap, state.turbo ? 180 : 290);
+          if (dom.statusBanner) {
+            dom.statusBanner.textContent = summaryParts.join(" + ") + " — vanishing & dropping...";
+          }
+
+          await new Promise(function (r) {
+            setTimeout(r, state.turbo ? 240 : 380);
+          });
+
+          const droppedCells = cascadeColumnsDown(match.clearSet);
+          renderGrid(new Set(), new Set(), droppedCells);
+
+          await new Promise(function (r) {
+            setTimeout(r, state.turbo ? 180 : 300);
+          });
+
+          match = evaluateMatches(state.grid);
+        }
+
+        const shouldShowFlight = (totalGroups >= 3 || (roundPlan && roundPlan.isBigWin)) && runningWin > 0;
+        if (typeof plannedBaseWin === "number" && plannedBaseWin > 0) {
+          if (shouldShowFlight && activeTier.mult > 1) {
+            runningWin = Math.max(0.25, Number((plannedBaseWin / activeTier.mult).toFixed(2)));
+          } else {
+            runningWin = plannedBaseWin;
+          }
+        } else if (shouldShowFlight && isRealMode && roundPlan && roundPlan.maxAllowedTotalReturn > 0 && activeTier.mult > 1) {
+          const maxPre = Number((roundPlan.maxAllowedTotalReturn / activeTier.mult).toFixed(2));
+          if (runningWin > maxPre) {
+            runningWin = Math.max(0.25, maxPre);
+          }
+        }
+
+        rollLiveWinTo(runningWin, state.turbo ? 180 : 280);
+
+        // When 3+ groups score or big win triggers, slide out multiplier badge onto live WIN and keep full multiplied amount
+        if (shouldShowFlight) {
+          if (dom.statusBanner) {
+            dom.statusBanner.textContent = "Multiplier! " + activeTier.label + " flies onto live WIN...";
+          }
+          const flightRes = await runMultiplierBadgeFlight(state.activeBoxIdx, activeTier, runningWin);
+          runningWin = Number((Math.max(0, flightRes)).toFixed(2));
+          state.activeBoxIdx = (state.activeBoxIdx + 1) % BOX_TIERS.length;
+          updateWoodenBoxes();
+        }
+
+        if (isRealMode) {
+          if (runningWin > 0) {
+            state.balance = Number(
+              spgBridge.creditRealWin(
+                runningWin,
+                "Demonic Temple",
+                "Bet " + formatMoney(bet) + " -> Win " + formatMoney(runningWin)
+              ) || 0
+            );
+          } else {
+            state.balance = Number(spgBridge.getRealBalance() || 0);
+          }
+        } else {
+          state.balance = Math.max(0, Number((state.balance + runningWin).toFixed(2)));
+        }
+
+        state.consecutiveLosses = 0;
+        state.winAmount = runningWin;
+        rollLiveWinTo(runningWin, 100);
+        updateHud();
+        if (dom.statusBanner) {
+          dom.statusBanner.textContent = "WIN " + formatMoney(runningWin) + " — " + summaryParts.join(" • ");
+        }
+      }
+
+      function resetGame() {
+        if (isRealMode) return;
+        state.balance = INITIAL_BALANCE;
+        state.winAmount = 0;
+        displayedWinVal = 0;
+        state.betIdx = 0;
+        state.spinCount = 0;
+        state.consecutiveLosses = 0;
+        state.activeBoxIdx = 1;
+        state.grid = createInitialGrid();
+        updateWoodenBoxes();
+        renderGrid(new Set(), new Set(), new Set());
+        updateHud();
+        if (dom.statusBanner) {
+          dom.statusBanner.textContent = "Balance reset to $100.00. Press SPIN to play.";
+        }
+      }
+
+      async function handleSpin() {
+        if (state.spinning) return;
+
+        horrorAudio.ensureContext();
+        horrorAudio.playStoneClick();
+
+        const wager = getCurrentBet();
+        const liveBal = isRealMode ? Number(spgBridge.getRealBalance() || 0) : state.balance;
+
+        if (!isRealMode && state.balance < MIN_BET) {
+          resetGame();
+          return;
+        }
+
+        if (liveBal < wager) {
+          if (isRealMode && spgBridge && typeof spgBridge.showNotice === "function") {
+            spgBridge.showNotice("ব্যালেন্স কম", "আপনার ব্যালেন্স পর্যাপ্ত নয়। অনুগ্রহ করে ডিপোজিট করুন।");
+          } else if (dom.statusBanner) {
+            dom.statusBanner.textContent = "Insufficient balance. Lower your bet.";
+          }
+          return;
+        }
+
+        if (isRealMode) {
+          if (!spgBridge.placeRealBet(wager)) {
+            if (typeof spgBridge.showNotice === "function") {
+              spgBridge.showNotice("ব্যালেন্স কম", "আপনার ব্যালেন্স পর্যাপ্ত নয়।");
+            }
+            return;
+          }
+          state.balance = Number(spgBridge.getRealBalance() || 0);
+        } else {
+          state.balance = Math.max(0, Number((state.balance - wager).toFixed(2)));
+        }
+
+        const roundPlan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === "function")
+          ? spgBridge.planNormalRoundOutcome(wager, {
+              isReal: isRealMode,
+              balance: state.balance,
+              postBetDeducted: true
+            })
+          : null;
+
+        state.spinning = true;
+        state.winAmount = 0;
+        displayedWinVal = 0;
+        updateHud();
+        if (dom.statusBanner) {
+          dom.statusBanner.textContent = "Stones & relics descending...";
+        }
+
+        const prevGrid = state.grid.map(function (row) { return row.slice(); });
+        const outcome = applySessionOutcome(wager, roundPlan);
+
+        await animateAllColumnsTopToBottom(prevGrid, state.grid);
+        renderGrid(new Set(), new Set(), new Set());
+        await new Promise(function (r) {
+          setTimeout(r, state.turbo ? 90 : 150);
+        });
+
+        if (outcome.match.hasWin) {
+          await resolveCascades(outcome.match, wager, outcome.targetWin, outcome.roundPlan);
+        } else {
+          state.consecutiveLosses += 1;
+          state.winAmount = 0;
+          displayedWinVal = 0;
+          if (isRealMode) {
+            state.balance = Number(spgBridge.getRealBalance() || 0);
+          }
+          updateHud();
+          if (dom.statusBanner) {
+            dom.statusBanner.textContent =
+              (!isRealMode && state.balance < MIN_BET)
+                ? "No funds left. Press RESET to play again."
+                : "No match in the dark temple. Spin again.";
+          }
+        }
+
+        state.spinning = false;
+        updateHud();
+      }
+
+      function bindControls() {
+        if (dom.centerGemSpinBtn) {
+          dom.centerGemSpinBtn.addEventListener("click", handleSpin);
+        }
+
+        if (dom.betMinusBtn) {
+          dom.betMinusBtn.addEventListener("click", function () {
+            if (state.spinning) return;
+            horrorAudio.ensureContext();
+            horrorAudio.playStoneClick();
+            if (state.betIdx > 0) {
+              state.betIdx -= 1;
+              updateHud();
+            }
+          });
+        }
+
+        if (dom.betPlusBtn) {
+          dom.betPlusBtn.addEventListener("click", function () {
+            if (state.spinning) return;
+            horrorAudio.ensureContext();
+            horrorAudio.playStoneClick();
+            if (state.betIdx < BET_STEPS.length - 1) {
+              state.betIdx += 1;
+              updateHud();
+            }
+          });
+        }
+
+        if (dom.turboBtn) {
+          dom.turboBtn.addEventListener("click", function () {
+            if (state.spinning) return;
+            horrorAudio.ensureContext();
+            horrorAudio.playStoneClick();
+            state.turbo = !state.turbo;
+            updateHud();
+          });
+        }
+
+        if (dom.soundBtn) {
+          dom.soundBtn.addEventListener("click", function () {
+            const next = !state.soundEnabled;
+            horrorAudio.setEnabled(next);
+            if (next) {
+              horrorAudio.ensureContext();
+              horrorAudio.playStoneClick();
+            }
+            updateHud();
+          });
+        }
+      }
+
+      function initGame() {
+        try {
+          if (isRealMode) {
+            state.balance = Number(spgBridge.getRealBalance() || 0);
+            if (typeof spgBridge.subscribeBalance === "function") {
+              spgBridge.subscribeBalance(function (bal) {
+                if (!state.spinning) {
+                  state.balance = Number(bal || 0);
+                  updateHud();
+                }
+              });
+            }
+          }
+          state.grid = createInitialGrid();
+          updateWoodenBoxes();
+          renderGrid(new Set(), new Set(), new Set());
+          updateHud();
+          bindControls();
+          initOuterEmbers();
+        } catch (err) {
+          if (dom.statusBanner) {
+            dom.statusBanner.textContent = "Ready. Press SPIN to begin.";
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initGame);
+      } else {
+        initGame();
+      }
+    })();
+  </script>
+</body>
+</html>

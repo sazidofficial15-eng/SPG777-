@@ -1,0 +1,327 @@
+{
+  "entities": {
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global payment gateway, game controls, promos, VIP tiers, and support settings controlled by Admin and synced live to Player Web.",
+      "type": "object",
+      "properties": {
+        "ch1Phone": { "type": "string", "maxLength": 32 },
+        "ch1Min": { "type": "number" },
+        "ch1Max": { "type": "number" },
+        "ch1Presets": { "type": "array" },
+        "ch1Enabled": { "type": "boolean" },
+        "ch2Phone": { "type": "string", "maxLength": 32 },
+        "ch2Min": { "type": "number" },
+        "ch2Max": { "type": "number" },
+        "ch2Presets": { "type": "array" },
+        "ch2Enabled": { "type": "boolean" },
+        "methodBkash": { "type": "boolean" },
+        "methodNagad": { "type": "boolean" },
+        "methodRocket": { "type": "boolean" },
+        "methodUpay": { "type": "boolean" },
+        "withdrawMin": { "type": "number" },
+        "withdrawMax": { "type": "number" },
+        "disabledGames": { "type": "array" },
+        "games": { "type": "array" },
+        "promoCodes": { "type": "array" },
+        "promoRatePer100": { "type": "number" },
+        "vipTiers": { "type": "array" },
+        "bannerTag": { "type": "string", "maxLength": 120 },
+        "bannerTitle": { "type": "string", "maxLength": 160 },
+        "bannerDesc": { "type": "string", "maxLength": 400 },
+        "supportAutoReply": { "type": "string", "maxLength": 600 },
+        "officialFbUrl": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ch1Phone",
+        "ch1Min",
+        "ch1Max",
+        "ch1Presets",
+        "ch1Enabled",
+        "ch2Phone",
+        "ch2Min",
+        "ch2Max",
+        "ch2Presets",
+        "ch2Enabled",
+        "methodBkash",
+        "methodNagad",
+        "methodRocket",
+        "methodUpay",
+        "withdrawMin",
+        "withdrawMax",
+        "disabledGames",
+        "games",
+        "promoCodes",
+        "promoRatePer100",
+        "vipTiers",
+        "bannerTag",
+        "bannerTitle",
+        "bannerDesc",
+        "supportAutoReply",
+        "officialFbUrl",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized admin role registry document.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["superadmin", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Player wallet balance, turnover, VIP progression, and bonus state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "balance": { "type": "number" },
+        "turnover": { "type": "number" },
+        "vipLevel": { "type": "integer" },
+        "vipTotalDeposit": { "type": "number" },
+        "vipTotalBet": { "type": "number" },
+        "hasDepositedOnce": { "type": "boolean" },
+        "isBanned": { "type": "boolean" },
+        "usedPromoCodes": { "type": "array" },
+        "lastPromoUsedAt": { "type": "number" },
+        "needsDepositAfterThree": { "type": "boolean" },
+        "depositConfirmedSinceThree": { "type": "boolean" },
+        "claimedBonuses": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "username",
+        "balance",
+        "turnover",
+        "vipLevel",
+        "vipTotalDeposit",
+        "vipTotalBet",
+        "hasDepositedOnce",
+        "isBanned",
+        "usedPromoCodes",
+        "lastPromoUsedAt",
+        "needsDepositAfterThree",
+        "depositConfirmedSinceThree",
+        "claimedBonuses",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerPrivateInfo": {
+      "title": "PlayerPrivateInfo",
+      "description": "Isolated PII, bound withdrawal wallets, and hashed transaction password for a player (no plaintext passwords).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "nickname": { "type": "string", "maxLength": 80 },
+        "google": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "wallets": { "type": "array" },
+        "walletBound": { "type": "boolean" },
+        "loginPassChanged": { "type": "boolean" },
+        "withdrawPasswordHash": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "fullName",
+        "city",
+        "nickname",
+        "google",
+        "email",
+        "phone",
+        "wallets",
+        "walletBound",
+        "loginPassChanged",
+        "withdrawPasswordHash",
+        "updatedAt"
+      ]
+    },
+    "GameHistoryEntry": {
+      "title": "GameHistoryEntry",
+      "description": "Per-player game bet, refund, and win audit history entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameId": { "type": "string", "maxLength": 64 },
+        "gameTitle": { "type": "string", "maxLength": 120 },
+        "mode": { "type": "string", "enum": ["real", "demo"] },
+        "eventType": { "type": "string", "enum": ["bet", "win", "refund"] },
+        "amount": { "type": "number" },
+        "detail": { "type": "string", "maxLength": 240 },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "gameId",
+        "gameTitle",
+        "mode",
+        "eventType",
+        "amount",
+        "detail",
+        "createdAtMs",
+        "createdAt"
+      ]
+    },
+    "PlayerTransaction": {
+      "title": "PlayerTransaction",
+      "description": "Deposit, withdrawal, bonus, and promo transaction ledger record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 64 },
+        "type": { "type": "string", "enum": ["deposit", "withdraw", "bonus", "promo"] },
+        "title": { "type": "string", "maxLength": 160 },
+        "amount": { "type": "number" },
+        "meta": { "type": "string", "maxLength": 240 },
+        "method": { "type": "string", "maxLength": 40 },
+        "trxId": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "success", "reject"] },
+        "timeLabel": { "type": "string", "maxLength": 80 },
+        "baseTitle": { "type": "string", "maxLength": 160 },
+        "baseMeta": { "type": "string", "maxLength": 240 },
+        "createdAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId",
+        "username",
+        "type",
+        "title",
+        "amount",
+        "meta",
+        "method",
+        "trxId",
+        "status",
+        "timeLabel",
+        "baseTitle",
+        "baseMeta",
+        "createdAtMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PlayerNotification": {
+      "title": "PlayerNotification",
+      "description": "Inbox notification pushed to a player from game wins, approvals, or admin broadcasts.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "detail": { "type": "string", "maxLength": 600 },
+        "timeLabel": { "type": "string", "maxLength": 80 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "detail", "timeLabel", "read", "createdAt"]
+    },
+    "SupportThread": {
+      "title": "SupportThread",
+      "description": "Parent thread metadata for a player's live support conversation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 64 },
+        "lastMessage": { "type": "string", "maxLength": 600 },
+        "lastSender": { "type": "string", "enum": ["user", "support"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "lastMessage", "lastSender", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Individual message inside a player support thread.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sender": { "type": "string", "enum": ["user", "support"] },
+        "text": { "type": "string", "maxLength": 1000 },
+        "timeLabel": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "sender", "text", "timeLabel", "createdAt"]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique lowercase username reservation mapping to a player UID without storing PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "WalletLock": {
+      "title": "WalletLock",
+      "description": "Global uniqueness lock preventing the same mobile wallet number from being linked to multiple accounts.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "group": { "type": "string", "enum": ["bKash", "Nagad", "Rocket", "Upay"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "group", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/platformConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Publicly readable platform configuration editable only by admins."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Admin role grants."
+    },
+    "/usernames/{usernameKey}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique username registry preventing duplicate registrations."
+    },
+    "/walletLocks/{walletNumber}": {
+      "schema": { "$ref": "#/entities/WalletLock" },
+      "description": "Global wallet number lock enforcing 1-account-per-wallet-number."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Player wallet and progression records."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/PlayerPrivateInfo" },
+      "description": "Isolated PII, bound e-wallets, and hashed transaction PIN for each player."
+    },
+    "/users/{userId}/gameHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/GameHistoryEntry" },
+      "description": "Per-player real-money game bet, refund, and win history."
+    },
+    "/transactions/{txId}": {
+      "schema": { "$ref": "#/entities/PlayerTransaction" },
+      "description": "Deposits, withdrawals, bonuses, and promos."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/PlayerNotification" },
+      "description": "Inbox notifications targeted by userId."
+    },
+    "/supportThreads/{userId}": {
+      "schema": { "$ref": "#/entities/SupportThread" },
+      "description": "Live support chat thread metadata per player."
+    },
+    "/supportThreads/{userId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Individual support messages under a player thread."
+    }
+  }
+}

@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PLINKO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Base reset & touch protection */
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #050b18;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Mobile-portrait frame */
+    #app-frame {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 520px;
+      max-height: 960px;
+      aspect-ratio: 9 / 16;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: radial-gradient(circle at 50% 6%, #1f5fa8 0%, #0f3669 42%, #071936 85%, #040e21 100%);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), inset 0 0 0 1px rgba(125, 196, 255, 0.16);
+    }
+
+    @media (max-aspect-ratio: 9/16) and (max-width: 640px) {
+      #app-frame {
+        width: 100vw;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        aspect-ratio: auto;
+        box-shadow: none;
+      }
+    }
+
+    /* Royal blue overhead spotlight rays */
+    .light-rays {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+      background:
+        conic-gradient(
+          from 162deg at 50% -4%,
+          transparent 0deg,
+          rgba(120, 198, 255, 0.13) 9deg,
+          transparent 18deg,
+          rgba(120, 198, 255, 0.08) 28deg,
+          transparent 37deg,
+          rgba(120, 198, 255, 0.14) 47deg,
+          transparent 57deg,
+          rgba(120, 198, 255, 0.08) 67deg,
+          transparent 76deg,
+          rgba(120, 198, 255, 0.12) 86deg,
+          transparent 96deg
+        );
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.28) 65%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.28) 65%, transparent 100%);
+    }
+
+    /* Watermarked PLINKO text across the board */
+    .board-watermark {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%) scaleY(1.12);
+      font-family: 'Fredoka', 'Inter', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(136, 206, 255, 0.15);
+      text-shadow: 0 2px 8px rgba(3, 15, 36, 0.35);
+      pointer-events: none;
+      z-index: 2;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    /* Left-edge metallic JILI badge */
+    .jili-side-tab {
+      position: absolute;
+      left: 0;
+      top: 7.5%;
+      z-index: 25;
+      background: linear-gradient(180deg, #b8822e 0%, #865716 55%, #5c3809 100%);
+      border: 1.5px solid #f0c96d;
+      border-left: none;
+      border-radius: 0 12px 12px 0;
+      padding: 10px 6px;
+      box-shadow: 3px 4px 12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 240, 185, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .jili-side-tab:active {
+      transform: translateX(2px) scale(0.97);
+    }
+
+    .jili-vertical-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 1px;
+      color: #fff2be;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Expand / collapse arrow badge below JILI tab */
+    .jili-sub-badge {
+      position: absolute;
+      left: 0;
+      top: 17.5%;
+      z-index: 25;
+      width: 34px;
+      height: 34px;
+      border-radius: 0 9999px 9999px 0;
+      background: linear-gradient(180deg, #4f6b8a 0%, #24374d 100%);
+      border: 1.5px solid rgba(173, 214, 255, 0.45);
+      border-left: none;
+      box-shadow: 2px 3px 10px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .jili-sub-badge.expanded svg {
+      transform: rotate(180deg);
+    }
+
+    /* Metallic 777 badge */
+    .badge-777 {
+      background: linear-gradient(180deg, #ffd76a 0%, #d4881c 48%, #8d4c06 100%);
+      border: 2px solid #ffe99e;
+      border-radius: 10px;
+      padding: 3px 8px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .badge-777:active {
+      transform: scale(0.95);
+    }
+
+    .seven-digit {
+      font-family: 'Fredoka', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1;
+      color: #ff2b2b;
+      -webkit-text-stroke: 0.8px #fff5c4;
+      text-shadow: 0 1px 2px rgba(90, 0, 0, 0.75);
+    }
+
+    /* Gold Auto button & Green Drop button */
+    .btn-auto {
+      background: linear-gradient(180deg, #f3be34 0%, #d69312 52%, #a86c04 100%);
+      border: 1.5px solid #ffe48d;
+      box-shadow: 0 4px 0 #6e4300, 0 7px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+
+    .btn-auto:active, .btn-auto.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #6e4300, 0 3px 6px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    .btn-auto.auto-active {
+      background: linear-gradient(180deg, #ffcf48 0%, #e58e0c 55%, #b35900 100%);
+      box-shadow: 0 4px 0 #6b3200, 0 0 16px rgba(255, 198, 46, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.75);
+    }
+
+    .btn-play {
+      background: linear-gradient(180deg, #56d843 0%, #28a81e 55%, #177b10 100%);
+      border: 1.5px solid #b5ff9e;
+      box-shadow: 0 4px 0 #0c4d08, 0 7px 14px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+
+    .btn-play:active, .btn-play.pressed {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #0c4d08, 0 3px 6px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Bottom selector pills */
+    .bottom-pill {
+      background: linear-gradient(180deg, #2b689c 0%, #164169 55%, #0e2c48 100%);
+      border: 1px solid rgba(145, 207, 255, 0.35);
+      box-shadow: 0 3px 0 #071726, 0 5px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .bottom-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #071726, 0 2px 5px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Multiplier slots */
+    .slot-box {
+      border-radius: 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      font-weight: 800;
+      color: #0d1b2a;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.12s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slot-box.hit {
+      transform: translateY(4px) scale(1.06);
+      filter: brightness(1.35);
+      box-shadow: 0 0 14px rgba(255, 236, 128, 0.9), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Floating WIN toast */
+    @keyframes winPopIn {
+      0% {
+        opacity: 0;
+        transform: translateX(-14px) scale(0.86);
+      }
+      18% {
+        opacity: 1;
+        transform: translateX(0) scale(1.04);
+      }
+      80% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.95);
+      }
+    }
+
+    .win-floating-item {
+      animation: winPopIn 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 10px rgba(255, 215, 0, 0.45);
+    }
+
+    /* Hand pointer over Drop button */
+    @keyframes pointerPulse {
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      50% {
+        transform: translate(-6px, -7px) scale(0.92);
+      }
+    }
+
+    .hand-pointer {
+      animation: pointerPulse 1.35s ease-in-out infinite;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65));
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(10, 25, 48, 0.4);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(120, 185, 245, 0.4);
+      border-radius: 999px;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Main Mobile Portrait Container -->
+  <div id="app-frame">
+    <!-- Top Light Rays -->
+    <div class="light-rays"></div>
+
+    <!-- Left-edge metallic JILI badge -->
+    <button
+      id="jili-tab-btn"
+      type="button"
+      aria-label="JILI Plinko Info"
+      class="jili-side-tab"
+    >
+      <span class="jili-vertical-text">JILI</span>
+    </button>
+
+    <!-- Collapse / expand arrow button below JILI tab -->
+    <button
+      id="jili-sub-btn"
+      type="button"
+      aria-label="Toggle Compact Board"
+      title="Toggle Board Height"
+      class="jili-sub-badge"
+    >
+      <svg class="w-4 h-4 text-amber-200 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
+
+    <!-- Top Header Bar -->
+    <header class="relative z-20 flex items-center justify-between px-3.5 pt-2.5 pb-1">
+      <!-- Top-left gear settings button -->
+      <button
+        id="settings-btn"
+        type="button"
+        aria-label="Game Settings"
+        class="w-9 h-9 rounded-full bg-slate-900/45 hover:bg-slate-800/65 border border-sky-300/30 flex items-center justify-center text-slate-200 shadow-md transition active:scale-95"
+      >
+        <svg id="gear-icon" class="w-5 h-5 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+
+      <!-- Center Spacer -->
+      <div class="flex-1"></div>
+
+      <!-- Top-right history clock button & 777 badge -->
+      <div class="flex flex-col items-end gap-1.5">
+        <button
+          id="history-btn"
+          type="button"
+          aria-label="Bet History"
+          class="w-8 h-8 rounded-full bg-slate-900/50 hover:bg-slate-800/70 border border-sky-300/35 flex items-center justify-center text-sky-200 shadow-md transition active:scale-95"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="12 7 12 12 15.5 14" />
+          </svg>
+        </button>
+
+        <!-- Metallic 777 badge -->
+        <button id="badge-777-btn" type="button" aria-label="Jackpot Bonus Info" class="badge-777">
+          <span class="seven-digit">7</span>
+          <span class="seven-digit -ml-0.5">7</span>
+          <span class="seven-digit -ml-0.5">7</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Recent Multiplier Strip + Progress Bar Strip -->
+    <section class="relative z-20 px-3 pt-0.5 pb-1">
+      <div class="w-full h-7 rounded-full bg-slate-950/55 border border-sky-300/20 px-2 flex items-center gap-1.5 overflow-hidden shadow-inner">
+        <div id="ticker-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <!-- Non-blocking progress bar strip (always ready at startup) -->
+      <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-950/50 overflow-hidden border border-sky-200/15">
+        <div
+          id="ticker-progress"
+          class="h-full rounded-full bg-gradient-to-r from-sky-300 via-cyan-200 to-amber-300 transition-all duration-300"
+          style="width: 100%;"
+        ></div>
+      </div>
+    </section>
+
+    <!-- Central Plinko Board: Hopper, Pin Pyramid, Multiplier Slots -->
+    <main id="playfield-container" class="relative flex-1 w-full min-h-0 flex flex-col justify-between px-2.5 pt-1 pb-1.5 z-10 transition-all duration-200">
+      <!-- Watermarked PLINKO text -->
+      <div id="watermark-text" class="board-watermark text-5xl sm:text-6xl">PLINKO</div>
+
+      <!-- Floating WIN popups -->
+      <div id="floating-wins" class="absolute left-2.5 top-[27%] z-20 flex flex-col gap-1 pointer-events-none"></div>
+
+      <!-- Canvas for Hopper, Pins, and Balls -->
+      <div class="relative flex-1 w-full min-h-0">
+        <canvas id="plinko-canvas" class="w-full h-full block"></canvas>
+      </div>
+
+      <!-- Bottom Multiplier Slots Row -->
+      <div id="multiplier-slots" class="relative z-20 w-full grid gap-[2px] pt-1">
+        <!-- Populated dynamically -->
+      </div>
+    </main>
+
+    <!-- Bottom Action Area: Gold Auto & Green Drop -->
+    <section class="relative z-20 px-3 pb-1.5 grid grid-cols-2 gap-2.5">
+      <!-- Gold Auto Button -->
+      <button
+        id="auto-btn"
+        type="button"
+        aria-label="Auto Drop"
+        class="btn-auto h-12 rounded-xl flex items-center justify-center gap-2 text-white font-extrabold tracking-wide relative"
+      >
+        <svg id="auto-icon" class="w-7 h-7 text-amber-100 drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-15.5-6.36L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M3 12a9 9 0 0 0 15.5 6.36L21 16" />
+          <path d="M16 16h5v5" />
+        </svg>
+        <span id="auto-badge" class="hidden text-xs font-black bg-black/35 px-2 py-0.5 rounded-full text-amber-100">AUTO</span>
+      </button>
+
+      <!-- Green Drop Button -->
+      <button
+        id="play-btn"
+        type="button"
+        aria-label="Drop Ball"
+        class="btn-play h-12 rounded-xl flex items-center justify-center text-white font-extrabold relative"
+      >
+        <svg class="w-7 h-7 text-white drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <polyline points="21 3 21 9 15 9" />
+        </svg>
+
+        <!-- Animated Hand Pointer Hint -->
+        <div id="hand-hint" class="hand-pointer pointer-events-none absolute -bottom-3 right-5 z-30">
+          <svg class="w-11 h-11" viewBox="0 0 64 64" fill="none">
+            <path d="M26 32V13.5C26 11.567 27.567 10 29.5 10C31.433 10 33 11.567 33 13.5V29H35.5C37.157 29 38.5 30.343 38.5 32V32.5C39.88 32.5 41 33.62 41 35V35.5C42.38 35.5 43.5 36.62 43.5 38V44.5C43.5 51.404 37.904 57 31 57H27.5C22.253 57 18 52.747 18 47.5V39.5C18 37.567 19.567 36 21.5 36C22.6 36 23.62 36.51 24.28 37.38L26 39.6V32Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.6" stroke-linejoin="round" />
+            <path d="M31 32V37M35.5 32V37.5M39 35V39" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
+      </button>
+    </section>
+
+    <!-- Live Balance Readout -->
+    <div class="relative z-20 text-center pb-1.5">
+      <div class="inline-flex items-center gap-1.5 text-sm sm:text-base font-extrabold tracking-wide drop-shadow">
+        <span class="text-amber-300">Balance :</span>
+        <span id="balance-value" class="text-white tabular-nums">1000.00</span>
+      </div>
+    </div>
+
+    <!-- Bottom Selector Bar: Bet, Risk Mode (Easy/Medium/Hard), Lines (Lines 12 default) -->
+    <footer class="relative z-20 px-3 pb-3 grid grid-cols-3 gap-2">
+      <!-- Bet Selector Button -->
+      <button id="bet-btn" type="button" class="bottom-pill h-12 rounded-xl px-2 flex flex-col items-center justify-center text-white">
+        <svg class="w-5 h-4 text-sky-100 mb-0.5" viewBox="0 0 24 20" fill="currentColor">
+          <ellipse cx="12" cy="5" rx="8" ry="3" fill="#7dd3fc" />
+          <path d="M4 5v4c0 1.66 3.58 3 8 3s8-1.34 8-3V5c0 1.66-3.58 3-8 3S4 6.66 4 5z" fill="#38bdf8" />
+          <path d="M4 9v4c0 1.66 3.58 3 8 3s8-1.34 8-3V9c0 1.66-3.58 3-8 3S4 10.66 4 9z" fill="#0284c7" />
+          <path d="M4 13v3c0 1.66 3.58 3 8 3s8-1.34 8-3v-3c0 1.66-3.58 3-8 3s-8-1.34-8-3z" fill="#0369a1" />
+        </svg>
+        <span id="bet-label" class="text-xs font-extrabold tracking-tight leading-none">Bet 1</span>
+      </button>
+
+      <!-- Risk Mode Selector Button -->
+      <button id="mode-btn" type="button" class="bottom-pill h-12 rounded-xl px-2 flex flex-col items-center justify-center text-white">
+        <svg class="w-5 h-4 text-sky-100 mb-0.5" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.5 15a9 9 0 0 1 17 0" />
+          <path d="M12 14l4.5-5.5" />
+          <circle cx="12" cy="14" r="1.5" fill="currentColor" />
+        </svg>
+        <span id="mode-label" class="text-xs font-extrabold tracking-tight leading-none">Easy</span>
+      </button>
+
+      <!-- Lines Selector Button -->
+      <button id="lines-btn" type="button" class="bottom-pill h-12 rounded-xl px-2 flex flex-col items-center justify-center text-white">
+        <svg class="w-5 h-4 text-sky-100 mb-0.5" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="4" x2="20" y2="4" />
+          <line x1="4" y1="9" x2="20" y2="9" />
+          <line x1="4" y1="14" x2="15" y2="14" />
+        </svg>
+        <span id="lines-label" class="text-xs font-extrabold tracking-tight leading-none">Lines 12</span>
+      </button>
+    </footer>
+
+    <!-- Popover Backdrop -->
+    <div id="popover-backdrop" class="hidden fixed inset-0 z-30 bg-black/45" onclick="closeAllPopovers()"></div>
+
+    <!-- Multi-Column Bet Popover Grid -->
+    <div id="bet-popover" class="hidden absolute left-3 bottom-16 z-40 w-[236px] rounded-xl bg-slate-900/95 border border-sky-400/40 p-2 shadow-2xl backdrop-blur-md">
+      <div class="flex items-center justify-between px-1 pb-1.5 mb-1.5 border-b border-slate-700/80">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Select Bet</span>
+        <button type="button" onclick="closeAllPopovers()" class="text-slate-400 hover:text-white text-xs font-bold px-1">✕</button>
+      </div>
+      <div id="bet-grid" class="grid grid-cols-3 gap-1.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Risk Mode Selector Popover -->
+    <div id="mode-popover" class="hidden absolute left-1/2 -translate-x-1/2 bottom-16 z-40 w-40 rounded-xl bg-slate-900/95 border border-sky-400/40 p-1.5 shadow-2xl backdrop-blur-md">
+      <button data-mode="Hard" type="button" class="mode-option w-full py-2 px-3 rounded-lg text-sm font-extrabold text-center transition">Hard</button>
+      <button data-mode="Medium" type="button" class="mode-option w-full py-2 px-3 rounded-lg text-sm font-extrabold text-center transition mt-1">Medium</button>
+      <button data-mode="Easy" type="button" class="mode-option w-full py-2 px-3 rounded-lg text-sm font-extrabold text-center transition mt-1">Easy</button>
+    </div>
+
+    <!-- Multi-Column Lines Popover Grid -->
+    <div id="lines-popover" class="hidden absolute right-3 bottom-16 z-40 w-[204px] rounded-xl bg-slate-900/95 border border-sky-400/40 p-2 shadow-2xl backdrop-blur-md">
+      <div class="flex items-center justify-between px-1 pb-1.5 mb-1.5 border-b border-slate-700/80">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Select Lines</span>
+        <button type="button" onclick="closeAllPopovers()" class="text-slate-400 hover:text-white text-xs font-bold px-1">✕</button>
+      </div>
+      <div id="lines-grid" class="grid grid-cols-3 gap-1.5">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Insufficient Balance Modal -->
+    <div id="insufficient-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 backdrop-blur-[2px]">
+      <div class="w-full max-w-[310px] rounded-2xl bg-gradient-to-b from-slate-800 to-slate-950 border border-slate-600/70 shadow-2xl overflow-hidden text-center">
+        <div class="py-3 px-4 bg-slate-900/80 border-b border-slate-700/70">
+          <h3 class="text-base font-extrabold text-white tracking-wide">Message</h3>
+        </div>
+        <div class="px-5 py-6">
+          <p class="text-sm font-semibold text-slate-200 leading-relaxed">Insufficient balance.</p>
+          <button
+            type="button"
+            onclick="refillBalanceFromModal()"
+            class="mt-3 text-xs font-bold text-amber-300 hover:text-amber-200 underline underline-offset-2"
+          >
+            + Reset to 1000.00 Balance
+          </button>
+        </div>
+        <div class="px-6 pb-4 pt-1 flex justify-center">
+          <button
+            id="confirm-insufficient-btn"
+            type="button"
+            onclick="closeInsufficientModal()"
+            class="w-36 h-10 rounded-xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-white font-extrabold text-sm shadow-lg border border-emerald-200/50 active:scale-95 transition"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 backdrop-blur-[2px]">
+      <div class="w-full max-w-[330px] rounded-2xl bg-gradient-to-b from-slate-800 to-slate-950 border border-sky-400/35 shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 bg-slate-900/80 border-b border-slate-700/70">
+          <h3 class="text-base font-extrabold text-white">Settings</h3>
+          <button type="button" onclick="closeModal('settings-modal')" class="text-slate-400 hover:text-white font-bold px-1.5">✕</button>
+        </div>
+        <div class="p-4 space-y-3.5 text-sm text-slate-200">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold">Sound Effects</span>
+            <button
+              id="sound-toggle-btn"
+              type="button"
+              onclick="toggleSound()"
+              class="px-3.5 py-1.5 rounded-lg font-bold text-xs bg-emerald-600 text-white shadow"
+            >
+              ON
+            </button>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-semibold">Hand Pointer Hint</span>
+            <button
+              id="hint-toggle-btn"
+              type="button"
+              onclick="toggleHint()"
+              class="px-3.5 py-1.5 rounded-lg font-bold text-xs bg-sky-600 text-white shadow"
+            >
+              SHOWN
+            </button>
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onclick="resetDemoSession()"
+              class="flex-1 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 font-bold text-xs transition"
+            >
+              Reset Balance (1000)
+            </button>
+            <button
+              type="button"
+              onclick="addDemoBalance(100)"
+              class="flex-1 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 font-bold text-xs transition"
+            >
+              +100.00 Balance
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 backdrop-blur-[2px]">
+      <div class="w-full max-w-[340px] rounded-2xl bg-gradient-to-b from-slate-800 to-slate-950 border border-sky-400/35 shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 bg-slate-900/80 border-b border-slate-700/70">
+          <h3 class="text-base font-extrabold text-white">Drop History</h3>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="clearHistoryLog()" class="text-[11px] font-bold text-amber-300 hover:underline">Clear</button>
+            <button type="button" onclick="closeModal('history-modal')" class="text-slate-400 hover:text-white font-bold px-1.5">✕</button>
+          </div>
+        </div>
+        <div id="history-list" class="p-3 max-h-72 overflow-y-auto custom-scroll space-y-2 text-xs">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Modal -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4 backdrop-blur-[2px]">
+      <div class="w-full max-w-[330px] rounded-2xl bg-gradient-to-b from-slate-800 to-slate-950 border border-amber-400/40 shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-4 py-3 bg-slate-900/80 border-b border-slate-700/70">
+          <h3 id="info-modal-title" class="text-base font-extrabold text-amber-300">PLINKO</h3>
+          <button type="button" onclick="closeModal('info-modal')" class="text-slate-400 hover:text-white font-bold px-1.5">✕</button>
+        </div>
+        <div id="info-modal-body" class="p-4 text-xs text-slate-200 space-y-2.5 leading-relaxed">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * MULTIPLIER TABLES, GAME STATE & SAFE WEB AUDIO SYNTHESIZER
+     * =========================================================================
+     */
+
+    const BET_OPTIONS = [100, 90, 80, 70, 60, 50, 30, 20, 15, 10, 8, 5, 3, 2, 1];
+    const LINE_OPTIONS = [16, 15, 14, 13, 12, 11, 10, 9, 8];
+
+    const spgSearch = new URLSearchParams(window.location.search);
+    const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+    const isRealMode = spgSearch.get('mode') === 'real' && !!spgBridge;
+
+    const MULTIPLIER_TABLES = {
+      Easy: {
+        8:  [6, 2.2, 1.1, 0.9, 0.5, 0.9, 1.1, 2.2, 6],
+        9:  [7, 2.4, 1.3, 1, 0.7, 0.7, 1, 1.3, 2.4, 7],
+        10: [9, 2.1, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 2.1, 9],
+        11: [9, 2.5, 1.9, 1.1, 1, 0.7, 0.7, 1, 1.1, 1.9, 2.5, 9],
+        12: [10, 2.4, 1.3, 1.2, 1.1, 1, 0.5, 1, 1.1, 1.2, 1.3, 2.4, 10],
+        13: [12, 3, 1.6, 1.2, 1.1, 1, 0.7, 0.7, 1, 1.1, 1.2, 1.6, 3, 12],
+        14: [14, 3.2, 1.8, 1.3, 1.1, 1, 0.8, 0.5, 0.8, 1, 1.1, 1.3, 1.8, 3.2, 14],
+        15: [15, 3.5, 2, 1.4, 1.2, 1, 0.8, 0.7, 0.7, 0.8, 1, 1.2, 1.4, 2, 3.5, 15],
+        16: [16, 6, 2.5, 1.7, 1.3, 1.2, 1.1, 0.9, 0.5, 0.9, 1.1, 1.2, 1.3, 1.7, 2.5, 6, 16]
+      },
+      Medium: {
+        8:  [13, 3, 1.3, 0.7, 0.4, 0.7, 1.3, 3, 13],
+        9:  [18, 4, 1.7, 0.9, 0.5, 0.5, 0.9, 1.7, 4, 18],
+        10: [22, 5, 2, 1.4, 0.6, 0.4, 0.6, 1.4, 2, 5, 22],
+        11: [24, 6, 3, 1.8, 0.7, 0.5, 0.5, 0.7, 1.8, 3, 6, 24],
+        12: [35, 10, 3.7, 1.8, 1.1, 0.6, 0.3, 0.6, 1.1, 1.8, 3.7, 10, 35],
+        13: [43, 13, 6, 3, 1.3, 0.7, 0.4, 0.4, 0.7, 1.3, 3, 6, 13, 43],
+        14: [58, 15, 7, 4, 1.9, 1, 0.5, 0.2, 0.5, 1, 1.9, 4, 7, 15, 58],
+        15: [88, 18, 11, 5, 3, 1.3, 0.5, 0.3, 0.3, 0.5, 1.3, 3, 5, 11, 18, 88],
+        16: [110, 41, 10, 5, 3, 1.5, 1, 0.5, 0.3, 0.5, 1, 1.5, 3, 5, 10, 41, 110]
+      },
+      Hard: {
+        8:  [29, 4, 1.5, 0.3, 0.2, 0.3, 1.5, 4, 29],
+        9:  [43, 7, 2, 0.6, 0.2, 0.2, 0.6, 2, 7, 43],
+        10: [76, 10, 3, 0.9, 0.3, 0.2, 0.3, 0.9, 3, 10, 76],
+        11: [120, 14, 5.2, 1.4, 0.4, 0.2, 0.2, 0.4, 1.4, 5.2, 14, 120],
+        12: [170, 20, 7, 2.2, 0.7, 0.2, 0.2, 0.2, 0.7, 2.2, 7, 20, 170],
+        13: [260, 37, 11, 4, 1, 0.2, 0.2, 0.2, 0.2, 1, 4, 11, 37, 260],
+        14: [420, 56, 18, 5, 1.9, 0.3, 0.2, 0.2, 0.2, 0.3, 1.9, 5, 18, 56, 420],
+        15: [620, 83, 27, 8, 3, 0.5, 0.2, 0.2, 0.2, 0.2, 0.5, 3, 8, 27, 83, 620],
+        16: [1000, 130, 26, 9, 4, 2, 0.2, 0.2, 0.2, 0.2, 0.2, 2, 4, 9, 26, 130, 1000]
+      }
+    };
+
+    const state = {
+      balance: 1000.00,
+      startingBalance: 1000.00,
+      bet: 1,
+      mode: 'Easy',
+      lines: 12,
+      dropCount: 0,
+      smallWinQuota: 6,
+      smallWinsGiven: 0,
+      soundEnabled: true,
+      showHandHint: true,
+      compactBoard: false,
+      autoDrop: false,
+      autoTimer: null,
+      recentMultipliers: ['1x', '0.9x', '0.5x'],
+      history: [],
+      pins: [],
+      balls: [],
+      sparkles: [],
+      boardGeometry: null
+    };
+
+    // Fault-tolerant Web Audio synthesizer (never throws on mobile)
+    const audioCtx = {
+      ctx: null,
+      ensure() {
+        if (!state.soundEnabled) return null;
+        try {
+          if (!this.ctx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            this.ctx = new AudioContextClass();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch (_err) {
+          return null;
+        }
+      },
+      playClick(freq = 560) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.05);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.065);
+        } catch (_err) {}
+      },
+      playPegHit(rowIndex = 0) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const baseFreq = 680 + Math.min(rowIndex, 16) * 28 + (Math.random() * 40 - 20);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.72, now + 0.045);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+        } catch (_err) {}
+      },
+      playWin(mult) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const notes = mult >= 5 ? [523.25, 659.25, 783.99, 1046.5] : [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const start = now + idx * 0.075;
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.11, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.25);
+          });
+        } catch (_err) {}
+      },
+      playLowMult() {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(310, now);
+          osc.frequency.exponentialRampToValueAtTime(195, now + 0.16);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        } catch (_err) {}
+      }
+    };
+
+    /**
+     * =========================================================================
+     * FORMATTING & UI SYNCHRONIZATION
+     * =========================================================================
+     */
+
+    function formatBalance(val) {
+      const safeVal = Number.isFinite(val) ? Math.max(0, val) : 1000.00;
+      return safeVal.toFixed(2);
+    }
+
+    function formatMultiplierText(mult) {
+      return `${mult}x`;
+    }
+
+    function updateBalanceUI() {
+      const el = document.getElementById('balance-value');
+      if (el) el.textContent = formatBalance(state.balance);
+    }
+
+    function updateControlLabels() {
+      const betLabel = document.getElementById('bet-label');
+      const modeLabel = document.getElementById('mode-label');
+      const linesLabel = document.getElementById('lines-label');
+
+      if (betLabel) betLabel.textContent = `Bet ${state.bet}`;
+      if (modeLabel) modeLabel.textContent = state.mode;
+      if (linesLabel) linesLabel.textContent = `Lines ${state.lines}`;
+
+      document.querySelectorAll('.bet-option-btn').forEach((btn) => {
+        const val = Number(btn.dataset.bet);
+        if (val === state.bet) {
+          btn.className = 'bet-option-btn py-1.5 px-2 rounded-lg text-xs font-extrabold bg-emerald-500 text-slate-950 ring-2 ring-amber-300 shadow transition';
+        } else {
+          btn.className = 'bet-option-btn py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition';
+        }
+      });
+
+      document.querySelectorAll('.lines-option-btn').forEach((btn) => {
+        const val = Number(btn.dataset.lines);
+        if (val === state.lines) {
+          btn.className = 'lines-option-btn py-1.5 px-2 rounded-lg text-xs font-extrabold bg-amber-400 text-slate-950 ring-2 ring-sky-200 shadow transition';
+        } else {
+          btn.className = 'lines-option-btn py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition';
+        }
+      });
+
+      document.querySelectorAll('.mode-option').forEach((btn) => {
+        const m = btn.dataset.mode;
+        if (m === state.mode) {
+          btn.className = 'mode-option w-full py-2 px-3 rounded-lg text-sm font-extrabold text-center transition bg-sky-500 text-white shadow ring-1 ring-sky-200';
+        } else {
+          btn.className = 'mode-option w-full py-2 px-3 rounded-lg text-sm font-bold text-center transition bg-slate-800/80 hover:bg-slate-700 text-slate-200';
+        }
+      });
+    }
+
+    function getSlotColorStyle(mult) {
+      if (mult >= 25) {
+        return 'background: linear-gradient(180deg, #ff5b36 0%, #d9261c 100%); color: #fff7e6;';
+      }
+      if (mult >= 8) {
+        return 'background: linear-gradient(180deg, #ff8c24 0%, #e05a00 100%); color: #fff9eb;';
+      }
+      if (mult >= 2) {
+        return 'background: linear-gradient(180deg, #ffc82c 0%, #e59400 100%); color: #1a1200;';
+      }
+      if (mult >= 1) {
+        return 'background: linear-gradient(180deg, #ffe359 0%, #f0b818 100%); color: #1c1503;';
+      }
+      return 'background: linear-gradient(180deg, #ffe975 0%, #f5c427 100%); color: #241902;';
+    }
+
+    function renderMultiplierSlots() {
+      const container = document.getElementById('multiplier-slots');
+      if (!container) return;
+      const multipliers = MULTIPLIER_TABLES[state.mode][state.lines] || MULTIPLIER_TABLES.Easy[12];
+      container.style.gridTemplateColumns = `repeat(${multipliers.length}, minmax(0, 1fr))`;
+
+      const compact = multipliers.length >= 15;
+      const fontSizeClass = multipliers.length >= 17 ? 'text-[8px]' : (compact ? 'text-[9px]' : 'text-[10px] sm:text-[11px]');
+
+      container.innerHTML = multipliers.map((mult, idx) => {
+        const multLabel = String(mult);
+        return `
+          <div
+            id="slot-${idx}"
+            class="slot-box h-8 sm:h-9 ${fontSizeClass}"
+            style="${getSlotColorStyle(mult)}"
+          >
+            <span>${multLabel}</span>
+            <span class="opacity-85 text-[8px] leading-none">X</span>
+          </div>
+        `;
+      }).join('');
+
+      requestAnimationFrame(rebuildBoardGeometry);
+    }
+
+    function pulseSlot(idx) {
+      const slot = document.getElementById(`slot-${idx}`);
+      if (!slot) return;
+      slot.classList.remove('hit');
+      void slot.offsetWidth;
+      slot.classList.add('hit');
+      setTimeout(() => slot.classList.remove('hit'), 320);
+    }
+
+    function renderTicker() {
+      const ticker = document.getElementById('ticker-pills');
+      const prog = document.getElementById('ticker-progress');
+      if (!ticker) return;
+
+      ticker.innerHTML = state.recentMultipliers.slice(0, 8).map((item) => {
+        const num = parseFloat(item);
+        const pillTone = num >= 2
+          ? 'bg-amber-400/25 text-amber-200 border-amber-300/40'
+          : (num >= 1
+            ? 'bg-emerald-400/20 text-emerald-200 border-emerald-300/35'
+            : 'bg-sky-400/15 text-sky-100 border-sky-300/25');
+        return `
+          <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-extrabold border ${pillTone} tabular-nums">
+            ${item}
+          </span>
+        `;
+      }).join('');
+
+      if (prog) {
+        const ratio = Math.max(8, Math.min(100, (state.balance / Math.max(1, state.startingBalance)) * 100));
+        prog.style.width = `${ratio}%`;
+      }
+    }
+
+    function spawnFloatingWin(amount) {
+      const container = document.getElementById('floating-wins');
+      if (!container || amount <= 0) return;
+      const formattedAmt = Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace(/\.?0+$/, '');
+      const el = document.createElement('div');
+      el.className = 'win-floating-item font-black text-sm sm:text-base tracking-wide text-amber-300';
+      el.textContent = `WIN ${formattedAmt}`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 2250);
+    }
+
+    function recordHistory(entry) {
+      state.history.unshift(entry);
+      if (state.history.length > 40) state.history.pop();
+    }
+
+    function renderHistoryModal() {
+      const list = document.getElementById('history-list');
+      if (!list) return;
+      if (state.history.length === 0) {
+        list.innerHTML = `<div class="text-center text-slate-400 py-8">No drops yet. Tap the green Drop button to start!</div>`;
+        return;
+      }
+      list.innerHTML = state.history.map((h) => {
+        const isWin = h.payout >= h.bet;
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800/75 border border-slate-700/70">
+            <div>
+              <div class="font-extrabold text-white">${h.mode} · ${h.lines} Lines · Bet ${h.bet}</div>
+              <div class="text-[10px] text-slate-400">${h.time}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-black ${isWin ? 'text-emerald-300' : 'text-amber-300'}">${h.mult}x</div>
+              <div class="text-[11px] font-bold ${isWin ? 'text-emerald-400' : 'text-slate-300'}">
+                ${isWin ? '+' : ''}${h.payout.toFixed(2)}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function clearHistoryLog() {
+      state.history = [];
+      renderHistoryModal();
+      audioCtx.playClick(440);
+    }
+
+    /**
+     * =========================================================================
+     * POPOVERS, MODALS & CONTROLS
+     * =========================================================================
+     */
+
+    function buildPopovers() {
+      const betGrid = document.getElementById('bet-grid');
+      if (betGrid) {
+        betGrid.innerHTML = BET_OPTIONS.map((b) => `
+          <button
+            type="button"
+            data-bet="${b}"
+            class="bet-option-btn py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition"
+          >
+            ${b}
+          </button>
+        `).join('');
+
+        betGrid.querySelectorAll('.bet-option-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.bet = Number(btn.dataset.bet);
+            updateControlLabels();
+            closeAllPopovers();
+            audioCtx.playClick(620);
+          });
+        });
+      }
+
+      const linesGrid = document.getElementById('lines-grid');
+      if (linesGrid) {
+        linesGrid.innerHTML = LINE_OPTIONS.map((l) => `
+          <button
+            type="button"
+            data-lines="${l}"
+            class="lines-option-btn py-1.5 px-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition"
+          >
+            ${l}
+          </button>
+        `).join('');
+
+        linesGrid.querySelectorAll('.lines-option-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.lines = Number(btn.dataset.lines);
+            updateControlLabels();
+            renderMultiplierSlots();
+            closeAllPopovers();
+            audioCtx.playClick(660);
+          });
+        });
+      }
+
+      document.querySelectorAll('.mode-option').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          updateControlLabels();
+          renderMultiplierSlots();
+          closeAllPopovers();
+          audioCtx.playClick(590);
+        });
+      });
+    }
+
+    function closeAllPopovers() {
+      ['bet-popover', 'mode-popover', 'lines-popover', 'popover-backdrop'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
+    function togglePopover(popoverId) {
+      const target = document.getElementById(popoverId);
+      const backdrop = document.getElementById('popover-backdrop');
+      if (!target || !backdrop) return;
+      const isAlreadyOpen = !target.classList.contains('hidden');
+      closeAllPopovers();
+      if (!isAlreadyOpen) {
+        target.classList.remove('hidden');
+        backdrop.classList.remove('hidden');
+        audioCtx.playClick(500);
+      }
+    }
+
+    function openModal(id) {
+      closeAllPopovers();
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
+      audioCtx.playClick(540);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+      audioCtx.playClick(420);
+    }
+
+    function openInsufficientModal() {
+      stopAutoDrop();
+      const el = document.getElementById('insufficient-modal');
+      if (el) el.classList.remove('hidden');
+      audioCtx.playLowMult();
+    }
+
+    function closeInsufficientModal() {
+      const el = document.getElementById('insufficient-modal');
+      if (el) el.classList.add('hidden');
+    }
+
+    function refillBalanceFromModal() {
+      if (isRealMode) return;
+      state.balance = 1000.00;
+      state.startingBalance = 1000.00;
+      state.dropCount = 0;
+      state.smallWinQuota = 5 + Math.floor(Math.random() * 4);
+      state.smallWinsGiven = 0;
+      updateBalanceUI();
+      renderTicker();
+      closeInsufficientModal();
+      audioCtx.playWin(2);
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      const btn = document.getElementById('sound-toggle-btn');
+      if (btn) {
+        btn.textContent = state.soundEnabled ? 'ON' : 'OFF';
+        btn.className = state.soundEnabled
+          ? 'px-3.5 py-1.5 rounded-lg font-bold text-xs bg-emerald-600 text-white shadow'
+          : 'px-3.5 py-1.5 rounded-lg font-bold text-xs bg-slate-700 text-slate-300';
+      }
+      if (state.soundEnabled) audioCtx.playClick(680);
+    }
+
+    function toggleHint() {
+      state.showHandHint = !state.showHandHint;
+      const hint = document.getElementById('hand-hint');
+      const btn = document.getElementById('hint-toggle-btn');
+      if (hint) hint.classList.toggle('hidden', !state.showHandHint);
+      if (btn) {
+        btn.textContent = state.showHandHint ? 'SHOWN' : 'HIDDEN';
+        btn.className = state.showHandHint
+          ? 'px-3.5 py-1.5 rounded-lg font-bold text-xs bg-sky-600 text-white shadow'
+          : 'px-3.5 py-1.5 rounded-lg font-bold text-xs bg-slate-700 text-slate-300';
+      }
+    }
+
+    function toggleCompactBoard() {
+      state.compactBoard = !state.compactBoard;
+      const btn = document.getElementById('jili-sub-btn');
+      const playfield = document.getElementById('playfield-container');
+      if (btn) btn.classList.toggle('expanded', state.compactBoard);
+      if (playfield) {
+        playfield.classList.toggle('py-3', state.compactBoard);
+      }
+      audioCtx.playClick(580);
+      requestAnimationFrame(rebuildBoardGeometry);
+    }
+
+    function resetDemoSession() {
+      if (isRealMode) return;
+      state.balance = 1000.00;
+      state.startingBalance = 1000.00;
+      state.dropCount = 0;
+      state.smallWinQuota = 5 + Math.floor(Math.random() * 4);
+      state.smallWinsGiven = 0;
+      updateBalanceUI();
+      renderTicker();
+      audioCtx.playClick(520);
+    }
+
+    function addDemoBalance(amount) {
+      if (isRealMode) return;
+      state.balance = Math.round((state.balance + amount) * 100) / 100;
+      state.startingBalance = Math.max(state.startingBalance, state.balance);
+      updateBalanceUI();
+      renderTicker();
+      audioCtx.playWin(1.5);
+    }
+
+    function showInfoModal(type) {
+      const titleEl = document.getElementById('info-modal-title');
+      const bodyEl = document.getElementById('info-modal-body');
+      if (!titleEl || !bodyEl) return;
+
+      if (type === '777') {
+        titleEl.textContent = '777 PLINKO';
+        bodyEl.innerHTML = `
+          <p>Drop golden balls through the pin pyramid into multiplier slots below.</p>
+          <p>Choose between <b>8 to 16 Lines</b>, adjust your <b>Bet</b>, and switch between <b>Easy</b>, <b>Medium</b>, and <b>Hard</b> risk modes.</p>
+        `;
+      } else {
+        titleEl.textContent = 'JILI PLINKO';
+        bodyEl.innerHTML = `
+          <p>Use <b>Drop</b> for a single ball or <b>Auto</b> for continuous drops.</p>
+          <p>Starting balance is <b>1000.00</b>. You can reset or top up anytime inside <b>Settings</b>.</p>
+        `;
+      }
+      openModal('info-modal');
+    }
+
+    function startAutoDrop() {
+      if (state.autoDrop) return;
+      if (state.balance < state.bet) {
+        openInsufficientModal();
+        return;
+      }
+      state.autoDrop = true;
+      const autoBtn = document.getElementById('auto-btn');
+      const autoBadge = document.getElementById('auto-badge');
+      if (autoBtn) autoBtn.classList.add('auto-active');
+      if (autoBadge) autoBadge.classList.remove('hidden');
+
+      spawnBall();
+      state.autoTimer = setInterval(() => {
+        if (!state.autoDrop) return;
+        const ok = spawnBall();
+        if (!ok) stopAutoDrop();
+      }, 650);
+    }
+
+    function stopAutoDrop() {
+      state.autoDrop = false;
+      if (state.autoTimer) {
+        clearInterval(state.autoTimer);
+        state.autoTimer = null;
+      }
+      const autoBtn = document.getElementById('auto-btn');
+      const autoBadge = document.getElementById('auto-badge');
+      if (autoBtn) autoBtn.classList.remove('auto-active');
+      if (autoBadge) autoBadge.classList.add('hidden');
+    }
+
+    function toggleAutoDrop() {
+      if (state.autoDrop) {
+        stopAutoDrop();
+        audioCtx.playClick(450);
+      } else {
+        startAutoDrop();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * PROGRESSION, MEDIUM/HARD VISUAL-ONLY BIG MULTIPLIERS & BALL SPAWNING
+     * =========================================================================
+     */
+
+    function isBigMultiplier(mult, mode) {
+      if (mode === 'Hard') return mult >= 2;
+      if (mode === 'Medium') return mult >= 1.5;
+      return false;
+    }
+
+    function pickSmallWinIndex(multipliers, mode) {
+      const maxWinMult = mode === 'Easy' ? 2.2 : 1.4;
+      const candidates = [];
+      multipliers.forEach((m, idx) => {
+        if (m >= 1.1 && m <= maxWinMult && !isBigMultiplier(m, mode)) {
+          candidates.push(idx);
+        }
+      });
+      if (candidates.length > 0) {
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+
+      const anySmallWin = [];
+      multipliers.forEach((m, idx) => {
+        if (m >= 1 && m <= maxWinMult && !isBigMultiplier(m, mode)) {
+          anySmallWin.push(idx);
+        }
+      });
+      if (anySmallWin.length > 0) {
+        return anySmallWin[Math.floor(Math.random() * anySmallWin.length)];
+      }
+
+      return pickSafeNonBigIndex(multipliers, mode);
+    }
+
+    function pickSafeNonBigIndex(multipliers, mode) {
+      const safeIndices = [];
+      multipliers.forEach((m, idx) => {
+        if (!isBigMultiplier(m, mode)) {
+          safeIndices.push(idx);
+        }
+      });
+      if (safeIndices.length === 0) {
+        return Math.floor(multipliers.length / 2);
+      }
+      const lossSlots = safeIndices.filter((idx) => multipliers[idx] < 1);
+      const pool = lossSlots.length > 0 ? lossSlots : safeIndices;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function localPlinkoFallbackPlan(betAmt) {
+      const shouldWin = Math.random() < (isRealMode ? 0.5 : 0.82);
+      if (!shouldWin) return { shouldWin: false, isBigWin: false, targetPayout: 0, maxAllowedTotalReturn: 999999 };
+      const isBigWin = Math.random() < 0.25;
+      const mult = isBigWin ? (2.0 + Math.random() * 2.5) : (1.2 + Math.random() * 0.6);
+      return { shouldWin: true, isBigWin, targetPayout: Number((betAmt * mult).toFixed(2)), maxAllowedTotalReturn: 999999 };
+    }
+
+    function pickLossSlotIndex(multipliers) {
+      const lossSlots = [];
+      multipliers.forEach((m, idx) => {
+        if (m < 1) lossSlots.push(idx);
+      });
+      if (lossSlots.length > 0) {
+        return lossSlots[Math.floor(Math.random() * lossSlots.length)];
+      }
+      let minIdx = 0;
+      for (let i = 1; i < multipliers.length; i++) {
+        if (multipliers[i] < multipliers[minIdx]) minIdx = i;
+      }
+      return minIdx;
+    }
+
+    function chooseGuidedTargetSlot(multipliers, betAmt, plan) {
+      const cap = isRealMode ? Number(plan?.maxAllowedTotalReturn || 0) : 999999;
+
+      if (!plan || !plan.shouldWin) {
+        return {
+          slotIndex: pickLossSlotIndex(multipliers),
+          grantedSmallWin: false
+        };
+      }
+
+      const winCandidates = [];
+      multipliers.forEach((m, idx) => {
+        const payout = betAmt * m;
+        if (m >= 1 && (!isRealMode || payout <= cap)) {
+          winCandidates.push({ idx, m, payout });
+        }
+      });
+
+      if (winCandidates.length === 0) {
+        return {
+          slotIndex: pickLossSlotIndex(multipliers),
+          grantedSmallWin: false
+        };
+      }
+
+      const sorted = [...winCandidates].sort(
+        (a, b) => Math.abs(a.payout - plan.targetPayout) - Math.abs(b.payout - plan.targetPayout)
+      );
+      const bestDist = Math.abs(sorted[0].payout - plan.targetPayout);
+      const nearBest = sorted.filter((c) => Math.abs(c.payout - plan.targetPayout) <= bestDist + betAmt * 0.45);
+      const chosen = nearBest[Math.floor(Math.random() * nearBest.length)];
+      return {
+        slotIndex: chosen.idx,
+        grantedSmallWin: !plan.isBigWin
+      };
+    }
+
+    function spawnBall() {
+      if (state.balance < state.bet) {
+        openInsufficientModal();
+        return false;
+      }
+
+      if (isRealMode) {
+        if (!spgBridge.placeRealBet(state.bet)) {
+          openInsufficientModal();
+          return false;
+        }
+        state.balance = Number(spgBridge.getRealBalance()) || 0;
+      } else {
+        state.balance = Math.round((state.balance - state.bet) * 100) / 100;
+      }
+
+      const hintEl = document.getElementById('hand-hint');
+      if (hintEl) hintEl.classList.add('hidden');
+
+      state.dropCount += 1;
+      updateBalanceUI();
+      renderTicker();
+      audioCtx.playClick(640);
+
+      rebuildBoardGeometry();
+      const geom = state.boardGeometry;
+      const multipliers = MULTIPLIER_TABLES[state.mode][state.lines] || MULTIPLIER_TABLES.Easy[12];
+      const roundPlan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === 'function')
+        ? spgBridge.planNormalRoundOutcome(state.bet, { isReal: isRealMode, balance: state.balance, postBetDeducted: true })
+        : localPlinkoFallbackPlan(state.bet);
+      const { slotIndex: targetSlotIndex, grantedSmallWin } = chooseGuidedTargetSlot(
+        multipliers,
+        state.bet,
+        roundPlan
+      );
+
+      const desiredX = geom.slotStartX + (targetSlotIndex + 0.5) * geom.slotWidth;
+      const jitterX = (Math.random() - 0.5) * (geom.colSpacing * 0.24);
+
+      state.balls.push({
+        x: geom.centerX + jitterX,
+        y: geom.topPinY - geom.rowSpacing * 1.15,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: 0.45,
+        radius: geom.ballRadius,
+        bet: state.bet,
+        mode: state.mode,
+        lines: state.lines,
+        multipliers,
+        roundPlan,
+        targetSlotIndex,
+        grantedSmallWin,
+        desiredX,
+        trail: [],
+        lastPinHitId: -1,
+        settled: false
+      });
+
+      return true;
+    }
+
+    /**
+     * =========================================================================
+     * CANVAS BOARD GEOMETRY, HOPPER, PINS & PHYSICS SIMULATION
+     * =========================================================================
+     */
+
+    function rebuildBoardGeometry() {
+      const canvas = document.getElementById('plinko-canvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const cssW = Math.max(240, rect.width || 340);
+      const cssH = Math.max(260, rect.height || 440);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const targetW = Math.round(cssW * dpr);
+      const targetH = Math.round(cssH * dpr);
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+
+      const rows = state.lines;
+      const topPinY = cssH * 0.16;
+      const bottomPinY = cssH * 0.93;
+      const usableH = Math.max(120, bottomPinY - topPinY);
+      const rowSpacing = usableH / Math.max(1, rows - 1);
+
+      const maxBottomPins = rows + 2;
+      const sideMargin = Math.max(12, cssW * 0.04);
+      const usableW = Math.max(140, cssW - sideMargin * 2);
+      const colSpacing = Math.min(usableW / Math.max(1, maxBottomPins - 1), rowSpacing * 1.18);
+
+      const centerX = cssW * 0.5;
+      const pins = [];
+      let pinId = 0;
+
+      for (let r = 0; r < rows; r++) {
+        const pinsInRow = r + 3;
+        const rowWidth = (pinsInRow - 1) * colSpacing;
+        const startX = centerX - rowWidth * 0.5;
+        const y = topPinY + r * rowSpacing;
+
+        for (let c = 0; c < pinsInRow; c++) {
+          pins.push({
+            id: pinId++,
+            row: r,
+            col: c,
+            x: startX + c * colSpacing,
+            y,
+            radius: Math.max(2.6, Math.min(4.6, colSpacing * 0.14)),
+            hitGlow: 0
+          });
+        }
+      }
+
+      const numSlots = multipliersCount(state.lines);
+      const slotSpanWidth = numSlots * colSpacing;
+      const slotStartX = centerX - slotSpanWidth * 0.5;
+      const slotWidth = slotSpanWidth / numSlots;
+      const ballRadius = Math.max(4.5, Math.min(7.5, colSpacing * 0.25));
+
+      state.pins = pins;
+      state.boardGeometry = {
+        cssW,
+        cssH,
+        dpr,
+        centerX,
+        topPinY,
+        bottomPinY,
+        rowSpacing,
+        colSpacing,
+        slotStartX,
+        slotWidth,
+        ballRadius,
+        hopperY: topPinY - rowSpacing * 1.55
+      };
+
+      const wm = document.getElementById('watermark-text');
+      if (wm) {
+        const wmSize = Math.max(34, Math.min(68, cssW * 0.165));
+        wm.style.fontSize = `${wmSize}px`;
+      }
+    }
+
+    function multipliersCount(lines) {
+      const table = MULTIPLIER_TABLES[state.mode] && MULTIPLIER_TABLES[state.mode][lines];
+      return table ? table.length : lines + 1;
+    }
+
+    function handleBallLanded(ball) {
+      const geom = state.boardGeometry;
+      if (!geom) return;
+      const multipliers = ball.multipliers || MULTIPLIER_TABLES[ball.mode][ball.lines];
+
+      const relX = ball.x - geom.slotStartX;
+      let slotIdx = Math.floor(relX / geom.slotWidth);
+      slotIdx = Math.max(0, Math.min(multipliers.length - 1, slotIdx));
+
+      // Ensure landed slot matches planned win/loss & Real <500 ceiling
+      const plan = ball.roundPlan;
+      if (plan && !plan.shouldWin && multipliers[slotIdx] >= 1) {
+        slotIdx = ball.targetSlotIndex !== undefined ? ball.targetSlotIndex : pickLossSlotIndex(multipliers);
+      }
+      if (isRealMode && spgBridge) {
+        const liveBal = Number(spgBridge.getRealBalance() || 0);
+        const rawPay = Math.round(ball.bet * multipliers[slotIdx] * 100) / 100;
+        if (liveBal >= 500 || (liveBal + rawPay) >= 498.5 || (plan && rawPay > Number(plan.maxAllowedTotalReturn || 0))) {
+          slotIdx = pickLossSlotIndex(multipliers);
+        }
+      }
+
+      const mult = multipliers[slotIdx];
+      let payout = Math.round(ball.bet * mult * 100) / 100;
+      if (state.balance + payout < 0) payout = 0;
+
+      if (isRealMode) {
+        if (payout > 0) {
+          spgBridge.creditRealWin(
+            payout,
+            'Plinko Win',
+            `${ball.mode} · ${ball.lines}L · ${mult}x`
+          );
+        }
+        state.balance = Number(spgBridge.getRealBalance()) || 0;
+      } else {
+        state.balance = Math.round((state.balance + payout) * 100) / 100;
+      }
+      updateBalanceUI();
+
+      pulseSlot(slotIdx);
+
+      const multText = formatMultiplierText(mult);
+      state.recentMultipliers.unshift(multText);
+      if (state.recentMultipliers.length > 14) state.recentMultipliers.pop();
+      renderTicker();
+
+      if (payout > 0) {
+        spawnFloatingWin(payout);
+      }
+
+      if (mult >= 1) {
+        audioCtx.playWin(mult);
+      } else {
+        audioCtx.playLowMult();
+      }
+
+      const slotCenterX = geom.slotStartX + (slotIdx + 0.5) * geom.slotWidth;
+      for (let i = 0; i < 10; i++) {
+        const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+        const speed = 1.4 + Math.random() * 2.4;
+        state.sparkles.push({
+          x: slotCenterX,
+          y: geom.cssH - 6,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          life: 1,
+          color: mult >= 1 ? '#ffd54f' : '#7dd3fc'
+        });
+      }
+
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      recordHistory({
+        mode: ball.mode,
+        lines: ball.lines,
+        bet: ball.bet,
+        mult,
+        payout,
+        time: timeStr
+      });
+    }
+
+    function stepPhysics(dtScale) {
+      const geom = state.boardGeometry;
+      if (!geom) return;
+
+      const gravity = 0.24 * dtScale;
+      const restitution = 0.56;
+      const damping = Math.pow(0.992, dtScale);
+
+      for (const pin of state.pins) {
+        if (pin.hitGlow > 0) {
+          pin.hitGlow = Math.max(0, pin.hitGlow - 0.06 * dtScale);
+        }
+      }
+
+      for (let i = state.balls.length - 1; i >= 0; i--) {
+        const b = state.balls[i];
+        if (b.settled) continue;
+
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > 7) b.trail.shift();
+
+        const progressY = Math.max(0, Math.min(1, (b.y - geom.topPinY) / Math.max(1, geom.bottomPinY - geom.topPinY)));
+        const steerStrength = (0.004 + progressY * 0.014) * dtScale;
+        const dxToTarget = b.desiredX - b.x;
+        b.vx += Math.max(-0.35, Math.min(0.35, dxToTarget * steerStrength));
+
+        b.vy = Math.min(9.5, b.vy + gravity);
+        b.vx *= damping;
+        b.x += b.vx * dtScale;
+        b.y += b.vy * dtScale;
+
+        const minBoundX = geom.slotStartX + b.radius;
+        const maxBoundX = geom.slotStartX + (multipliersCount(b.lines) * geom.slotWidth) - b.radius;
+        if (b.x < minBoundX) {
+          b.x = minBoundX;
+          b.vx = Math.abs(b.vx) * 0.65 + 0.35;
+        } else if (b.x > maxBoundX) {
+          b.x = maxBoundX;
+          b.vx = -Math.abs(b.vx) * 0.65 - 0.35;
+        }
+
+        for (let pIdx = 0; pIdx < state.pins.length; pIdx++) {
+          const pin = state.pins[pIdx];
+          if (Math.abs(pin.y - b.y) > b.radius + pin.radius + 4) continue;
+
+          const dx = b.x - pin.x;
+          const dy = b.y - pin.y;
+          const minDist = b.radius + pin.radius;
+          const distSq = dx * dx + dy * dy;
+
+          if (distSq < minDist * minDist && distSq > 0.0001) {
+            const dist = Math.sqrt(distSq);
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            const overlap = minDist - dist;
+            b.x += nx * overlap * 1.02;
+            b.y += ny * overlap * 1.02;
+
+            const vn = b.vx * nx + b.vy * ny;
+            if (vn < 0) {
+              b.vx -= (1 + restitution) * vn * nx;
+              b.vy -= (1 + restitution) * vn * ny;
+
+              const targetBias = (b.desiredX - b.x) * 0.018;
+              const randomKick = (Math.random() - 0.5) * 0.85 + targetBias;
+              b.vx += randomKick;
+              b.vy = Math.max(1.4, b.vy);
+            }
+
+            pin.hitGlow = 1;
+            if (b.lastPinHitId !== pin.id) {
+              b.lastPinHitId = pin.id;
+              audioCtx.playPegHit(pin.row);
+            }
+          }
+        }
+
+        if (b.y >= geom.cssH - b.radius * 0.5) {
+          b.settled = true;
+          handleBallLanded(b);
+          state.balls.splice(i, 1);
+        }
+      }
+
+      for (let s = state.sparkles.length - 1; s >= 0; s--) {
+        const sp = state.sparkles[s];
+        sp.x += sp.vx * dtScale;
+        sp.y += sp.vy * dtScale;
+        sp.vy += 0.12 * dtScale;
+        sp.life -= 0.045 * dtScale;
+        if (sp.life <= 0) {
+          state.sparkles.splice(s, 1);
+        }
+      }
+    }
+
+    function drawHopper(ctx, geom, timeSec) {
+      const { centerX, hopperY, colSpacing } = geom;
+      const hopperW = Math.max(54, colSpacing * 2.55);
+      const hopperH = Math.max(26, colSpacing * 1.25);
+
+      ctx.save();
+
+      const grad = ctx.createLinearGradient(centerX - hopperW * 0.5, hopperY - hopperH * 0.5, centerX + hopperW * 0.5, hopperY + hopperH * 0.5);
+      grad.addColorStop(0, 'rgba(195, 234, 255, 0.36)');
+      grad.addColorStop(0.5, 'rgba(120, 192, 255, 0.16)');
+      grad.addColorStop(1, 'rgba(215, 242, 255, 0.34)');
+
+      ctx.beginPath();
+      ctx.moveTo(centerX - hopperW * 0.54, hopperY - hopperH * 0.45);
+      ctx.lineTo(centerX + hopperW * 0.54, hopperY - hopperH * 0.45);
+      ctx.lineTo(centerX + hopperW * 0.34, hopperY + hopperH * 0.52);
+      ctx.lineTo(centerX - hopperW * 0.34, hopperY + hopperH * 0.52);
+      ctx.closePath();
+
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = 'rgba(210, 240, 255, 0.65)';
+      ctx.stroke();
+
+      const miniRadius = Math.max(4.5, Math.min(7.5, hopperW * 0.11));
+      const bob = Math.sin(timeSec * 4.5) * 1.4;
+      const clusterOffsets = [
+        { dx: -miniRadius * 1.55, dy: hopperH * 0.12 + bob },
+        { dx: miniRadius * 1.55, dy: hopperH * 0.12 - bob },
+        { dx: -miniRadius * 0.75, dy: -hopperH * 0.08 - bob * 0.7 },
+        { dx: miniRadius * 0.8, dy: -hopperH * 0.06 + bob * 0.7 },
+        { dx: 0, dy: hopperH * 0.18 + bob * 0.5 }
+      ];
+
+      for (const c of clusterOffsets) {
+        const bx = centerX + c.dx;
+        const by = hopperY + c.dy;
+        const ballGrad = ctx.createRadialGradient(bx - miniRadius * 0.3, by - miniRadius * 0.3, miniRadius * 0.15, bx, by, miniRadius);
+        ballGrad.addColorStop(0, '#fff7ad');
+        ballGrad.addColorStop(0.45, '#ffd028');
+        ballGrad.addColorStop(1, '#d97706');
+
+        ctx.beginPath();
+        ctx.arc(bx, by, miniRadius, 0, Math.PI * 2);
+        ctx.fillStyle = ballGrad;
+        ctx.fill();
+        ctx.lineWidth = 0.8;
+        ctx.strokeStyle = 'rgba(255, 245, 180, 0.85)';
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function renderCanvas(timeMs) {
+      const canvas = document.getElementById('plinko-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (!state.boardGeometry) rebuildBoardGeometry();
+      const geom = state.boardGeometry;
+      if (!geom) return;
+
+      const timeSec = (timeMs || 0) * 0.001;
+
+      ctx.save();
+      ctx.setTransform(geom.dpr, 0, 0, geom.dpr, 0, 0);
+      ctx.clearRect(0, 0, geom.cssW, geom.cssH);
+
+      drawHopper(ctx, geom, timeSec);
+
+      for (const pin of state.pins) {
+        if (pin.hitGlow > 0.02) {
+          ctx.beginPath();
+          ctx.arc(pin.x, pin.y, pin.radius * (1.8 + pin.hitGlow * 1.1), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 232, 120, ${pin.hitGlow * 0.45})`;
+          ctx.fill();
+        }
+
+        const pGrad = ctx.createRadialGradient(
+          pin.x - pin.radius * 0.35,
+          pin.y - pin.radius * 0.35,
+          pin.radius * 0.1,
+          pin.x,
+          pin.y,
+          pin.radius
+        );
+        pGrad.addColorStop(0, '#ffffff');
+        pGrad.addColorStop(0.65, '#e2f1ff');
+        pGrad.addColorStop(1, '#7aa7d6');
+
+        ctx.beginPath();
+        ctx.arc(pin.x, pin.y, pin.radius, 0, Math.PI * 2);
+        ctx.fillStyle = pGrad;
+        ctx.fill();
+      }
+
+      for (const b of state.balls) {
+        for (let t = 0; t < b.trail.length; t++) {
+          const pt = b.trail[t];
+          const alpha = ((t + 1) / b.trail.length) * 0.24;
+          const r = b.radius * ((t + 1) / b.trail.length) * 0.72;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 214, 66, ${alpha})`;
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius * 1.35, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 210, 45, 0.28)';
+        ctx.fill();
+
+        const bGrad = ctx.createRadialGradient(
+          b.x - b.radius * 0.32,
+          b.y - b.radius * 0.32,
+          b.radius * 0.15,
+          b.x,
+          b.y,
+          b.radius
+        );
+        bGrad.addColorStop(0, '#fffbe0');
+        bGrad.addColorStop(0.45, '#ffd426');
+        bGrad.addColorStop(1, '#d97706');
+
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = bGrad;
+        ctx.fill();
+        ctx.lineWidth = 1.2;
+        ctx.strokeStyle = '#fff3b0';
+        ctx.stroke();
+      }
+
+      for (const sp of state.sparkles) {
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 2.5 * sp.life, 0, Math.PI * 2);
+        ctx.fillStyle = sp.color;
+        ctx.globalAlpha = Math.max(0, sp.life);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+    }
+
+    let lastFrameTime = 0;
+    function animationLoop(now) {
+      try {
+        if (!lastFrameTime) lastFrameTime = now || performance.now();
+        const rawDelta = (now || performance.now()) - lastFrameTime;
+        lastFrameTime = now || performance.now();
+        const clampedDelta = Math.max(0, Math.min(50, rawDelta));
+        const dtScale = clampedDelta / 16.6667;
+
+        stepPhysics(dtScale);
+        renderCanvas(now || performance.now());
+      } catch (_err) {
+        // Keep loop resilient across mobile browsers
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * =========================================================================
+     * EVENT BINDINGS & IMMEDIATE STARTUP INITIALIZATION
+     * =========================================================================
+     */
+
+    function bindEvents() {
+      const playBtn = document.getElementById('play-btn');
+      if (playBtn) {
+        playBtn.addEventListener('click', () => {
+          playBtn.classList.add('pressed');
+          setTimeout(() => playBtn.classList.remove('pressed'), 120);
+          spawnBall();
+        });
+      }
+
+      const autoBtn = document.getElementById('auto-btn');
+      if (autoBtn) {
+        autoBtn.addEventListener('click', () => {
+          autoBtn.classList.add('pressed');
+          setTimeout(() => autoBtn.classList.remove('pressed'), 120);
+          toggleAutoDrop();
+        });
+      }
+
+      const betBtn = document.getElementById('bet-btn');
+      if (betBtn) betBtn.addEventListener('click', () => togglePopover('bet-popover'));
+
+      const modeBtn = document.getElementById('mode-btn');
+      if (modeBtn) modeBtn.addEventListener('click', () => togglePopover('mode-popover'));
+
+      const linesBtn = document.getElementById('lines-btn');
+      if (linesBtn) linesBtn.addEventListener('click', () => togglePopover('lines-popover'));
+
+      const settingsBtn = document.getElementById('settings-btn');
+      const gearIcon = document.getElementById('gear-icon');
+      if (settingsBtn) {
+        settingsBtn.addEventListener('click', () => {
+          if (gearIcon) gearIcon.style.transform = 'rotate(90deg)';
+          setTimeout(() => { if (gearIcon) gearIcon.style.transform = 'rotate(0deg)'; }, 320);
+          openModal('settings-modal');
+        });
+      }
+
+      const historyBtn = document.getElementById('history-btn');
+      if (historyBtn) {
+        historyBtn.addEventListener('click', () => {
+          renderHistoryModal();
+          openModal('history-modal');
+        });
+      }
+
+      const jiliTabBtn = document.getElementById('jili-tab-btn');
+      if (jiliTabBtn) jiliTabBtn.addEventListener('click', () => showInfoModal('jili'));
+
+      const jiliSubBtn = document.getElementById('jili-sub-btn');
+      if (jiliSubBtn) jiliSubBtn.addEventListener('click', toggleCompactBoard);
+
+      const badge777Btn = document.getElementById('badge-777-btn');
+      if (badge777Btn) badge777Btn.addEventListener('click', () => showInfoModal('777'));
+
+      window.addEventListener('resize', () => {
+        rebuildBoardGeometry();
+      });
+
+      if (window.ResizeObserver) {
+        const canvasEl = document.getElementById('plinko-canvas');
+        if (canvasEl) {
+          const ro = new ResizeObserver(() => rebuildBoardGeometry());
+          ro.observe(canvasEl);
+        }
+      }
+    }
+
+    function initPlinkoApp() {
+      if (isRealMode) {
+        state.balance = Number(spgBridge.getRealBalance()) || 0;
+        state.startingBalance = Math.max(1, state.balance || 100);
+        const refillBtn = document.querySelector('[onclick="refillBalanceFromModal()"]');
+        if (refillBtn) refillBtn.classList.add('hidden');
+        const resetBtn = document.querySelector('[onclick="resetDemoSession()"]');
+        if (resetBtn && resetBtn.parentElement) resetBtn.parentElement.classList.add('hidden');
+        if (spgBridge.subscribeBalance) {
+          spgBridge.subscribeBalance((newBal) => {
+            state.balance = Number(newBal) || 0;
+            updateBalanceUI();
+          });
+        }
+      }
+      state.smallWinQuota = 5 + Math.floor(Math.random() * 4);
+      buildPopovers();
+      bindEvents();
+      updateBalanceUI();
+      updateControlLabels();
+      renderTicker();
+      renderMultiplierSlots();
+      rebuildBoardGeometry();
+      renderCanvas(performance.now());
+      requestAnimationFrame(animationLoop);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPlinkoApp);
+    } else {
+      initPlinkoApp();
+    }
+  </script>
+</body>
+</html>

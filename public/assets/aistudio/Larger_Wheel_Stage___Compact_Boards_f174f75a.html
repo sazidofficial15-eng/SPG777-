@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GOLDEN LIVE WHEEL</title>
+  <style>
+    :root {
+      --bg-primary: #070709;
+      --bg-elevated: #101014;
+      --bg-panel: #17161e;
+      --gold-bright: #fff0ad;
+      --gold-main: #ffd773;
+      --gold-mid: #d4af37;
+      --gold-dark: #6e4b10;
+      --gold-border: rgba(255, 215, 115, 0.36);
+      --text-main: #ffffff;
+      --text-muted: #b8b2a4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.16) 0%, rgba(16, 16, 20, 0.96) 46%, #070709 100%);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Non-scrolling single-screen layout */
+    .game-shell {
+      width: 100%;
+      max-width: 540px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    /* Top Header Bar: Title + Credits + Sound Toggle + CLEAR */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      background: linear-gradient(155deg, rgba(31, 24, 11, 0.96), rgba(16, 16, 20, 0.98));
+      border: 1px solid var(--gold-border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: clamp(11px, 3vw, 13.5px);
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      color: var(--gold-bright);
+      text-shadow: 0 0 12px rgba(255, 215, 115, 0.28);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .credits-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(7, 7, 9, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.52);
+      color: #fff3c4;
+      font-size: clamp(9px, 2.4vw, 10.5px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+    }
+
+    .credits-lbl {
+      color: var(--text-muted);
+      font-size: clamp(7.5px, 2vw, 8.5px);
+    }
+
+    .top-btn {
+      padding: 4px 7px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 215, 115, 0.48);
+      background: linear-gradient(145deg, #292214, #111116);
+      color: var(--gold-bright);
+      font-size: clamp(8px, 2.2vw, 9px);
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .top-btn:active {
+      transform: scale(0.94);
+    }
+
+    .top-btn.muted {
+      color: #a59f92;
+      border-color: rgba(165, 159, 146, 0.35);
+      background: #141418;
+    }
+
+    .top-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    /* Stage Viewport: Restrained stage-bounded zoom scale(1.24) translateY(8%) */
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      height: min(50vw, 232px);
+      border-radius: 15px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 215, 115, 0.14), rgba(16, 16, 20, 0.96) 62%, #070709 100%);
+      border: 1px solid var(--gold-border);
+      box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.85), 0 8px 20px rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .stage-badges {
+      position: absolute;
+      top: 5px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    .stage-tag {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold-bright);
+      background: rgba(7, 7, 9, 0.78);
+      border: 1px solid rgba(255, 215, 115, 0.42);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wheel-zoom-layer {
+      position: relative;
+      width: min(47vw, 204px);
+      height: min(47vw, 204px);
+      transform-origin: 50% 35%;
+      transform: scale(1) translateY(0%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-viewport.zoomed .wheel-zoom-layer {
+      transform: scale(1.24) translateY(8%);
+    }
+
+    #wheelCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+
+    /* Fixed Top Golden Pointer */
+    .top-pointer {
+      position: absolute;
+      top: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-top: 19px solid var(--gold-bright);
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 8px rgba(255, 215, 115, 0.65));
+      z-index: 26;
+      pointer-events: none;
+      transition: transform 0.08s ease;
+    }
+
+    .top-pointer.tick {
+      transform: translateX(-50%) rotate(-10deg) scale(1.08);
+    }
+
+    .wheel-center-hub {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 24%;
+      height: 24%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #fff6c9 0%, #e0b243 55%, #5c3d0c 100%);
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 0 0 2px rgba(122, 85, 20, 0.85), 0 0 12px rgba(255, 215, 115, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.05;
+      font-size: 7.5px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      color: #261703;
+      z-index: 16;
+      pointer-events: none;
+    }
+
+    /* Countdown Strip: Visible ONLY during the 10.0s countdown phase */
+    .countdown-strip {
+      width: 100%;
+      padding: 4px 9px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(26, 21, 11, 0.95), rgba(16, 16, 20, 0.97));
+      border: 1px solid rgba(255, 215, 115, 0.34);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .countdown-strip.is-hidden {
+      display: none;
+    }
+
+    .countdown-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .countdown-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: #232018;
+      overflow: hidden;
+    }
+
+    .countdown-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold-mid), var(--gold-bright));
+    }
+
+    /* 15 Prediction Boards (0–14) with Live-Animated Multipliers */
+    .boards-section {
+      flex: 0.72;
+      min-height: 0;
+      border-radius: 13px;
+      padding: 4px 6px;
+      background: linear-gradient(155deg, rgba(23, 22, 30, 0.96), var(--bg-elevated));
+      border: 1px solid var(--gold-border);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      overflow: hidden;
+    }
+
+    .boards-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--gold-main);
+      flex-shrink: 0;
+    }
+
+    .total-bet-header {
+      color: #fff3c4;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .boards-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-rows: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+    }
+
+    .board-card {
+      position: relative;
+      border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      background: linear-gradient(155deg, #1b1a23, #0e0e13);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 2px 1px;
+      overflow: hidden;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .board-card:active {
+      transform: scale(0.95);
+    }
+
+    .mult-tag {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: clamp(7.5px, 2vw, 8.5px);
+      font-weight: 900;
+      line-height: 1.1;
+      color: var(--gold-bright);
+      background: linear-gradient(135deg, rgba(72, 50, 12, 0.95), rgba(20, 16, 8, 0.96));
+      border: 1px solid rgba(255, 215, 115, 0.52);
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.14s ease;
+    }
+
+    .mult-tag.live-cycle {
+      transform: scale(1.06);
+      border-color: #fff3c4;
+    }
+
+    .board-number {
+      font-size: clamp(11.5px, 3.2vw, 15px);
+      font-weight: 900;
+      line-height: 1.02;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .board-bet-amt {
+      margin-top: 0;
+      font-size: clamp(7px, 1.8vw, 8px);
+      font-weight: 800;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .board-card.has-bet {
+      border-color: var(--gold-main);
+      background: linear-gradient(155deg, #4b3714, #1b150b);
+      box-shadow: inset 0 0 10px rgba(255, 215, 115, 0.24);
+    }
+
+    .board-card.has-bet .board-bet-amt {
+      color: var(--gold-bright);
+    }
+
+    .board-card.has-bet::after {
+      content: "✓";
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 8.5px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+
+    .board-card.winner-card {
+      border-color: #fff6c9;
+      background: linear-gradient(145deg, #fff1a8, #d4af37, #6e4a0f);
+      color: #1c1102;
+      box-shadow: 0 0 14px rgba(255, 215, 115, 0.85), inset 0 0 8px #fff8d6;
+      animation: winnerGlow 0.55s ease-in-out infinite alternate;
+      z-index: 5;
+    }
+
+    .board-card.winner-card .board-bet-amt {
+      color: #241603;
+      font-weight: 900;
+    }
+
+    .board-card.winner-card .mult-tag {
+      background: #241603;
+      color: #ffe89e;
+      border-color: #ffe89e;
+    }
+
+    @keyframes winnerGlow {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.22); }
+    }
+
+    /* Bottom Control Bar & Coin Tray + ALL BET + TOTAL BET + ALL HISTORY */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 5px 7px;
+      border-radius: 13px;
+      background: linear-gradient(155deg, rgba(24, 21, 29, 0.96), #0d0d11);
+      border: 1px solid var(--gold-border);
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .chip-selector-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .coin-3d-btn {
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      position: relative;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(
+        from 20deg,
+        #9c6b19 0deg,
+        #fff3b8 55deg,
+        #d4af37 120deg,
+        #ffe68a 180deg,
+        #7d520e 245deg,
+        #fff2b0 305deg,
+        #9c6b19 360deg
+      );
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85), 0 0 10px rgba(255, 215, 115, 0.4), inset 0 0 0 1.5px #fff7cc;
+      transition: transform 0.12s ease;
+    }
+
+    .coin-3d-btn::before {
+      content: "";
+      position: absolute;
+      inset: 3.5px;
+      border-radius: 50%;
+      border: 1.5px dashed #422905;
+      background: radial-gradient(circle at 30% 25%, #fff7c7 0%, #dfb03d 60%, #784f0d 100%);
+    }
+
+    .coin-3d-btn span {
+      position: relative;
+      z-index: 2;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #211302;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .coin-3d-btn:active {
+      transform: scale(0.93);
+    }
+
+    .chip-text-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.1;
+    }
+
+    .chip-sub {
+      font-size: 7px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .chip-val {
+      font-size: 9px;
+      font-weight: 900;
+      color: var(--gold-main);
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .chip-tray {
+      position: absolute;
+      bottom: 44px;
+      left: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: linear-gradient(150deg, #1b1710, #0b0b0e);
+      border: 1px solid var(--gold-main);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.92), 0 0 16px rgba(255, 215, 115, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px) scale(0.95);
+      transition: opacity 0.15s ease, transform 0.16s ease;
+    }
+
+    .chip-tray.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    .chip-option {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-bright);
+      background: radial-gradient(circle at 30% 25%, #fff6c4, #d4af37 65%, #784f0d);
+      color: #211302;
+      font-size: 8.5px;
+      font-weight: 900;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .chip-option.selected {
+      box-shadow: 0 0 0 2px #ffffff, 0 0 10px var(--gold-main);
+      transform: scale(1.08);
+    }
+
+    .all-bet-btn {
+      padding: 6px 7px;
+      border-radius: 8px;
+      border: 1px solid var(--gold-main);
+      background: linear-gradient(145deg, #3a2b11, #16120a);
+      color: var(--gold-bright);
+      font-size: 8px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .all-bet-btn:active {
+      transform: scale(0.94);
+    }
+
+    .all-bet-btn.active {
+      background: linear-gradient(145deg, #fff1a8, #d4af37);
+      color: #1c1102;
+      border-color: #fff8d1;
+    }
+
+    .total-bet-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 6px;
+      border-radius: 8px;
+      background: rgba(7, 7, 9, 0.85);
+      border: 1px solid rgba(255, 215, 115, 0.42);
+      line-height: 1.1;
+      flex-shrink: 0;
+    }
+
+    .total-bet-lbl {
+      font-size: 7px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.4px;
+    }
+
+    .total-bet-amt {
+      font-size: 9px;
+      font-weight: 900;
+      color: #ffe28a;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .history-box {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .history-lbl {
+      font-size: 7px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 3px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .history-chip {
+      padding: 1px 5px;
+      height: 19px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 8px;
+      font-weight: 900;
+      background: #1b1b24;
+      border: 1px solid rgba(212, 175, 55, 0.38);
+      color: #f5f3eb;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-chip .hc-mult {
+      color: var(--gold-main);
+      font-size: 7.5px;
+    }
+
+    .history-chip.latest {
+      background: linear-gradient(145deg, #fff1a8, #d4af37);
+      border-color: #fff8d1;
+      color: #1c1102;
+      box-shadow: 0 0 8px rgba(255, 215, 115, 0.65);
+    }
+
+    .history-chip.latest .hc-mult {
+      color: #241603;
+    }
+
+    /* Screen-Centered Black-and-Gold WIN Popup: Strictly "WIN" and won amount */
+    .win-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(7, 7, 9, 0.72);
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+    }
+
+    .win-overlay.visible {
+      display: flex;
+      animation: winPop 0.26s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    @keyframes winPop {
+      0% { opacity: 0; transform: scale(0.75); }
+      75% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    .win-card {
+      min-width: min(76vw, 310px);
+      padding: 26px 38px;
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(46, 33, 10, 0.98), #101014 55%, rgba(28, 20, 7, 0.99));
+      border: 2px solid var(--gold-bright);
+      box-shadow:
+        0 22px 54px rgba(0, 0, 0, 0.95),
+        0 0 38px rgba(255, 215, 115, 0.6),
+        inset 0 0 24px rgba(255, 232, 158, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+      animation: winCardGlow 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes winCardGlow {
+      from {
+        box-shadow:
+          0 22px 54px rgba(0, 0, 0, 0.95),
+          0 0 32px rgba(212, 175, 55, 0.48),
+          inset 0 0 18px rgba(255, 232, 158, 0.16);
+      }
+      to {
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.96),
+          0 0 48px rgba(255, 215, 115, 0.85),
+          inset 0 0 28px rgba(255, 244, 184, 0.32);
+      }
+    }
+
+    .win-word {
+      font-size: clamp(20px, 5.5vw, 26px);
+      font-weight: 900;
+      letter-spacing: 6px;
+      color: var(--gold-main);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      line-height: 1.1;
+    }
+
+    .win-amount {
+      font-size: clamp(34px, 9.5vw, 46px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #fff6cc;
+      text-shadow: 0 0 18px rgba(255, 215, 115, 0.72), 0 3px 10px rgba(0, 0, 0, 0.95);
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      line-height: 1.15;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-shell" id="gameShell">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
+      <div class="brand-title">GOLDEN LIVE WHEEL</div>
+      <div class="top-actions">
+        <div class="credits-pill">
+          <span class="credits-lbl">CREDITS:</span>
+          <span id="creditsVal">5,000</span>
+        </div>
+        <button type="button" class="top-btn" id="soundBtn" aria-pressed="true">SOUND ON</button>
+        <button type="button" class="top-btn" id="clearBtn">CLEAR</button>
+      </div>
+    </header>
+
+    <!-- Stage Viewport with Stage-Bounded Zoom -->
+    <section class="stage-viewport" id="stageViewport" aria-label="Wheel Stage">
+      <div class="stage-badges">
+        <span class="stage-tag" id="roundTag">ROUND 1</span>
+        <span class="stage-tag" id="phaseTag">COUNTDOWN</span>
+      </div>
+      <div class="top-pointer" id="topPointer"></div>
+      <div class="wheel-zoom-layer" id="wheelZoomLayer">
+        <canvas id="wheelCanvas"></canvas>
+        <div class="wheel-center-hub">GOLD<br>WHEEL</div>
+      </div>
+    </section>
+
+    <!-- Countdown Strip (Visible ONLY during the 10.0s countdown phase) -->
+    <div class="countdown-strip" id="countdownStrip">
+      <div class="countdown-row">
+        <span>COUNTDOWN</span>
+        <span id="countdownClock">10.0s</span>
+      </div>
+      <div class="countdown-track">
+        <div class="countdown-fill" id="countdownFill"></div>
+      </div>
+    </div>
+
+    <!-- 15 Prediction Boards (0–14) -->
+    <section class="boards-section" aria-label="Boards 0 to 14">
+      <div class="boards-top-line">
+        <span>BOARDS 0–14</span>
+        <span class="total-bet-header" id="totalBetHeader">TOTAL BET: 0</span>
+      </div>
+      <div class="boards-grid" id="boardsGrid"></div>
+    </section>
+
+    <!-- Bottom Bar -->
+    <footer class="bottom-bar">
+      <div class="chip-selector-wrap" id="chipSelectorWrap">
+        <div class="chip-tray" id="chipTray" role="group" aria-label="Chip Values">
+          <button type="button" class="chip-option selected" data-chip="10">10</button>
+          <button type="button" class="chip-option" data-chip="20">20</button>
+          <button type="button" class="chip-option" data-chip="50">50</button>
+          <button type="button" class="chip-option" data-chip="100">100</button>
+          <button type="button" class="chip-option" data-chip="500">500</button>
+          <button type="button" class="chip-option" data-chip="1000">1K</button>
+        </div>
+
+        <button type="button" class="coin-3d-btn" id="coin3dBtn" aria-label="Select Chip">
+          <span id="coin3dLabel">10</span>
+        </button>
+
+        <button type="button" class="chip-text-btn" id="chipTextBtn">
+          <span class="chip-sub">CHIP</span>
+          <span class="chip-val" id="chipTextVal">10</span>
+        </button>
+      </div>
+
+      <button type="button" class="all-bet-btn" id="allBetBtn">ALL BET</button>
+
+      <div class="total-bet-pill">
+        <span class="total-bet-lbl">TOTAL BET</span>
+        <span class="total-bet-amt" id="totalBetVal">0</span>
+      </div>
+
+      <div class="history-box">
+        <span class="history-lbl">ALL HISTORY</span>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Screen-Centered WIN Popup (Strictly "WIN" and won credits amount) -->
+  <div class="win-overlay" id="winOverlay" role="dialog" aria-label="WIN">
+    <div class="win-card">
+      <div class="win-word">WIN</div>
+      <div class="win-amount" id="winAmount">+0</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Timing constants: 10.0s countdown + 10.0s match (8.0s spin + 2.0s reveal)
+      const BOARD_COUNT = 15;
+      const SLICE_RAD = (Math.PI * 2) / BOARD_COUNT;
+      const COUNTDOWN_DURATION_MS = 10000;
+      const SPIN_DURATION_MS = 8000;
+      const MATCH_DURATION_MS = 10000;
+
+      const ALL_MULTIPLIERS = [2, 5, 14, 27, 50, 70, 100];
+      const SUB_TEN_MULTIPLIERS = [2, 5];
+      const CHIP_VALUES = [10, 20, 50, 100, 500, 1000];
+      const HISTORY_LIMIT = 12;
+
+      const SEGMENT_COLORS = [
+        "#6e1720", "#13473c", "#8f681e", "#1d2f4d", "#5e1c2c",
+        "#125447", "#734b19", "#213657", "#7a1f26", "#164d3e",
+        "#82591b", "#1a2d4a", "#611b2b", "#144f42", "#875e1f"
+      ];
+
+      const CREDITS_STORAGE_KEY = "golden_live_wheel_credits_v4";
+      const HISTORY_STORAGE_KEY = "golden_live_wheel_history_v4";
+      const INITIAL_CREDITS = 5000;
+
+      const spgSearch = new URLSearchParams(window.location.search);
+      const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+      const isRealMode = spgSearch.get("mode") === "real" && !!spgBridge;
+
+      function el(id) {
+        try {
+          return document.getElementById(id);
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function fmt(num) {
+        const val = Number(num);
+        if (!Number.isFinite(val)) return "0";
+        return Math.max(0, Math.floor(val)).toLocaleString("en-US");
+      }
+
+      // localStorage helpers for virtual credits (floor 0) and history
+      function loadCredits() {
+        if (isRealMode) {
+          return Number(spgBridge.getRealBalance()) || 0;
+        }
+        try {
+          const raw = window.localStorage.getItem(CREDITS_STORAGE_KEY);
+          if (raw !== null) {
+            const parsed = Number(raw);
+            if (Number.isFinite(parsed) && parsed >= 0) {
+              return Math.floor(parsed);
+            }
+          }
+        } catch (_err) {}
+        return INITIAL_CREDITS;
+      }
+
+      function saveCredits(val) {
+        if (isRealMode) return;
+        try {
+          const safe = Math.max(0, Math.floor(Number(val) || 0));
+          window.localStorage.setItem(CREDITS_STORAGE_KEY, String(safe));
+        } catch (_err) {}
+      }
+
+      function sanitizeHistoryList(arr) {
+        if (!Array.isArray(arr)) return [];
+        const out = [];
+        for (let i = 0; i < arr.length; i++) {
+          const item = arr[i];
+          if (!item || typeof item !== "object") continue;
+          const board = Number(item.board);
+          const mult = Number(item.mult);
+          const roundId = Number(item.roundId) || 0;
+          if (
+            Number.isInteger(board) &&
+            board >= 0 &&
+            board < BOARD_COUNT &&
+            Number.isFinite(mult) &&
+            mult > 0
+          ) {
+            if (roundId > 0 && out.some((existing) => existing.roundId === roundId)) {
+              continue;
+            }
+            out.push({
+              board: board,
+              mult: mult,
+              color: typeof item.color === "string" && item.color ? item.color : SEGMENT_COLORS[board],
+              roundId: roundId
+            });
+          }
+          if (out.length >= HISTORY_LIMIT) break;
+        }
+        return out;
+      }
+
+      function loadHistory() {
+        try {
+          const raw = window.localStorage.getItem(HISTORY_STORAGE_KEY);
+          if (raw) {
+            return sanitizeHistoryList(JSON.parse(raw));
+          }
+        } catch (_err) {}
+        return [];
+      }
+
+      function saveHistory(arr) {
+        try {
+          window.localStorage.setItem(
+            HISTORY_STORAGE_KEY,
+            JSON.stringify(sanitizeHistoryList(arr).slice(0, HISTORY_LIMIT))
+          );
+        } catch (_err) {}
+      }
+
+      // Web Audio API synthesized ticks, clicks, and win chimes
+      let soundOn = true;
+      let audioCtx = null;
+
+      function getAudioContext() {
+        try {
+          if (!soundOn) return null;
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          if (!audioCtx) {
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return audioCtx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, durSec, gainPeak, waveType) {
+        try {
+          if (!soundOn) return;
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = waveType || "triangle";
+          osc.frequency.setValueAtTime(freq || 780, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.exponentialRampToValueAtTime(gainPeak || 0.03, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + (durSec || 0.025));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + (durSec || 0.025) + 0.01);
+        } catch (_err) {}
+      }
+
+      function playClick() {
+        playTone(840, 0.022, 0.032, "triangle");
+      }
+
+      function playTick(speedRatio) {
+        const clamped = Math.max(0, Math.min(1, Number(speedRatio) || 0.5));
+        playTone(620 + clamped * 280, 0.018, 0.024, "triangle");
+      }
+
+      function playRoundChime() {
+        try {
+          if (!soundOn) return;
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const notes = [440, 554.37, 659.25];
+          notes.forEach((f, idx) => {
+            const t = ctx.currentTime + idx * 0.065;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.04, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.15);
+          });
+        } catch (_err) {}
+      }
+
+      function playWinChime() {
+        try {
+          if (!soundOn) return;
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, idx) => {
+            const t = ctx.currentTime + idx * 0.085;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.06, t + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.26);
+          });
+        } catch (_err) {}
+      }
+
+      // Game State
+      let credits = loadCredits();
+      let history = loadHistory();
+      let selectedChip = 10;
+      let betsByBoard = new Map();
+      let allBetEnabled = false;
+      let multipliers = [2, 5, 14, 2, 27, 5, 50, 2, 70, 5, 100, 2, 14, 5, 2];
+      let roundIndex = 1;
+
+      let currentPhase = "COUNTDOWN"; // "COUNTDOWN" | "MATCH"
+      let phaseBeganAt = 0;
+      let lastSecondBeep = -1;
+
+      const wheelCanvas = el("wheelCanvas");
+      const wheelCtx = wheelCanvas ? wheelCanvas.getContext("2d") : null;
+      let wheelLogicalSize = 146;
+      let currentAngle = 0;
+      let startAngle = 0;
+      let targetAngle = 0;
+      let plannedWinnerBoard = 0;
+      let finalPointerBoard = null;
+      let lastPointerTickSlice = -1;
+      let zoomedInStage = false;
+      let settledThisRound = false;
+      let multCycleTimer = null;
+      let rafHandle = null;
+
+      // Exact board index (0..14) directly underneath the fixed top pointer for a given wheel angle
+      function getPointerBoardAtAngle(angleRad) {
+        const twoPi = Math.PI * 2;
+        const norm = ((angleRad % twoPi) + twoPi) % twoPi;
+        const offsetFromTop = (twoPi - norm) % twoPi;
+        const idx = Math.floor(offsetFromTop / SLICE_RAD) % BOARD_COUNT;
+        return idx < 0 ? idx + BOARD_COUNT : idx;
+      }
+
+      function resizeWheelCanvas() {
+        try {
+          if (!wheelCanvas) return;
+          const zoomLayer = el("wheelZoomLayer");
+          const rect = zoomLayer ? zoomLayer.getBoundingClientRect() : null;
+          const pxSize = rect && rect.width > 10 ? Math.round(rect.width) : 204;
+          wheelLogicalSize = Math.max(120, pxSize);
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          wheelCanvas.width = Math.round(wheelLogicalSize * dpr);
+          wheelCanvas.height = Math.round(wheelLogicalSize * dpr);
+          if (wheelCtx) {
+            wheelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          }
+          renderWheel();
+        } catch (_err) {}
+      }
+
+      function renderWheel() {
+        try {
+          if (!wheelCtx || !wheelCanvas) return;
+          const size = wheelLogicalSize > 0 ? wheelLogicalSize : 204;
+          const cx = size / 2;
+          const cy = size / 2;
+          const outerRadius = size * 0.485;
+          const innerRadius = size * 0.435;
+
+          wheelCtx.clearRect(0, 0, size, size);
+
+          const rimGrad = wheelCtx.createRadialGradient(cx, cy, innerRadius * 0.9, cx, cy, outerRadius);
+          rimGrad.addColorStop(0, "#4a310a");
+          rimGrad.addColorStop(0.55, "#fff0ad");
+          rimGrad.addColorStop(0.82, "#d4af37");
+          rimGrad.addColorStop(1, "#362205");
+
+          wheelCtx.beginPath();
+          wheelCtx.arc(cx, cy, outerRadius, 0, Math.PI * 2);
+          wheelCtx.fillStyle = rimGrad;
+          wheelCtx.fill();
+
+          wheelCtx.save();
+          wheelCtx.translate(cx, cy);
+          wheelCtx.rotate(currentAngle);
+
+          for (let i = 0; i < BOARD_COUNT; i++) {
+            const a0 = -Math.PI / 2 + i * SLICE_RAD;
+            const a1 = a0 + SLICE_RAD;
+
+            wheelCtx.beginPath();
+            wheelCtx.moveTo(0, 0);
+            wheelCtx.arc(0, 0, innerRadius, a0, a1);
+            wheelCtx.closePath();
+
+            const segGrad = wheelCtx.createLinearGradient(0, -innerRadius, 0, innerRadius);
+            segGrad.addColorStop(0, SEGMENT_COLORS[i]);
+            segGrad.addColorStop(1, "#0d0d12");
+
+            wheelCtx.fillStyle = segGrad;
+            wheelCtx.fill();
+            wheelCtx.strokeStyle = "rgba(255, 224, 130, 0.72)";
+            wheelCtx.lineWidth = Math.max(1.2, size * 0.008);
+            wheelCtx.stroke();
+
+            wheelCtx.save();
+            wheelCtx.rotate(a0 + SLICE_RAD / 2);
+            wheelCtx.translate(innerRadius * 0.72, 0);
+            wheelCtx.rotate(Math.PI / 2);
+
+            const numFont = Math.max(10, Math.round(size * 0.088));
+            wheelCtx.font = `900 ${numFont}px system-ui, -apple-system, sans-serif`;
+            wheelCtx.textAlign = "center";
+            wheelCtx.textBaseline = "middle";
+            wheelCtx.fillStyle = "#fff3bf";
+            wheelCtx.shadowColor = "#000000";
+            wheelCtx.shadowBlur = 3;
+            wheelCtx.fillText(String(i), 0, 0);
+            wheelCtx.restore();
+          }
+
+          wheelCtx.restore();
+
+          const lampCount = 24;
+          const lampRadius = Math.max(1.4, size * 0.015);
+          for (let l = 0; l < lampCount; l++) {
+            const ang = (l * Math.PI * 2) / lampCount - Math.PI / 2;
+            const lx = cx + size * 0.462 * Math.cos(ang);
+            const ly = cy + size * 0.462 * Math.sin(ang);
+            wheelCtx.beginPath();
+            wheelCtx.arc(lx, ly, lampRadius, 0, Math.PI * 2);
+            wheelCtx.fillStyle = l % 2 === 0 ? "#fff4c2" : "#ffd773";
+            wheelCtx.fill();
+          }
+        } catch (_err) {}
+      }
+
+      // Natural multiplier variety across 2X–100X while keeping ample <10X (2X/5X) boards
+      function generateMultipliersForRound() {
+        const arr = [];
+        // 7 boards strictly <10X (2X or 5X), 4 moderate (14X/27X), 4 high (50X/70X/100X)
+        const lowCount = 7;
+        for (let i = 0; i < lowCount; i++) {
+          arr.push(SUB_TEN_MULTIPLIERS[Math.floor(Math.random() * SUB_TEN_MULTIPLIERS.length)]);
+        }
+        const midPool = [14, 27];
+        for (let i = 0; i < 4; i++) {
+          arr.push(midPool[Math.floor(Math.random() * midPool.length)]);
+        }
+        const highPool = [50, 70, 100];
+        for (let i = 0; i < 4; i++) {
+          arr.push(highPool[Math.floor(Math.random() * highPool.length)]);
+        }
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      function animateBoardMultipliers() {
+        try {
+          if (multCycleTimer) {
+            clearInterval(multCycleTimer);
+            multCycleTimer = null;
+          }
+          const resolved = generateMultipliersForRound();
+          let tickStep = 0;
+          const totalSteps = 9;
+
+          multCycleTimer = setInterval(() => {
+            tickStep++;
+            const tags = document.querySelectorAll(".mult-tag");
+            if (tickStep < totalSteps) {
+              tags.forEach((tag) => {
+                const m = ALL_MULTIPLIERS[Math.floor(Math.random() * ALL_MULTIPLIERS.length)];
+                tag.textContent = m + "X";
+                tag.classList.add("live-cycle");
+              });
+            } else {
+              clearInterval(multCycleTimer);
+              multCycleTimer = null;
+              multipliers = resolved;
+              tags.forEach((tag, idx) => {
+                tag.textContent = (multipliers[idx] || 2) + "X";
+                tag.classList.remove("live-cycle");
+              });
+            }
+          }, 68);
+        } catch (_err) {}
+      }
+
+      function getTotalBetAmount() {
+        let sum = 0;
+        betsByBoard.forEach((amount) => {
+          sum += Number(amount) || 0;
+        });
+        return sum;
+      }
+
+      function updateHud() {
+        try {
+          const totalBetFormatted = fmt(getTotalBetAmount());
+          const creditsNode = el("creditsVal");
+          const totalBetNode = el("totalBetVal");
+          const totalBetHeaderNode = el("totalBetHeader");
+          const roundNode = el("roundTag");
+          const allBetButton = el("allBetBtn");
+          const clearButton = el("clearBtn");
+          const soundButton = el("soundBtn");
+
+          if (creditsNode) creditsNode.textContent = fmt(credits);
+          if (totalBetNode) totalBetNode.textContent = totalBetFormatted;
+          if (totalBetHeaderNode) totalBetHeaderNode.textContent = `TOTAL BET: ${totalBetFormatted}`;
+          if (roundNode) roundNode.textContent = `ROUND ${roundIndex}`;
+
+          if (allBetButton) {
+            allBetButton.classList.toggle("active", allBetEnabled && betsByBoard.size === BOARD_COUNT);
+            allBetButton.disabled = currentPhase !== "COUNTDOWN";
+          }
+
+          if (clearButton) {
+            clearButton.disabled = currentPhase !== "COUNTDOWN" || betsByBoard.size === 0;
+          }
+
+          if (soundButton) {
+            soundButton.textContent = soundOn ? "SOUND ON" : "SOUND OFF";
+            soundButton.classList.toggle("muted", !soundOn);
+            soundButton.setAttribute("aria-pressed", String(soundOn));
+          }
+        } catch (_err) {}
+      }
+
+      function renderHistoryStrip() {
+        try {
+          const listEl = el("historyList");
+          if (!listEl) return;
+          const items = sanitizeHistoryList(history).slice(0, HISTORY_LIMIT);
+          listEl.innerHTML = "";
+
+          items.forEach((entry, idx) => {
+            const chip = document.createElement("span");
+            chip.className = "history-chip" + (idx === 0 ? " latest" : "");
+            if (idx > 0 && entry.color) {
+              chip.style.background = `linear-gradient(145deg, ${entry.color}, #101014)`;
+            }
+            chip.title = `${entry.board} (${entry.mult}X)`;
+            chip.innerHTML = `<span>${entry.board}</span><span class="hc-mult">${entry.mult}X</span>`;
+            listEl.appendChild(chip);
+          });
+        } catch (_err) {}
+      }
+
+      function renderBoardsGrid() {
+        try {
+          const gridEl = el("boardsGrid");
+          if (!gridEl) return;
+          gridEl.innerHTML = "";
+
+          for (let i = 0; i < BOARD_COUNT; i++) {
+            const card = document.createElement("button");
+            card.type = "button";
+            card.className = "board-card";
+
+            const stake = betsByBoard.get(i) || 0;
+            const placed = betsByBoard.has(i) && stake > 0;
+            const mult = multipliers[i] || 2;
+
+            if (placed) card.classList.add("has-bet");
+            if (currentPhase === "MATCH" && settledThisRound && finalPointerBoard === i) {
+              card.classList.add("winner-card");
+            }
+
+            const multSpan = document.createElement("span");
+            multSpan.className = "mult-tag";
+            multSpan.textContent = mult + "X";
+
+            const numSpan = document.createElement("span");
+            numSpan.className = "board-number";
+            numSpan.textContent = String(i);
+
+            const betSpan = document.createElement("span");
+            betSpan.className = "board-bet-amt";
+            betSpan.textContent = placed ? fmt(stake) : "-";
+
+            card.appendChild(multSpan);
+            card.appendChild(numSpan);
+            card.appendChild(betSpan);
+
+            card.addEventListener("click", () => {
+              if (currentPhase !== "COUNTDOWN") return;
+              playClick();
+
+              if (betsByBoard.has(i)) {
+                const currentStake = betsByBoard.get(i);
+                if (credits >= selectedChip) {
+                  if (isRealMode) {
+                    if (!spgBridge.placeRealBet(selectedChip)) return;
+                    credits = Number(spgBridge.getRealBalance()) || 0;
+                  } else {
+                    credits -= selectedChip;
+                  }
+                  betsByBoard.set(i, currentStake + selectedChip);
+                } else {
+                  if (isRealMode) {
+                    spgBridge.refundRealBet(currentStake);
+                    credits = Number(spgBridge.getRealBalance()) || 0;
+                  } else {
+                    credits += currentStake;
+                  }
+                  betsByBoard.delete(i);
+                  allBetEnabled = false;
+                }
+              } else if (credits >= selectedChip) {
+                if (isRealMode) {
+                  if (!spgBridge.placeRealBet(selectedChip)) return;
+                  credits = Number(spgBridge.getRealBalance()) || 0;
+                } else {
+                  credits -= selectedChip;
+                }
+                betsByBoard.set(i, selectedChip);
+              } else {
+                playTone(320, 0.045, 0.025, "sine");
+                return;
+              }
+
+              if (betsByBoard.size < BOARD_COUNT) {
+                allBetEnabled = false;
+              }
+
+              saveCredits(credits);
+              updateHud();
+              renderBoardsGrid();
+            });
+
+            gridEl.appendChild(card);
+          }
+        } catch (_err) {}
+      }
+
+      function localWheelFallbackPlan(totalWager) {
+        const shouldWin = Math.random() < (isRealMode ? 0.5 : 0.82);
+        if (!shouldWin) return { shouldWin: false, isBigWin: false, targetPayout: 0, maxAllowedTotalReturn: 999999 };
+        const isBigWin = Math.random() < 0.25;
+        const mult = isBigWin ? (2.2 + Math.random() * 3.0) : (1.5 + Math.random() * 0.8);
+        return { shouldWin: true, isBigWin, targetPayout: Number((totalWager * mult).toFixed(2)), maxAllowedTotalReturn: 999999 };
+      }
+
+      function pickWinnerBoard() {
+        let totalWager = 0;
+        betsByBoard.forEach((amt) => {
+          totalWager += (Number(amt) || 0);
+        });
+
+        if (totalWager <= 0) {
+          return Math.floor(Math.random() * BOARD_COUNT);
+        }
+
+        const curBal = isRealMode && spgBridge ? Number(spgBridge.getRealBalance() || 0) : Number(credits || 0);
+        const plan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === "function")
+          ? spgBridge.planNormalRoundOutcome(totalWager, { isReal: isRealMode, balance: curBal, postBetDeducted: true })
+          : localWheelFallbackPlan(totalWager);
+
+        const candidates = [];
+        for (let i = 0; i < BOARD_COUNT; i++) {
+          const stake = Number(betsByBoard.get(i)) || 0;
+          const mult = multipliers[i] || 2;
+          candidates.push({ idx: i, stake, mult, payout: stake * mult });
+        }
+
+        const lossBoards = candidates.filter((c) => c.payout <= 0);
+        const cap = isRealMode ? Number(plan.maxAllowedTotalReturn || 0) : 999999;
+
+        if (!plan.shouldWin) {
+          if (lossBoards.length > 0) {
+            return lossBoards[Math.floor(Math.random() * lossBoards.length)].idx;
+          }
+          const minSorted = [...candidates].sort((a, b) => a.payout - b.payout);
+          return minSorted[0].idx;
+        }
+
+        const winBoards = candidates.filter((c) => c.payout > 0 && (!isRealMode || c.payout <= cap));
+        if (winBoards.length === 0) {
+          if (lossBoards.length > 0) {
+            return lossBoards[Math.floor(Math.random() * lossBoards.length)].idx;
+          }
+          const minSorted = [...candidates].sort((a, b) => a.payout - b.payout);
+          return minSorted[0].idx;
+        }
+
+        const sortedWins = [...winBoards].sort(
+          (a, b) => Math.abs(a.payout - plan.targetPayout) - Math.abs(b.payout - plan.targetPayout)
+        );
+        const topPool = sortedWins.slice(0, Math.min(3, sortedWins.length));
+        return topPool[Math.floor(Math.random() * topPool.length)].idx;
+      }
+
+      function hideWinPopup() {
+        try {
+          const overlay = el("winOverlay");
+          const amountEl = el("winAmount");
+          if (overlay) overlay.classList.remove("visible");
+          if (amountEl) amountEl.textContent = "+0";
+        } catch (_err) {}
+      }
+
+      function showWinPopup(wonCredits) {
+        try {
+          const overlay = el("winOverlay");
+          const amountEl = el("winAmount");
+          if (!overlay || !amountEl) return;
+          amountEl.textContent = "+" + fmt(wonCredits);
+          overlay.classList.add("visible");
+        } catch (_err) {}
+      }
+
+      function beginCountdownPhase(now) {
+        try {
+          hideWinPopup();
+          currentPhase = "COUNTDOWN";
+          phaseBeganAt = now;
+          lastSecondBeep = -1;
+          zoomedInStage = false;
+          settledThisRound = false;
+          finalPointerBoard = null;
+
+          betsByBoard.clear();
+          allBetEnabled = false;
+
+          const stage = el("stageViewport");
+          if (stage) stage.classList.remove("zoomed");
+
+          const pointer = el("topPointer");
+          if (pointer) pointer.classList.remove("tick");
+
+          const strip = el("countdownStrip");
+          const clock = el("countdownClock");
+          const bar = el("countdownFill");
+          if (strip) strip.classList.remove("is-hidden");
+          if (clock) clock.textContent = "10.0s";
+          if (bar) bar.style.width = "100%";
+
+          const phaseBadge = el("phaseTag");
+          if (phaseBadge) phaseBadge.textContent = "COUNTDOWN";
+
+          playRoundChime();
+          updateHud();
+          renderBoardsGrid();
+          animateBoardMultipliers();
+        } catch (_err) {}
+      }
+
+      function beginMatchPhase(now) {
+        try {
+          hideWinPopup();
+          currentPhase = "MATCH";
+          phaseBeganAt = now;
+          zoomedInStage = false;
+          settledThisRound = false;
+          finalPointerBoard = null;
+          lastPointerTickSlice = -1;
+
+          const tray = el("chipTray");
+          if (tray) tray.classList.remove("open");
+
+          // Hide and clear countdown digits & bar completely during 10.0s match phase
+          const strip = el("countdownStrip");
+          const clock = el("countdownClock");
+          const bar = el("countdownFill");
+          if (strip) strip.classList.add("is-hidden");
+          if (clock) clock.textContent = "";
+          if (bar) bar.style.width = "0%";
+
+          const phaseBadge = el("phaseTag");
+          if (phaseBadge) phaseBadge.textContent = "MATCH";
+
+          plannedWinnerBoard = pickWinnerBoard();
+          startAngle = currentAngle;
+
+          const twoPi = Math.PI * 2;
+          const targetSegmentCenter = twoPi - (plannedWinnerBoard + 0.5) * SLICE_RAD;
+          const normStart = ((startAngle % twoPi) + twoPi) % twoPi;
+          const delta = (((targetSegmentCenter - normStart) % twoPi) + twoPi) % twoPi;
+          targetAngle = startAngle + twoPi * 8 + delta;
+
+          updateHud();
+        } catch (_err) {}
+      }
+
+      function settleRoundOutcome() {
+        try {
+          if (settledThisRound) return;
+          settledThisRound = true;
+
+          currentAngle = targetAngle % (Math.PI * 2);
+          renderWheel();
+
+          // Exact board index underneath the fixed top pointer when wheel stops
+          const stoppedIdx = getPointerBoardAtAngle(currentAngle);
+          finalPointerBoard = stoppedIdx;
+          const stoppedMult = multipliers[stoppedIdx] || 2;
+
+          const pointer = el("topPointer");
+          if (pointer) pointer.classList.remove("tick");
+
+          const phaseBadge = el("phaseTag");
+          if (phaseBadge) phaseBadge.textContent = `BOARD ${stoppedIdx}`;
+
+          if (betsByBoard.has(stoppedIdx)) {
+            const stake = Number(betsByBoard.get(stoppedIdx)) || 0;
+            if (stake > 0) {
+              const payout = stake * stoppedMult;
+              if (isRealMode) {
+                spgBridge.creditRealWin(
+                  payout,
+                  "Golden Live Wheel Win",
+                  `Board ${stoppedIdx} · ${stoppedMult}X`
+                );
+                credits = Number(spgBridge.getRealBalance()) || 0;
+              } else {
+                credits += payout;
+                saveCredits(credits);
+              }
+              playWinChime();
+              showWinPopup(payout);
+            }
+          }
+
+          // Record exact pointer-stopped board & multiplier in newest-first order
+          const record = {
+            board: stoppedIdx,
+            mult: stoppedMult,
+            color: SEGMENT_COLORS[stoppedIdx] || "#1b1b24",
+            roundId: roundIndex
+          };
+          history = [
+            record,
+            ...history.filter((h) => h.roundId !== roundIndex)
+          ].slice(0, HISTORY_LIMIT);
+          saveHistory(history);
+          renderHistoryStrip();
+
+          updateHud();
+          renderBoardsGrid();
+          roundIndex++;
+        } catch (_err) {}
+      }
+
+      function frameLoop(now) {
+        try {
+          const elapsed = now - phaseBeganAt;
+
+          if (currentPhase === "COUNTDOWN") {
+            if (elapsed >= COUNTDOWN_DURATION_MS) {
+              beginMatchPhase(now);
+            } else {
+              const rem = Math.max(0, COUNTDOWN_DURATION_MS - elapsed);
+              const secLeft = Math.ceil(rem / 1000);
+              if (secLeft !== lastSecondBeep) {
+                lastSecondBeep = secLeft;
+                if (secLeft > 0 && secLeft <= 3) {
+                  playTick(0.85);
+                }
+              }
+
+              const clock = el("countdownClock");
+              const bar = el("countdownFill");
+              if (clock) clock.textContent = `${(rem / 1000).toFixed(1)}s`;
+              if (bar) bar.style.width = `${(rem / COUNTDOWN_DURATION_MS) * 100}%`;
+            }
+          } else if (currentPhase === "MATCH") {
+            if (elapsed >= MATCH_DURATION_MS) {
+              beginCountdownPhase(now);
+            } else if (elapsed < SPIN_DURATION_MS) {
+              const t = Math.min(1, Math.max(0, elapsed / SPIN_DURATION_MS));
+              const quintEaseOut = 1 - Math.pow(1 - t, 5);
+              currentAngle = startAngle + (targetAngle - startAngle) * quintEaseOut;
+              renderWheel();
+
+              const pointerSlice = getPointerBoardAtAngle(currentAngle);
+              if (pointerSlice !== lastPointerTickSlice) {
+                lastPointerTickSlice = pointerSlice;
+                playTick(1 - t);
+                const pointer = el("topPointer");
+                if (pointer) {
+                  pointer.classList.add("tick");
+                  setTimeout(() => {
+                    if (pointer) pointer.classList.remove("tick");
+                  }, 55);
+                }
+              }
+
+              // Restrained stage-bounded zoom scale(1.24) translateY(8%)
+              if (t >= 0.25 && !zoomedInStage) {
+                zoomedInStage = true;
+                const stage = el("stageViewport");
+                if (stage) stage.classList.add("zoomed");
+              }
+            } else {
+              settleRoundOutcome();
+            }
+          }
+        } catch (_err) {}
+
+        rafHandle = window.requestAnimationFrame(frameLoop);
+      }
+
+      function attachListeners() {
+        try {
+          const overlay = el("winOverlay");
+          if (overlay) {
+            overlay.addEventListener("click", hideWinPopup);
+          }
+
+          const soundButton = el("soundBtn");
+          if (soundButton) {
+            soundButton.addEventListener("click", () => {
+              soundOn = !soundOn;
+              if (soundOn) {
+                getAudioContext();
+                playClick();
+              }
+              updateHud();
+            });
+          }
+
+          const clearButton = el("clearBtn");
+          if (clearButton) {
+            clearButton.addEventListener("click", () => {
+              if (currentPhase !== "COUNTDOWN" || betsByBoard.size === 0) return;
+              playClick();
+              let refundTotal = 0;
+              betsByBoard.forEach((stake) => {
+                refundTotal += Number(stake) || 0;
+              });
+              if (isRealMode) {
+                if (refundTotal > 0) {
+                  spgBridge.refundRealBet(refundTotal);
+                  credits = Number(spgBridge.getRealBalance()) || 0;
+                }
+              } else {
+                credits += refundTotal;
+              }
+              betsByBoard.clear();
+              allBetEnabled = false;
+              saveCredits(credits);
+              updateHud();
+              renderBoardsGrid();
+            });
+          }
+
+          const coinButton = el("coin3dBtn");
+          const chipTextButton = el("chipTextBtn");
+          const chipTray = el("chipTray");
+
+          function toggleChipTray(ev) {
+            if (ev) ev.stopPropagation();
+            playClick();
+            if (chipTray) chipTray.classList.toggle("open");
+          }
+
+          if (coinButton) coinButton.addEventListener("click", toggleChipTray);
+          if (chipTextButton) chipTextButton.addEventListener("click", toggleChipTray);
+
+          const chipOptions = document.querySelectorAll(".chip-option");
+          chipOptions.forEach((opt) => {
+            opt.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              const val = Number(opt.getAttribute("data-chip"));
+              if (CHIP_VALUES.includes(val)) {
+                selectedChip = val;
+                const lbl = el("coin3dLabel");
+                const txtVal = el("chipTextVal");
+                if (lbl) lbl.textContent = val === 1000 ? "1K" : String(val);
+                if (txtVal) txtVal.textContent = fmt(val);
+
+                chipOptions.forEach((o) => {
+                  o.classList.toggle("selected", Number(o.getAttribute("data-chip")) === val);
+                });
+                playClick();
+              }
+              if (chipTray) chipTray.classList.remove("open");
+            });
+          });
+
+          document.addEventListener("click", (ev) => {
+            const wrap = el("chipSelectorWrap");
+            if (chipTray && wrap && !wrap.contains(ev.target)) {
+              chipTray.classList.remove("open");
+            }
+          });
+
+          const allBetButton = el("allBetBtn");
+          if (allBetButton) {
+            allBetButton.addEventListener("click", () => {
+              if (currentPhase !== "COUNTDOWN") return;
+              playClick();
+
+              let prevTotal = 0;
+              betsByBoard.forEach((stake) => {
+                prevTotal += Number(stake) || 0;
+              });
+              if (isRealMode) {
+                if (prevTotal > 0) {
+                  spgBridge.refundRealBet(prevTotal);
+                  credits = Number(spgBridge.getRealBalance()) || 0;
+                }
+              } else {
+                credits += prevTotal;
+              }
+              const wasFullAllBet = allBetEnabled && betsByBoard.size > 0;
+              betsByBoard.clear();
+
+              if (wasFullAllBet) {
+                allBetEnabled = false;
+              } else {
+                const fullCost = selectedChip * BOARD_COUNT;
+                const placeCount =
+                  credits >= fullCost
+                    ? BOARD_COUNT
+                    : credits >= selectedChip
+                      ? Math.floor(credits / selectedChip)
+                      : 0;
+                const cost = placeCount * selectedChip;
+                if (cost > 0) {
+                  if (isRealMode) {
+                    if (!spgBridge.placeRealBet(cost)) {
+                      allBetEnabled = false;
+                      updateHud();
+                      renderBoardsGrid();
+                      return;
+                    }
+                    credits = Number(spgBridge.getRealBalance()) || 0;
+                  } else {
+                    credits -= cost;
+                  }
+                  for (let i = 0; i < placeCount; i++) {
+                    betsByBoard.set(i, selectedChip);
+                  }
+                  allBetEnabled = placeCount === BOARD_COUNT;
+                } else {
+                  allBetEnabled = false;
+                }
+              }
+
+              saveCredits(credits);
+              updateHud();
+              renderBoardsGrid();
+            });
+          }
+
+          window.addEventListener("resize", resizeWheelCanvas);
+          if (typeof window.ResizeObserver === "function" && el("wheelZoomLayer")) {
+            const ro = new window.ResizeObserver(() => {
+              resizeWheelCanvas();
+            });
+            ro.observe(el("wheelZoomLayer"));
+          }
+        } catch (_err) {}
+      }
+
+      let initialized = false;
+      function initGame() {
+        if (initialized) return;
+        initialized = true;
+        try {
+          if (isRealMode) {
+            credits = Number(spgBridge.getRealBalance()) || 0;
+            if (spgBridge.subscribeBalance) {
+              spgBridge.subscribeBalance((newBal) => {
+                credits = Number(newBal) || 0;
+                updateHud();
+              });
+            }
+          }
+          attachListeners();
+          resizeWheelCanvas();
+          renderHistoryStrip();
+          beginCountdownPhase(performance.now());
+          if (!rafHandle) {
+            rafHandle = window.requestAnimationFrame(frameLoop);
+          }
+        } catch (_err) {
+          try {
+            resizeWheelCanvas();
+            renderWheel();
+            renderBoardsGrid();
+            renderHistoryStrip();
+            updateHud();
+          } catch (_fallbackErr) {}
+        }
+      }
+
+      try {
+        resizeWheelCanvas();
+        renderWheel();
+        renderBoardsGrid();
+        renderHistoryStrip();
+        updateHud();
+      } catch (_err) {}
+
+      if (document.readyState !== "loading") {
+        initGame();
+      } else {
+        document.addEventListener("DOMContentLoaded", initGame);
+      }
+    })();
+  </script>
+</body>
+</html>

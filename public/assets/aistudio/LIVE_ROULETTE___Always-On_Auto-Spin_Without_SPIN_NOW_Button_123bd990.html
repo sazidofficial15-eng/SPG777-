@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LIVE ROULETTE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    /* Strictly lock viewport to 100dvh with zero page scrollbars */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden;
+      background-color: #050809;
+      color: #f7f4eb;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(3px, 0.65vh, 7px);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(218, 168, 62, 0.16), transparent 52%),
+        radial-gradient(circle at 50% 35%, rgba(16, 84, 52, 0.25), transparent 65%),
+        linear-gradient(180deg, #070b0d 0%, #040708 100%);
+    }
+
+    /* Portrait luxury dark-emerald & gold cabinet */
+    .lr-shell {
+      width: 100%;
+      height: 100%;
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .lr-cabinet {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(3px, 0.5vh, 5.5px);
+      background:
+        radial-gradient(circle at 50% 5%, rgba(245, 208, 115, 0.12), transparent 55%),
+        linear-gradient(170deg, #13211b 0%, #0c1512 52%, #070c0a 100%);
+      border: 1.5px solid rgba(226, 184, 87, 0.48);
+      border-radius: 16px;
+      padding: clamp(4px, 0.65vh, 7.5px) clamp(6px, 1.25vw, 10px);
+      box-shadow:
+        0 24px 54px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 232, 163, 0.08),
+        inset 0 1px 0 rgba(255, 236, 179, 0.22);
+    }
+
+    .lr-title {
+      margin: 0;
+      font-size: clamp(0.95rem, 1.85vh, 1.2rem);
+      line-height: 1.1;
+      font-weight: 900;
+      letter-spacing: 1.4px;
+      background: linear-gradient(180deg, #fff2be 0%, #e5b853 55%, #ab7c20 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .lr-card {
+      background: linear-gradient(180deg, rgba(20, 34, 28, 0.95) 0%, rgba(11, 19, 16, 0.98) 100%);
+      border: 1px solid rgba(218, 174, 78, 0.3);
+      border-radius: 10px;
+      padding: clamp(3.5px, 0.48vh, 6px) clamp(6px, 1.05vw, 8px);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 238, 184, 0.09);
+      flex-shrink: 0;
+    }
+
+    .lr-wheel-card {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2px;
+      overflow: hidden;
+    }
+
+    .lr-stat-box {
+      background: linear-gradient(180deg, #0d1713 0%, #070d0b 100%);
+      border: 1px solid rgba(218, 174, 78, 0.26);
+      border-radius: 8px;
+      padding: clamp(2.5px, 0.35vh, 4.5px) 4px;
+      text-align: center;
+    }
+
+    .lr-stat-box small {
+      display: block;
+      color: #9fb0a8;
+      font-size: clamp(7.5px, 0.92vh, 8.8px);
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .lr-stat-box strong {
+      color: #f5d77b;
+      font-size: clamp(0.78rem, 1.4vh, 0.95rem);
+      line-height: 1.15;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Centered 10-second live countdown timeline bar */
+    .lr-timeline-box {
+      width: 100%;
+      background: linear-gradient(180deg, rgba(17, 30, 24, 0.98) 0%, rgba(9, 17, 13, 0.98) 100%);
+      border: 1.5px solid rgba(245, 215, 123, 0.48);
+      border-radius: 10px;
+      padding: clamp(3px, 0.4vh, 5px) clamp(7px, 1.2vw, 10px);
+      flex-shrink: 0;
+    }
+
+    .lr-timeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+      font-size: clamp(8.5px, 1.1vh, 10px);
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .lr-timeline-sec {
+      color: #fff2be;
+      background: rgba(245, 215, 123, 0.16);
+      border: 1px solid rgba(245, 215, 123, 0.45);
+      border-radius: 999px;
+      padding: 0.5px 7px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 900;
+    }
+
+    .lr-timeline-sec.is-urgent {
+      color: #ff9ba6;
+      background: rgba(220, 48, 62, 0.26);
+      border-color: #ff6b7a;
+    }
+
+    .lr-timeline-rail {
+      width: 100%;
+      height: clamp(6px, 0.85vh, 8.5px);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(255, 232, 163, 0.16);
+    }
+
+    .lr-timeline-bar {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #27c267 0%, #f5d77b 62%, #ff8c42 100%);
+      transition: width 0.08s linear, background 0.25s ease;
+    }
+
+    .lr-timeline-bar.is-urgent {
+      background: linear-gradient(90deg, #ff4d5a 0%, #ff9a3c 100%);
+    }
+
+    .lr-timeline-bar.is-spinning {
+      width: 100% !important;
+      background: repeating-linear-gradient(
+        -45deg,
+        #d7a642,
+        #d7a642 10px,
+        #fff0b8 10px,
+        #fff0b8 20px
+      );
+      background-size: 28px 28px;
+      animation: lr-bar-stripes 0.75s linear infinite;
+    }
+
+    @keyframes lr-bar-stripes {
+      0% { background-position: 0 0; }
+      100% { background-position: 28px 0; }
+    }
+
+    /* Stationary upright wheel stage filling its stage cleanly with strong ~1.38x zoom near stop */
+    .lr-wheel-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(114px, 17.5vh, 152px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin: 0 auto;
+      border-radius: 8px;
+      background: radial-gradient(circle at 50% 50%, rgba(245, 215, 123, 0.09), rgba(6, 11, 9, 0.65) 75%);
+    }
+
+    .lr-wheel-wrap {
+      position: relative;
+      width: min(86%, 100%);
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      max-width: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+
+    .lr-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.8),
+        0 0 0 1px rgba(255, 232, 163, 0.26);
+    }
+
+    .lr-pointer {
+      position: absolute;
+      z-index: 4;
+      top: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 15px solid #f5d77b;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.9));
+      pointer-events: none;
+    }
+
+    .lr-pointer::before {
+      content: "";
+      position: absolute;
+      top: -19px;
+      left: -4.5px;
+      width: 9px;
+      height: 4.5px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, #fff1ba 0%, #c89734 100%);
+    }
+
+    .lr-status-strip {
+      text-align: center;
+      font-size: clamp(0.72rem, 1.25vh, 0.84rem);
+      line-height: 1.15;
+      font-weight: 800;
+      padding: clamp(2px, 0.3vh, 4px) 6px;
+      border-radius: 7px;
+      background: rgba(7, 13, 10, 0.82);
+      border: 1px solid rgba(218, 174, 78, 0.2);
+    }
+
+    .lr-status-strip small {
+      display: block;
+      font-size: clamp(7.5px, 0.9vh, 8.8px);
+      font-weight: 600;
+      color: #b7c3bd;
+      margin-top: 1px;
+    }
+
+    .lr-label-row {
+      font-weight: 800;
+      font-size: clamp(8.5px, 1.05vh, 9.8px);
+      color: #f5d77b;
+      margin-bottom: clamp(2px, 0.35vh, 4px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      letter-spacing: 0.3px;
+    }
+
+    /* Larger, bold color bet buttons */
+    .lr-color-btn {
+      border: 1.5px solid rgba(255, 238, 184, 0.32);
+      border-radius: 10px;
+      padding: clamp(7px, 1.15vh, 12px) 6px;
+      color: #ffffff;
+      font-weight: 900;
+      cursor: pointer;
+      position: relative;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      transition: transform 0.12s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .lr-color-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(255, 238, 184, 0.68);
+    }
+
+    .lr-color-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .lr-color-btn.has-bet {
+      border-color: #ffe99a;
+      box-shadow: 0 0 0 1.5px rgba(255, 233, 154, 0.45), 0 6px 12px rgba(245, 215, 123, 0.28);
+    }
+
+    .lr-red {
+      background: linear-gradient(165deg, #d83643 0%, #b92e38 100%);
+    }
+
+    .lr-black {
+      background: linear-gradient(165deg, #2b3336 0%, #171c1e 100%);
+    }
+
+    .lr-green {
+      background: linear-gradient(165deg, #1b9b5f 0%, #16804e 100%);
+    }
+
+    /* Highlight ONLY bets that actually won */
+    .lr-won-highlight {
+      z-index: 4;
+      border-color: #fff4be !important;
+      box-shadow:
+        0 0 0 2px #fff0a8,
+        0 0 16px rgba(85, 232, 135, 0.92),
+        0 0 24px rgba(255, 226, 118, 0.88) !important;
+      animation: lr-won-glow 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes lr-won-glow {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.045); }
+    }
+
+    .lr-won-badge {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #fff6c7 0%, #47d16a 100%);
+      color: #0b1510;
+      font-size: 7.2px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      padding: 0.5px 5px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.8);
+      pointer-events: none;
+    }
+
+    /* Larger, high-contrast 0-36 number grid expanding smoothly to fill the betting area */
+    .lr-num-board {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: stretch;
+    }
+
+    .lr-num-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+      gap: clamp(3px, 0.55vh, 5.5px);
+    }
+
+    /* Span the final 7 tiles across the 10-column bottom row so there is zero empty gap */
+    .lr-num-cell {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: 1px solid rgba(255, 238, 184, 0.3);
+      border-radius: 7px;
+      padding: clamp(2px, 0.4vh, 4.5px) 2px;
+      color: #ffffff;
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.08;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .lr-num-cell.is-tail-span {
+      grid-column: span 1;
+    }
+
+    @media (min-width: 420px) {
+      .lr-num-grid {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: repeat(4, minmax(0, 1fr));
+      }
+      /* 37 tiles: 3 rows of 12 (36 tiles) + 1 full-width final tile (37th tile) spanning all 12 columns */
+      .lr-num-cell:last-child {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 419px) {
+      /* 37 tiles in 10 columns: 3 rows of 10 (30 tiles) + 7 tiles on row 4 (each spans 1 col, last 3 span to fill 10 cols cleanly) */
+      .lr-num-cell:nth-child(35) {
+        grid-column: span 2;
+      }
+      .lr-num-cell:nth-child(36) {
+        grid-column: span 2;
+      }
+      .lr-num-cell:nth-child(37) {
+        grid-column: span 2;
+      }
+    }
+
+    .lr-num-cell:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(255, 238, 184, 0.72);
+    }
+
+    .lr-num-cell:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .lr-num-cell.has-bet {
+      border-color: #ffe99a;
+      box-shadow: 0 0 0 1.5px rgba(255, 233, 154, 0.55), 0 0 8px rgba(245, 215, 123, 0.35);
+    }
+
+    .lr-num-val {
+      font-weight: 900;
+      font-size: clamp(12px, 1.85vh, 15px);
+    }
+
+    .lr-num-x {
+      font-size: clamp(8.5px, 1.2vh, 10.5px);
+      font-weight: 800;
+      color: #ffe89e;
+    }
+
+    .lr-stake-tag {
+      position: absolute;
+      top: -4px;
+      right: -3px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fff1ba 0%, #d49e32 100%);
+      color: #131814;
+      font-size: 8px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.75);
+      pointer-events: none;
+    }
+
+    .lr-chip-btn {
+      width: clamp(29px, 3.8vh, 36px);
+      height: clamp(29px, 3.8vh, 36px);
+      border-radius: 50%;
+      font-weight: 900;
+      font-size: clamp(9.5px, 1.3vh, 11px);
+      color: #ffffff;
+      cursor: pointer;
+      border: 2.5px dashed rgba(255, 245, 204, 0.85);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.55);
+      transition: transform 0.12s ease, box-shadow 0.16s ease;
+      flex-shrink: 0;
+    }
+
+    .lr-chip-btn.is-active {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 2px #ffe99a, 0 5px 12px rgba(245, 215, 123, 0.45);
+    }
+
+    .lr-action-btn {
+      background: linear-gradient(180deg, #1f352d 0%, #13221c 100%);
+      color: #e6f2ec;
+      border: 1px solid rgba(218, 174, 78, 0.35);
+      border-radius: 7px;
+      padding: clamp(4px, 0.6vh, 6.5px) clamp(6px, 0.9vw, 8px);
+      font-size: clamp(8.5px, 1.15vh, 10px);
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .lr-action-btn:hover:not(:disabled) {
+      border-color: #ffe99a;
+    }
+
+    .lr-action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .lr-spin-btn {
+      background: linear-gradient(180deg, #fff0b8 0%, #d8a338 100%);
+      color: #111914;
+      border: 1px solid #ffe99a;
+      border-radius: 7px;
+      padding: clamp(4px, 0.6vh, 6.5px) clamp(8px, 1.2vw, 11px);
+      font-size: clamp(8.5px, 1.15vh, 10px);
+      font-weight: 900;
+      letter-spacing: 0.35px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(216, 163, 56, 0.35);
+    }
+
+    .lr-spin-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .lr-history-strip {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .lr-history-strip span {
+      width: clamp(20px, 2.5vh, 24px);
+      height: clamp(20px, 2.5vh, 24px);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: clamp(8.5px, 1.15vh, 10px);
+      color: #ffffff;
+      font-variant-numeric: tabular-nums;
+      border: 1px solid rgba(245, 215, 123, 0.45);
+      flex-shrink: 0;
+    }
+
+    .lr-history-strip span.lr-red {
+      background: linear-gradient(165deg, #d83643 0%, #b92e38 100%);
+    }
+
+    .lr-history-strip span.lr-black {
+      background: linear-gradient(165deg, #2a3132 0%, #191e1e 100%);
+    }
+
+    .lr-history-strip span.lr-green {
+      background: linear-gradient(165deg, #1b9b5f 0%, #16804e 100%);
+    }
+
+    .lr-history-strip span:first-child {
+      border-color: #ffe99a;
+      box-shadow: 0 0 9px rgba(245, 215, 123, 0.5);
+    }
+
+    /* Winning Popup Modal (shown only when totalWin > 0) */
+    .lr-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(3, 6, 7, 0.78);
+      backdrop-filter: blur(5px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .lr-modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lr-modal-box {
+      width: 100%;
+      max-width: 360px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 224, 122, 0.25), transparent 62%),
+        linear-gradient(165deg, #182a23 0%, #0d1713 55%, #070d0a 100%);
+      border: 2px solid #f5d77b;
+      border-radius: 20px;
+      padding: 15px 14px;
+      text-align: center;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.88), 0 0 32px rgba(245, 215, 123, 0.35);
+      transform: scale(0.9) translateY(8px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lr-modal-backdrop.is-open .lr-modal-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .lr-modal-ball {
+      margin: 8px auto;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #ffffff;
+      border: 3px solid #ffe99a;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.65);
+    }
+
+    .lr-modal-win {
+      font-size: 1.65rem;
+      font-weight: 900;
+      color: #55e887;
+      margin: 2px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lr-modal-details {
+      font-size: 11px;
+      color: #dcebe3;
+      background: rgba(6, 11, 9, 0.78);
+      border: 1px solid rgba(245, 215, 123, 0.25);
+      border-radius: 10px;
+      padding: 7px 10px;
+      margin: 7px 0 10px;
+      line-height: 1.4;
+      text-align: left;
+      max-height: 115px;
+      overflow-y: auto;
+    }
+
+    .lr-modal-btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 11.5px;
+      font-weight: 900;
+      letter-spacing: 0.7px;
+      color: #101914;
+      background: linear-gradient(180deg, #fff1ba 0%, #dfb047 100%);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="live-roulette-root" class="lr-shell" data-start-balance="1000" data-countdown-seconds="10">
+    <div class="lr-cabinet">
+      <!-- Top Header Bar with LIVE ROULETTE, EUROPEAN 37 badge, and 4 stat boxes -->
+      <header class="lr-card shrink-0">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <div class="flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 rounded-full bg-[#47d16a] animate-pulse"></span>
+            <h1 class="lr-title">LIVE ROULETTE</h1>
+          </div>
+          <span class="text-[8.5px] font-extrabold text-[#ffe99a] bg-[#162821] border border-[#d4a43c]/40 rounded-full px-2 py-0.5 tracking-wider">
+            EUROPEAN 37
+          </span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1">
+          <div class="lr-stat-box">
+            <small>BALANCE</small>
+            <strong data-role="balance">1000</strong>
+          </div>
+          <div class="lr-stat-box">
+            <small>BET</small>
+            <strong data-role="bet">0</strong>
+          </div>
+          <div class="lr-stat-box">
+            <small>WIN</small>
+            <strong data-role="win">0</strong>
+          </div>
+          <div class="lr-stat-box">
+            <small>ROUND</small>
+            <strong data-role="round">1</strong>
+          </div>
+        </div>
+      </header>
+
+      <!-- Centered 10-second live countdown timeline bar -->
+      <div class="lr-timeline-box" role="timer" aria-live="polite">
+        <div class="lr-timeline-header">
+          <span class="text-[#ffe99a]" data-role="timeline-text">10S LIVE COUNTDOWN TIMELINE</span>
+          <span class="lr-timeline-sec" data-role="timeline-sec">10</span>
+        </div>
+        <div class="lr-timeline-rail">
+          <div class="lr-timeline-bar" data-role="timeline-bar"></div>
+        </div>
+      </div>
+
+      <!-- Stationary 37-pocket European roulette wheel + spinning ivory ball -->
+      <section class="lr-card lr-wheel-card">
+        <div class="lr-wheel-stage">
+          <div class="lr-wheel-wrap" data-role="wheel-wrap">
+            <div class="lr-pointer" aria-hidden="true"></div>
+            <canvas class="lr-canvas" data-role="wheel" width="700" height="700"></canvas>
+          </div>
+        </div>
+
+        <div class="lr-status-strip" data-role="status-strip">
+          PLACE YOUR BETS • LIVE 10S LOOP
+          <small data-role="sub-strip">Stationary wheel • Ivory ball spins every 10 seconds</small>
+        </div>
+      </section>
+
+      <!-- COLOR BETS (OPEN): RED (2x), BLACK (2x), GREEN (14x) -->
+      <section class="lr-card">
+        <div class="lr-label-row">
+          <span>COLOR BETS</span>
+          <span class="text-[8px] text-[#a6b8b0] font-semibold" data-role="board-phase">OPEN</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" class="lr-color-btn lr-red" data-bet-id="color:red">
+            <div class="text-xs font-black tracking-wide">RED</div>
+            <div class="text-[9.5px] text-[#ffe99a] font-bold">2x</div>
+          </button>
+          <button type="button" class="lr-color-btn lr-black" data-bet-id="color:black">
+            <div class="text-xs font-black tracking-wide">BLACK</div>
+            <div class="text-[9.5px] text-[#ffe99a] font-bold">2x</div>
+          </button>
+          <button type="button" class="lr-color-btn lr-green" data-bet-id="color:green">
+            <div class="text-xs font-black tracking-wide">GREEN</div>
+            <div class="text-[9.5px] text-[#ffe99a] font-bold">14x</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- NUMBERS (0–36) (VARIED MULTIPLIERS) -->
+      <section class="lr-card lr-num-board">
+        <div class="lr-label-row">
+          <span>NUMBERS (0–36)</span>
+          <span class="text-[8px] text-[#ffe99a] font-extrabold bg-[#1a2e25] border border-[#d4a43c]/40 rounded px-1.5 py-0.5">MIN BET: 5 • VARIED MULTIPLIERS</span>
+        </div>
+        <div class="lr-num-grid" data-role="number-grid"></div>
+      </section>
+
+      <!-- Chip & action bar: chips 5, 10, 25, 50 plus x2, UNDO, CLEAR, SPIN NOW -->
+      <section class="lr-card">
+        <div class="flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1 shrink-0" data-role="chip-group">
+            <button type="button" class="lr-chip-btn is-active bg-gradient-to-b from-[#e63946] to-[#9b1b24]" data-chip="5">5</button>
+            <button type="button" class="lr-chip-btn bg-gradient-to-b from-[#2b7de9] to-[#184c96]" data-chip="10">10</button>
+            <button type="button" class="lr-chip-btn bg-gradient-to-b from-[#26a65b] to-[#156b39]" data-chip="25">25</button>
+            <button type="button" class="lr-chip-btn bg-gradient-to-b from-[#d98a1c] to-[#8f5507]" data-chip="50">50</button>
+          </div>
+
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="lr-action-btn" data-action="double">x2</button>
+            <button type="button" class="lr-action-btn" data-action="undo">UNDO</button>
+            <button type="button" class="lr-action-btn" data-action="clear">CLEAR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RECENT RESULTS strip -->
+      <section class="lr-card">
+        <div class="lr-label-row">
+          <span>RECENT RESULTS</span>
+          <span class="text-[8px] text-[#ffe99a] font-bold" data-role="chip-readout">MIN BET: 5 • CHIP: 5</span>
+        </div>
+        <div class="lr-history-strip" data-role="history"></div>
+      </section>
+    </div>
+
+    <!-- Realistic Winning Popup Modal (shown only when totalWin > 0) -->
+    <div class="lr-modal-backdrop" data-role="win-modal" role="dialog" aria-modal="true" aria-labelledby="lr-win-title">
+      <div class="lr-modal-box">
+        <div class="inline-block text-[9px] font-black tracking-widest uppercase text-[#111914] bg-gradient-to-b from-[#fff3c4] to-[#e1b249] px-3 py-0.5 rounded-full mb-1">
+          LIVE WIN CONFIRMED
+        </div>
+        <h2 id="lr-win-title" class="text-xl font-black tracking-wide text-[#ffe99a] m-0">YOU WON!</h2>
+        <div class="lr-modal-ball" data-role="modal-ball">0</div>
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#f5d77b]" data-role="modal-pocket-info">
+          POCKET 0 • GREEN
+        </div>
+        <div class="lr-modal-win" data-role="modal-win">+0</div>
+        <div class="lr-modal-details" data-role="modal-details">Winning bets breakdown</div>
+        <button type="button" class="lr-modal-btn" data-action="dismiss-win">CONTINUE PLAY</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Authentic European single-zero pocket order (clockwise)
+      const EUROPEAN_POCKETS = [
+        0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10,
+        5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26
+      ];
+
+      const RED_NUMBERS = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+      const TOP_ANGLE = -Math.PI / 2;
+      const POCKET_STEP = (Math.PI * 2) / EUROPEAN_POCKETS.length;
+
+      // Color payouts: RED (2x), BLACK (2x), GREEN (14x)
+      const COLOR_PAYOUTS = {
+        red: 2,
+        black: 2,
+        green: 14
+      };
+
+      const MIN_BET = 5;
+      const VALID_CHIPS = new Set([5, 10, 25, 50]);
+
+      // Pool of varied multipliers assigned dynamically per round across numbers 0-36
+      const MULTIPLIER_POOL = [
+        35, 35, 35, 35, 35,
+        18, 18, 18,
+        12, 12, 12, 12,
+        8, 8, 8, 8,
+        6, 6, 6, 6,
+        4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+        2, 2, 2, 2
+      ];
+
+      let roundNumberMultipliers = {};
+
+      /**
+       * Shuffles an array using Fisher-Yates for fair per-round multiplier variety.
+       */
+      function shuffleArray(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = temp;
+        }
+        return arr;
+      }
+
+      /**
+       * Generates fresh varied multipliers across all 37 numbers (0-36) for a round.
+       */
+      function generateRoundNumberMultipliers() {
+        const shuffledPool = shuffleArray(MULTIPLIER_POOL);
+        const nextMap = {};
+        for (let n = 0; n <= 36; n++) {
+          nextMap[n] = shuffledPool[n % shuffledPool.length] || 2;
+        }
+        roundNumberMultipliers = nextMap;
+        return roundNumberMultipliers;
+      }
+
+      function getNumberMultiplier(num) {
+        if (Object.prototype.hasOwnProperty.call(roundNumberMultipliers, num)) {
+          return roundNumberMultipliers[num];
+        }
+        return 2;
+      }
+
+      function getPocketColor(num) {
+        if (num === 0) return "green";
+        return RED_NUMBERS.has(num) ? "red" : "black";
+      }
+
+      function getColorLabel(color) {
+        if (color === "red") return "RED";
+        if (color === "black") return "BLACK";
+        return "GREEN";
+      }
+
+      function getPocketCenterAngle(index) {
+        return TOP_ANGLE + index * POCKET_STEP + POCKET_STEP * 0.5;
+      }
+
+      function getBetMultiplier(betId) {
+        if (betId.startsWith("color:")) {
+          const c = betId.split(":")[1];
+          return COLOR_PAYOUTS[c] || 2;
+        }
+        if (betId.startsWith("number:")) {
+          const n = Number(betId.split(":")[1]);
+          return roundNumberMultipliers[n] || 2;
+        }
+        return 2;
+      }
+
+      function getBetDisplayLabel(betId, mult) {
+        if (betId.startsWith("color:")) {
+          const c = betId.split(":")[1];
+          return `${getColorLabel(c)} (${mult}x)`;
+        }
+        if (betId.startsWith("number:")) {
+          const n = Number(betId.split(":")[1]);
+          return `NUMBER ${n} (${mult}x)`;
+        }
+        return `${betId} (${mult}x)`;
+      }
+
+      /**
+       * Mounts the live European Roulette cabinet inside `rootEl`.
+       */
+      function mountLiveRoulette(rootEl) {
+        if (!rootEl) return null;
+
+        const canvas = rootEl.querySelector('[data-role="wheel"]');
+        const ctx = canvas ? canvas.getContext("2d") : null;
+        const wheelWrap = rootEl.querySelector('[data-role="wheel-wrap"]');
+        const numberGrid = rootEl.querySelector('[data-role="number-grid"]');
+
+        const balanceEl = rootEl.querySelector('[data-role="balance"]');
+        const betEl = rootEl.querySelector('[data-role="bet"]');
+        const winEl = rootEl.querySelector('[data-role="win"]');
+        const roundEl = rootEl.querySelector('[data-role="round"]');
+        const timelineTextEl = rootEl.querySelector('[data-role="timeline-text"]');
+        const timelineSecEl = rootEl.querySelector('[data-role="timeline-sec"]');
+        const timelineBarEl = rootEl.querySelector('[data-role="timeline-bar"]');
+        const statusStripEl = rootEl.querySelector('[data-role="status-strip"]');
+        const boardPhaseEl = rootEl.querySelector('[data-role="board-phase"]');
+        const chipReadoutEl = rootEl.querySelector('[data-role="chip-readout"]');
+        const historyEl = rootEl.querySelector('[data-role="history"]');
+
+        const chipButtons = Array.from(rootEl.querySelectorAll("[data-chip]"));
+        const colorButtons = Array.from(rootEl.querySelectorAll('[data-bet-id^="color:"]'));
+        const doubleBtn = rootEl.querySelector('[data-action="double"]');
+        const undoBtn = rootEl.querySelector('[data-action="undo"]');
+        const clearBtn = rootEl.querySelector('[data-action="clear"]');
+
+        const winModal = rootEl.querySelector('[data-role="win-modal"]');
+        const modalBallEl = rootEl.querySelector('[data-role="modal-ball"]');
+        const modalPocketInfoEl = rootEl.querySelector('[data-role="modal-pocket-info"]');
+        const modalWinEl = rootEl.querySelector('[data-role="modal-win"]');
+        const modalDetailsEl = rootEl.querySelector('[data-role="modal-details"]');
+        const dismissWinBtn = rootEl.querySelector('[data-action="dismiss-win"]');
+
+        if (!canvas || !ctx || !numberGrid) return null;
+
+        const spgSearch = new URLSearchParams(window.location.search);
+        const spgBridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
+        const isRealMode = spgSearch.get("mode") === "real" && !!spgBridge;
+
+        const parsedStart = Number(rootEl.dataset.startBalance);
+        const startBalance = Number.isFinite(parsedStart) && parsedStart > 0 ? parsedStart : 1000;
+
+        const parsedSec = Number(rootEl.dataset.countdownSeconds);
+        const COUNTDOWN_SEC = Number.isFinite(parsedSec) && parsedSec > 0 ? Math.floor(parsedSec) : 10;
+        const COUNTDOWN_MS = COUNTDOWN_SEC * 1000;
+
+        let balance = isRealMode ? (Number(spgBridge.getRealBalance()) || 0) : startBalance;
+        let lastWin = 0;
+        let round = 1;
+        let selectedChip = MIN_BET;
+        let phase = "COUNTDOWN"; // "COUNTDOWN" | "SPINNING"
+        let countdownStartTime = 0;
+
+        let activeBets = {}; // betId -> stake
+        let undoStack = []; // { betId, amount }
+        let roundBetsSnapshot = {};
+        let historyList = [];
+
+        let countdownRafId = null;
+        let spinRafId = null;
+        let nextCycleTimeoutId = null;
+        let modalAutoDismissId = null;
+
+        let currentBallAngle = TOP_ANGLE;
+        let currentBallRadius = 282;
+
+        const betButtonMap = {};
+        colorButtons.forEach((btn) => {
+          betButtonMap[btn.dataset.betId] = btn;
+          btn.addEventListener("click", () => placeBet(btn.dataset.betId));
+        });
+
+        for (let n = 0; n <= 36; n++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const betId = "number:" + n;
+          const mult = getNumberMultiplier(n);
+          btn.className = "lr-num-cell lr-" + getPocketColor(n);
+          btn.dataset.betId = betId;
+          btn.innerHTML = `
+            <span class="lr-num-val">${n}</span>
+            <span class="lr-num-x" data-mult-label>${mult}x</span>
+            <span class="lr-stake-tag hidden" data-stake></span>
+          `;
+          btn.addEventListener("click", () => placeBet(betId));
+          numberGrid.appendChild(btn);
+          betButtonMap[betId] = btn;
+        }
+
+        /**
+         * Refreshes the multiplier badge shown on each 0-36 tile for the current round.
+         */
+        function syncNumberMultiplierLabels() {
+          for (let n = 0; n <= 36; n++) {
+            const btn = betButtonMap["number:" + n];
+            if (!btn) continue;
+            const mult = getNumberMultiplier(n);
+            const multEl = btn.querySelector("[data-mult-label]");
+            if (multEl) {
+              multEl.textContent = `${mult}x`;
+            }
+          }
+        }
+
+        function clearAllTimers() {
+          if (countdownRafId !== null) {
+            cancelAnimationFrame(countdownRafId);
+            countdownRafId = null;
+          }
+          if (spinRafId !== null) {
+            cancelAnimationFrame(spinRafId);
+            spinRafId = null;
+          }
+          if (nextCycleTimeoutId !== null) {
+            clearTimeout(nextCycleTimeoutId);
+            nextCycleTimeoutId = null;
+          }
+        }
+
+        /**
+         * Clears winning highlights from all bet boxes before a new spin begins.
+         */
+        function clearWonHighlights() {
+          Object.values(betButtonMap).forEach((btn) => {
+            btn.classList.remove("lr-won-highlight");
+            const badge = btn.querySelector("[data-won-badge]");
+            if (badge) badge.remove();
+          });
+        }
+
+        /**
+         * Highlights ONLY bet boxes that actually won in the settled round.
+         */
+        function highlightWonBets(wonBetIds) {
+          clearWonHighlights();
+          wonBetIds.forEach((betId) => {
+            const btn = betButtonMap[betId];
+            if (!btn) return;
+            btn.classList.add("lr-won-highlight");
+            const badge = document.createElement("span");
+            badge.className = "lr-won-badge";
+            badge.setAttribute("data-won-badge", "");
+            badge.textContent = "WON";
+            btn.appendChild(badge);
+          });
+        }
+
+        function setWheelScale(scale) {
+          if (!wheelWrap) return;
+          wheelWrap.style.transform = `scale(${scale.toFixed(4)})`;
+        }
+
+        function closeWinModal() {
+          if (modalAutoDismissId !== null) {
+            clearTimeout(modalAutoDismissId);
+            modalAutoDismissId = null;
+          }
+          if (winModal) {
+            winModal.classList.remove("is-open");
+          }
+        }
+
+        /**
+         * Displays the winning popup modal strictly when totalWin > 0.
+         */
+        function openWinModal(winNum, col, totalWin, breakdown) {
+          if (!winModal || !Number.isFinite(totalWin) || totalWin <= 0) return;
+
+          modalBallEl.textContent = String(winNum);
+          modalBallEl.className = "lr-modal-ball lr-" + col;
+          modalPocketInfoEl.textContent = `POCKET ${winNum} • ${getColorLabel(col)}`;
+          modalWinEl.textContent = `+${totalWin}`;
+          modalDetailsEl.innerHTML = breakdown.join("<br>");
+
+          winModal.classList.add("is-open");
+
+          if (modalAutoDismissId !== null) {
+            clearTimeout(modalAutoDismissId);
+          }
+          modalAutoDismissId = setTimeout(() => {
+            modalAutoDismissId = null;
+            closeWinModal();
+          }, 3600);
+        }
+
+        function getTotalBet() {
+          return Object.values(activeBets).reduce((sum, amt) => sum + (Number(amt) || 0), 0);
+        }
+
+        /**
+         * Evaluates exact payout = stake * multiplier for winning bets on `winNum`.
+         */
+        function evaluateRoundPayout(winNum, betSnapshot) {
+          const winningIds = new Set(["color:" + getPocketColor(winNum), "number:" + winNum]);
+          const wonBetIds = [];
+          const breakdown = [];
+          let totalPayout = 0;
+
+          Object.entries(betSnapshot || {}).forEach(([betId, stake]) => {
+            const safeStake = Number(stake) || 0;
+            if (safeStake <= 0 || !winningIds.has(betId)) return;
+
+            const mult = getBetMultiplier(betId);
+            const payout = safeStake * mult;
+            totalPayout += payout;
+            wonBetIds.push(betId);
+            breakdown.push(`• ${getBetDisplayLabel(betId, mult)}: ${safeStake} × ${mult} = <strong>+${payout}</strong>`);
+          });
+
+          return { totalPayout, wonBetIds, breakdown };
+        }
+
+        /**
+         * House-favored weighted pocket selector:
+         * Favors pockets where the user has no winning bets so most bets lose overall,
+         * while keeping occasional wins possible.
+         */
+        function localRouletteFallbackPlan(wager) {
+          const shouldWin = Math.random() < (isRealMode ? 0.5 : 0.82);
+          if (!shouldWin) return { shouldWin: false, isBigWin: false, targetPayout: 0, maxAllowedTotalReturn: 999999 };
+          const isBigWin = Math.random() < 0.25;
+          const mult = isBigWin ? (2.4 + Math.random() * 2.2) : (1.5 + Math.random() * 0.8);
+          return { shouldWin: true, isBigWin, targetPayout: Number((wager * mult).toFixed(2)), maxAllowedTotalReturn: 999999 };
+        }
+
+        function selectHouseWeightedPocketIndex(betSnapshot) {
+          const wager = Object.values(betSnapshot || {}).reduce((sum, amt) => sum + (Number(amt) || 0), 0);
+          if (wager <= 0) {
+            return Math.floor(Math.random() * EUROPEAN_POCKETS.length);
+          }
+
+          const curBal = isRealMode && spgBridge ? Number(spgBridge.getRealBalance() || 0) : Number(balance || 0);
+          const plan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === 'function')
+            ? spgBridge.planNormalRoundOutcome(wager, { isReal: isRealMode, balance: curBal, postBetDeducted: true })
+            : localRouletteFallbackPlan(wager);
+
+          const pockets = EUROPEAN_POCKETS.map((num, idx) => ({
+            idx,
+            num,
+            totalPayout: evaluateRoundPayout(num, betSnapshot).totalPayout
+          }));
+
+          const lossPockets = pockets.filter((p) => p.totalPayout <= 0);
+          const cap = isRealMode ? Number(plan.maxAllowedTotalReturn || 0) : 999999;
+
+          if (!plan.shouldWin) {
+            if (lossPockets.length > 0) {
+              return lossPockets[Math.floor(Math.random() * lossPockets.length)].idx;
+            }
+            const minSorted = [...pockets].sort((a, b) => a.totalPayout - b.totalPayout);
+            return minSorted[0].idx;
+          }
+
+          const winPockets = pockets.filter((p) => p.totalPayout > 0 && (!isRealMode || p.totalPayout <= cap));
+          if (winPockets.length === 0) {
+            if (lossPockets.length > 0) {
+              return lossPockets[Math.floor(Math.random() * lossPockets.length)].idx;
+            }
+            const minSorted = [...pockets].sort((a, b) => a.totalPayout - b.totalPayout);
+            return minSorted[0].idx;
+          }
+
+          const profitable = winPockets.filter((p) => p.totalPayout >= wager);
+          const pool = profitable.length > 0 ? profitable : winPockets;
+          const sorted = [...pool].sort(
+            (a, b) => Math.abs(a.totalPayout - plan.targetPayout) - Math.abs(b.totalPayout - plan.targetPayout)
+          );
+          const topChoices = sorted.slice(0, Math.min(4, sorted.length));
+          return topChoices[Math.floor(Math.random() * topChoices.length)].idx;
+        }
+
+        /**
+         * Draws the stationary 37-pocket European wheel, gold rim, ball track,
+         * numbered pockets, clean center hub with gold SPG inscription, and spinning ivory ball.
+         */
+        function drawWheel(angle = currentBallAngle, radius = currentBallRadius) {
+          const cx = 350;
+          const cy = 350;
+          const outerR = 316;
+
+          ctx.clearRect(0, 0, 700, 700);
+
+          // Dark outer bezel
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR + 22, 0, Math.PI * 2);
+          ctx.fillStyle = "#080b0d";
+          ctx.fill();
+
+          // Metallic gold rim
+          const rimGrad = ctx.createLinearGradient(cx - outerR, cy - outerR, cx + outerR, cy + outerR);
+          rimGrad.addColorStop(0, "#fff0b8");
+          rimGrad.addColorStop(0.28, "#d7a642");
+          rimGrad.addColorStop(0.55, "#8a6016");
+          rimGrad.addColorStop(0.82, "#f0cd74");
+          rimGrad.addColorStop(1, "#9f721d");
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR + 18, 0, Math.PI * 2);
+          ctx.fillStyle = rimGrad;
+          ctx.fill();
+
+          // Ball track
+          const trackGrad = ctx.createRadialGradient(cx, cy, outerR - 6, cx, cy, outerR + 11);
+          trackGrad.addColorStop(0, "#07090b");
+          trackGrad.addColorStop(0.6, "#14191d");
+          trackGrad.addColorStop(1, "#06080a");
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR + 9, 0, Math.PI * 2);
+          ctx.fillStyle = trackGrad;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "rgba(255, 236, 179, 0.35)";
+          ctx.stroke();
+
+          // 37 pockets
+          EUROPEAN_POCKETS.forEach((num, idx) => {
+            const start = TOP_ANGLE + idx * POCKET_STEP;
+            const end = start + POCKET_STEP;
+            const col = getPocketColor(num);
+
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, outerR, start, end);
+            ctx.closePath();
+
+            if (col === "green") {
+              ctx.fillStyle = "#16804e";
+            } else if (col === "red") {
+              ctx.fillStyle = "#b92e38";
+            } else {
+              ctx.fillStyle = "#1d2224";
+            }
+            ctx.fill();
+
+            ctx.strokeStyle = "#e7c76d";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            const mid = start + POCKET_STEP * 0.5;
+            const tx = cx + Math.cos(mid) * (outerR * 0.79);
+            const ty = cy + Math.sin(mid) * (outerR * 0.79);
+
+            ctx.save();
+            ctx.translate(tx, ty);
+            ctx.rotate(mid + Math.PI / 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 23px Arial, sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(num), 0, 0);
+            ctx.restore();
+          });
+
+          // Inner gold divider ring
+          ctx.beginPath();
+          ctx.arc(cx, cy, outerR * 0.66, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(231, 199, 109, 0.55)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          // Clean center hub with gold SPG inscription and no clutter
+          const hubGrad = ctx.createRadialGradient(cx - 18, cy - 18, 6, cx, cy, 78);
+          hubGrad.addColorStop(0, "#202b27");
+          hubGrad.addColorStop(0.65, "#10231b");
+          hubGrad.addColorStop(1, "#08120e");
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 75, 0, Math.PI * 2);
+          ctx.fillStyle = hubGrad;
+          ctx.fill();
+          ctx.lineWidth = 8;
+          ctx.strokeStyle = "#e7c76d";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, 54, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(255, 236, 179, 0.24)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          const spgGrad = ctx.createLinearGradient(cx, cy - 18, cx, cy + 18);
+          spgGrad.addColorStop(0, "#fff2be");
+          spgGrad.addColorStop(0.55, "#e3b54e");
+          spgGrad.addColorStop(1, "#9c6d17");
+
+          ctx.save();
+          ctx.font = "900 25px Georgia, 'Times New Roman', serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(0, 0, 0, 0.72)";
+          ctx.fillText("SPG", cx + 1, cy + 2.5);
+          ctx.fillStyle = spgGrad;
+          ctx.fillText("SPG", cx, cy + 1);
+          ctx.restore();
+
+          // Ivory ball
+          if (angle !== null) {
+            const bx = cx + Math.cos(angle) * radius;
+            const by = cy + Math.sin(angle) * radius;
+
+            ctx.beginPath();
+            ctx.arc(bx + 2, by + 5, 16, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(0, 0, 0, 0.52)";
+            ctx.fill();
+
+            const ballGrad = ctx.createRadialGradient(bx - 4.5, by - 5, 2, bx, by, 16);
+            ballGrad.addColorStop(0, "#ffffff");
+            ballGrad.addColorStop(0.65, "#f7f4e8");
+            ballGrad.addColorStop(1, "#c2b699");
+
+            ctx.beginPath();
+            ctx.arc(bx, by, 15.5, 0, Math.PI * 2);
+            ctx.fillStyle = ballGrad;
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = "#c6bca3";
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(bx - 4.5, by - 5, 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+            ctx.fill();
+          }
+        }
+
+        function updateStakeBadges() {
+          Object.entries(betButtonMap).forEach(([betId, btn]) => {
+            const amt = Number(activeBets[betId]) || 0;
+            btn.classList.toggle("has-bet", amt > 0);
+            let tag = btn.querySelector("[data-stake]");
+            if (!tag) {
+              tag = document.createElement("span");
+              tag.className = "lr-stake-tag";
+              tag.setAttribute("data-stake", "");
+              btn.appendChild(tag);
+            }
+            if (amt > 0) {
+              tag.textContent = String(amt);
+              tag.classList.remove("hidden");
+            } else {
+              tag.classList.add("hidden");
+            }
+          });
+        }
+
+        function refreshUI() {
+          const totalBet = getTotalBet();
+          balanceEl.textContent = String(balance);
+          betEl.textContent = String(totalBet);
+          winEl.textContent = String(lastWin);
+          roundEl.textContent = String(round);
+          chipReadoutEl.textContent = `MIN BET: ${MIN_BET} • CHIP: ${selectedChip}`;
+
+          const isOpen = phase === "COUNTDOWN";
+          const canAffordMinBet = balance >= MIN_BET;
+          boardPhaseEl.textContent = isOpen ? (canAffordMinBet ? "OPEN • MIN 5" : "MIN BET 5") : "SPINNING";
+
+          Object.values(betButtonMap).forEach((btn) => {
+            btn.disabled = !isOpen || !canAffordMinBet;
+          });
+
+          chipButtons.forEach((btn) => {
+            const chipVal = Number(btn.dataset.chip);
+            btn.disabled = !isOpen || balance < chipVal;
+            btn.classList.toggle("is-active", chipVal === selectedChip);
+          });
+
+          doubleBtn.disabled = !isOpen || totalBet === 0 || balance < totalBet || totalBet < MIN_BET;
+          undoBtn.disabled = !isOpen || undoStack.length === 0;
+          clearBtn.disabled = !isOpen || totalBet === 0;
+
+          updateStakeBadges();
+        }
+
+        function placeBet(betId) {
+          if (phase !== "COUNTDOWN") return;
+
+          if (balance < MIN_BET) {
+            statusStripEl.innerHTML = `MINIMUM BET IS ${MIN_BET}<small>Balance is below ${MIN_BET} • Wait for next round</small>`;
+            refreshUI();
+            return;
+          }
+
+          const effectiveStake = Math.max(MIN_BET, VALID_CHIPS.has(selectedChip) ? selectedChip : MIN_BET);
+          if (balance < effectiveStake) {
+            statusStripEl.innerHTML = `MINIMUM BET IS ${MIN_BET}<small>Select a chip of ${MIN_BET} or lower balance</small>`;
+            return;
+          }
+
+          if (isRealMode) {
+            if (!spgBridge.placeRealBet(effectiveStake)) {
+              statusStripEl.innerHTML = `INSUFFICIENT BALANCE<small>Could not place ${effectiveStake} bet</small>`;
+              refreshUI();
+              return;
+            }
+            balance = Number(spgBridge.getRealBalance()) || 0;
+          } else {
+            balance -= effectiveStake;
+          }
+          activeBets[betId] = (Number(activeBets[betId]) || 0) + effectiveStake;
+          undoStack.push({ betId, amount: effectiveStake });
+          refreshUI();
+        }
+
+        function handleDouble() {
+          if (phase !== "COUNTDOWN") return;
+          const total = getTotalBet();
+          if (total < MIN_BET || balance < total) return;
+
+          const toDouble = [];
+          let totalAdded = 0;
+          Object.keys(activeBets).forEach((betId) => {
+            const amt = Number(activeBets[betId]) || 0;
+            if (amt > 0) {
+              const added = Math.max(MIN_BET, amt);
+              if (balance >= totalAdded + added) {
+                totalAdded += added;
+                toDouble.push({ betId, amt, added });
+              }
+            }
+          });
+          if (totalAdded <= 0 || toDouble.length === 0) return;
+
+          if (isRealMode) {
+            if (!spgBridge.placeRealBet(totalAdded)) return;
+            balance = Number(spgBridge.getRealBalance()) || 0;
+          } else {
+            balance -= totalAdded;
+          }
+
+          toDouble.forEach(({ betId, amt, added }) => {
+            activeBets[betId] = amt + added;
+            undoStack.push({ betId, amount: added });
+          });
+          refreshUI();
+        }
+
+        function handleUndo() {
+          if (phase !== "COUNTDOWN" || undoStack.length === 0) return;
+          const last = undoStack.pop();
+          if (isRealMode) {
+            spgBridge.refundRealBet(last.amount);
+            balance = Number(spgBridge.getRealBalance()) || 0;
+          } else {
+            balance += last.amount;
+          }
+          const nextAmt = Math.max(0, (Number(activeBets[last.betId]) || 0) - last.amount);
+          activeBets[last.betId] = nextAmt >= MIN_BET ? nextAmt : 0;
+          refreshUI();
+        }
+
+        function handleClear() {
+          if (phase !== "COUNTDOWN") return;
+          const clearedTotal = getTotalBet();
+          if (isRealMode) {
+            if (clearedTotal > 0) {
+              spgBridge.refundRealBet(clearedTotal);
+              balance = Number(spgBridge.getRealBalance()) || 0;
+            }
+          } else {
+            balance += clearedTotal;
+          }
+          activeBets = {};
+          undoStack = [];
+          refreshUI();
+        }
+
+        function renderHistory() {
+          historyEl.innerHTML = "";
+          historyList.forEach((num) => {
+            const item = document.createElement("span");
+            item.className = "lr-" + getPocketColor(num);
+            item.textContent = String(num);
+            historyEl.appendChild(item);
+          });
+        }
+
+        function addHistoryResult(num) {
+          historyList.unshift(num);
+          historyList = historyList.slice(0, 16);
+          renderHistory();
+        }
+
+        /**
+         * Starts the continuous 10-second live countdown loop.
+         */
+        function beginCountdownLoop() {
+          clearAllTimers();
+          phase = "COUNTDOWN";
+          countdownStartTime = performance.now();
+          setWheelScale(1.0);
+          generateRoundNumberMultipliers();
+          syncNumberMultiplierLabels();
+
+          if (timelineTextEl) {
+            timelineTextEl.textContent = "10S LIVE COUNTDOWN TIMELINE";
+          }
+          if (timelineSecEl) {
+            timelineSecEl.classList.remove("is-urgent");
+            timelineSecEl.textContent = String(COUNTDOWN_SEC);
+          }
+          if (timelineBarEl) {
+            timelineBarEl.classList.remove("is-spinning", "is-urgent");
+            timelineBarEl.style.width = "100%";
+          }
+
+          statusStripEl.innerHTML = `PLACE YOUR BETS • LIVE 10S LOOP<small>Stationary wheel • Ivory ball spins every 10 seconds</small>`;
+          refreshUI();
+
+          function tickCountdown(now) {
+            if (phase !== "COUNTDOWN") return;
+
+            const elapsed = Math.max(0, now - countdownStartTime);
+            const remainingMs = Math.max(0, COUNTDOWN_MS - elapsed);
+            const remainingSeconds = Math.ceil(remainingMs / 1000);
+            const progressPct = (remainingMs / COUNTDOWN_MS) * 100;
+
+            if (timelineSecEl) {
+              timelineSecEl.textContent = String(remainingSeconds);
+              timelineSecEl.classList.toggle("is-urgent", remainingMs > 0 && remainingMs <= 3000);
+            }
+            if (timelineBarEl) {
+              timelineBarEl.style.width = `${progressPct.toFixed(2)}%`;
+              timelineBarEl.classList.toggle("is-urgent", remainingMs > 0 && remainingMs <= 3000);
+            }
+
+            if (remainingMs <= 0) {
+              countdownRafId = null;
+              beginBallSpin();
+              return;
+            }
+
+            countdownRafId = requestAnimationFrame(tickCountdown);
+          }
+
+          countdownRafId = requestAnimationFrame(tickCountdown);
+        }
+
+        /**
+         * Spins the ball on the stationary wheel over ~9500ms with realistic deceleration,
+         * track-to-pocket drop, pocket settle, and strong ~1.38x zoom right before and at stop.
+         */
+        function beginBallSpin() {
+          clearAllTimers();
+          clearWonHighlights();
+          phase = "SPINNING";
+          lastWin = 0;
+
+          roundBetsSnapshot = {};
+          Object.entries(activeBets).forEach(([k, v]) => {
+            const safeV = Number(v) || 0;
+            if (safeV > 0) {
+              roundBetsSnapshot[k] = safeV;
+            }
+          });
+
+          if (timelineTextEl) {
+            timelineTextEl.textContent = "BALL SPINNING ON STATIONARY WHEEL";
+          }
+          if (timelineSecEl) {
+            timelineSecEl.classList.remove("is-urgent");
+            timelineSecEl.textContent = "0";
+          }
+          if (timelineBarEl) {
+            timelineBarEl.classList.remove("is-urgent");
+            timelineBarEl.classList.add("is-spinning");
+            timelineBarEl.style.width = "100%";
+          }
+
+          statusStripEl.innerHTML = `BALL IN MOTION…<small>Slow deceleration • Zooming to 1.38x near stop</small>`;
+          refreshUI();
+
+          const winnerIdx = selectHouseWeightedPocketIndex(roundBetsSnapshot);
+          const winnerNum = EUROPEAN_POCKETS[winnerIdx];
+          const pocketCenter = getPocketCenterAngle(winnerIdx);
+
+          let deltaAngle = (pocketCenter - TOP_ANGLE) % (Math.PI * 2);
+          if (deltaAngle < 0) deltaAngle += Math.PI * 2;
+
+          const startAngle = TOP_ANGLE;
+          const endAngle = TOP_ANGLE + 6 * Math.PI * 2 + deltaAngle;
+
+          const trackR = 282;
+          const pocketR = 236;
+          const spinMs = 9500;
+          const spinStart = performance.now();
+
+          function stepSpin(now) {
+            try {
+              const elapsed = Math.max(0, now - spinStart);
+              const t = Math.min(elapsed / spinMs, 1);
+
+              // Slow, extended deceleration curve
+              const eased = 1 - Math.pow(1 - t, 2.75);
+
+              let radius = trackR;
+              let settleBounceAngle = 0;
+
+              if (t < 0.78) {
+                const trackT = t / 0.78;
+                radius = trackR - Math.pow(trackT, 2.2) * 14 + Math.sin(t * Math.PI) * 5;
+              } else {
+                const settleT = (t - 0.78) / 0.22;
+                const drop = Math.pow(settleT, 1.5);
+                const baseR = (trackR - 14) + (pocketR - (trackR - 14)) * drop;
+                const decay = Math.pow(1 - settleT, 2.2);
+                const hop = Math.abs(Math.sin(settleT * Math.PI * 3));
+                radius = baseR + hop * 15 * decay;
+                settleBounceAngle = Math.sin(settleT * Math.PI * 4) * (POCKET_STEP * 0.09) * decay;
+              }
+
+              // Strong wheel zoom-in up to ~1.38x right before and as the ball stops
+              let zoom = 1.0;
+              if (t > 0.8) {
+                const zT = (t - 0.8) / 0.2;
+                const zEase = 1 - Math.pow(1 - zT, 2.8);
+                zoom = 1.0 + 0.38 * zEase;
+              }
+              setWheelScale(zoom);
+
+              const angle = t >= 1
+                ? endAngle
+                : startAngle + (endAngle - startAngle) * eased + settleBounceAngle;
+
+              currentBallAngle = angle;
+              currentBallRadius = radius;
+              drawWheel(angle, radius);
+
+              if (t < 1) {
+                spinRafId = requestAnimationFrame(stepSpin);
+              } else {
+                spinRafId = null;
+                finishRound(winnerNum, endAngle, pocketR);
+              }
+            } catch (_) {
+              spinRafId = null;
+              finishRound(winnerNum, endAngle, pocketR);
+            }
+          }
+
+          spinRafId = requestAnimationFrame(stepSpin);
+        }
+
+        function finishRound(winnerNum, finalAngle, finalRadius) {
+          setWheelScale(1.38);
+          if (timelineBarEl) {
+            timelineBarEl.classList.remove("is-spinning");
+          }
+
+          currentBallAngle = finalAngle;
+          currentBallRadius = finalRadius;
+          drawWheel(finalAngle, finalRadius);
+
+          const winColor = getPocketColor(winnerNum);
+          const { totalPayout, wonBetIds, breakdown } = evaluateRoundPayout(winnerNum, roundBetsSnapshot);
+
+          // Highlight ONLY bets that actually won
+          highlightWonBets(wonBetIds);
+
+          lastWin = totalPayout;
+          if (totalPayout > 0) {
+            if (isRealMode) {
+              spgBridge.creditRealWin(
+                totalPayout,
+                "Live Roulette Win",
+                `Pocket ${winnerNum} (${getColorLabel(winColor)})`
+              );
+              balance = Number(spgBridge.getRealBalance()) || 0;
+            } else {
+              balance += totalPayout;
+            }
+          }
+
+          const hadBets = Object.keys(roundBetsSnapshot).length > 0;
+          if (totalPayout > 0) {
+            statusStripEl.innerHTML = `RESULT: ${winnerNum} ${getColorLabel(winColor)} • WON +${totalPayout}<small>Winning bets highlighted • Next 10s cycle starting</small>`;
+            openWinModal(winnerNum, winColor, totalPayout, breakdown);
+          } else {
+            statusStripEl.innerHTML = `RESULT: ${winnerNum} ${getColorLabel(winColor)}<small>${
+              hadBets ? "No winning bets this round • Next 10s cycle starting" : "Next 10s countdown starting shortly"
+            }</small>`;
+          }
+
+          addHistoryResult(winnerNum);
+
+          activeBets = {};
+          undoStack = [];
+          roundBetsSnapshot = {};
+
+          if (!isRealMode && balance <= 0) {
+            balance = startBalance;
+          }
+
+          round += 1;
+          refreshUI();
+
+          // Ease smoothly back to 1.0x before starting the next 10-second loop
+          nextCycleTimeoutId = setTimeout(() => {
+            setWheelScale(1.0);
+            nextCycleTimeoutId = setTimeout(() => {
+              nextCycleTimeoutId = null;
+              beginCountdownLoop();
+            }, 450);
+          }, 1550);
+        }
+
+        chipButtons.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (phase !== "COUNTDOWN") return;
+            const nextChip = Number(btn.dataset.chip);
+            selectedChip = VALID_CHIPS.has(nextChip) && nextChip >= MIN_BET ? nextChip : MIN_BET;
+            refreshUI();
+          });
+        });
+
+        doubleBtn.addEventListener("click", handleDouble);
+        undoBtn.addEventListener("click", handleUndo);
+        clearBtn.addEventListener("click", handleClear);
+
+        if (isRealMode && spgBridge.subscribeBalance) {
+          spgBridge.subscribeBalance((newBal) => {
+            balance = Number(newBal) || 0;
+            refreshUI();
+          });
+        }
+
+        generateRoundNumberMultipliers();
+        syncNumberMultiplierLabels();
+        drawWheel(TOP_ANGLE, 282);
+        beginCountdownLoop();
+
+        return {
+          restart: beginCountdownLoop,
+          closeWinModal
+        };
+      }
+
+      const root = document.getElementById("live-roulette-root");
+      mountLiveRoulette(root);
+    })();
+  </script>
+</body>
+</html>
