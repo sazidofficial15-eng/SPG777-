@@ -793,16 +793,19 @@
         const bridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
         const realMode = new URLSearchParams(window.location.search).get('mode') === 'real';
         const mults = (bridge && typeof bridge.generateCrashHistory === 'function')
-          ? bridge.generateCrashHistory(count, realMode)
+          ? bridge.generateCrashHistory(count, realMode, 'skyward')
           : Array.from({ length: count }, () => localGenerateCrashPoint(realMode));
         return mults.map((m, idx) => ({ round: count - idx, mult: Number(m) || 1.25 }));
       }
 
-      function getNextCrashPoint() {
+      function getNextCrashPoint(hasBet) {
         const bridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
         const realMode = new URLSearchParams(window.location.search).get('mode') === 'real';
         if (bridge && typeof bridge.generateCrashPoint === 'function') {
-          return Math.max(1.0, Math.round(Number(bridge.generateCrashPoint(realMode) || 1.0) * 100) / 100);
+          return Math.max(1.0, Math.round(Number(bridge.generateCrashPoint(realMode, {
+            hasBet: Boolean(hasBet),
+            gameId: 'skyward'
+          }) || 1.0) * 100) / 100);
         }
         return localGenerateCrashPoint(realMode);
       }
@@ -1292,9 +1295,10 @@
       // 6. AUTOMATIC ROUND LIFECYCLE (FLYING -> FLEW AWAY -> 5.0s COUNTDOWN)
       // =====================================================================
       function beginFlightRound() {
+        const hasActiveOrQueuedBet = betSlots.some((s) => s.queuedBet > 0 || s.activeBet > 0);
         gameState.roundNumber += 1;
         gameState.phase = 'flying';
-        gameState.targetCrash = getNextCrashPoint();
+        gameState.targetCrash = getNextCrashPoint(hasActiveOrQueuedBet);
         gameState.currentMult = 1.0;
         gameState.flightElapsed = 0;
         gameState.phaseTimer = 0;
@@ -1396,6 +1400,10 @@
             demoBalance = Math.round((demoBalance + payout) * 100) / 100;
           }
           slot.cashedOut = true;
+          const otherActive = betSlots.some((s, i) => i !== idx && s.activeBet > 0 && !s.cashedOut);
+          if (!otherActive && spgBridge && typeof spgBridge.maybeExtendCrashAfterCashout === 'function') {
+            gameState.targetCrash = spgBridge.maybeExtendCrashAfterCashout(lockedMult, gameState.targetCrash, 'skyward');
+          }
 
           showWinToast(payout, lockedMult, idx);
           spawnExplosion(plane.x, plane.y, 18, ['#34d399', '#fbbf24', '#ffffff']);

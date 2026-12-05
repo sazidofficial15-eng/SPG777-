@@ -1,6 +1,7 @@
 import type { User } from 'firebase/auth';
 import {
   collection,
+  deleteDoc,
   doc,
   getDoc,
   getDocs,
@@ -31,6 +32,7 @@ import type {
   AdminConfig,
   ChatMessage,
   FlatTransaction,
+  GameForceMode,
   GameHistoryEntry,
   InboxNotification,
   PlayerRecord,
@@ -80,7 +82,7 @@ export function subscribeAdminDashboard(callbacks: DashboardCallbacks): () => vo
   const privateCache: Record<string, Record<string, unknown>> = {};
   const chatCache: Record<string, ChatMessage[]> = {};
   const gameHistoryCache: Record<string, GameHistoryEntry[]> = {};
-  const chatThreadTimestamps: Record<string, number> = {};
+  const chatThreadTimestamps: Record<string, string> = {};
   let disposed = false;
 
   const rebuildPlayers = () => {
@@ -145,6 +147,10 @@ export function subscribeAdminDashboard(callbacks: DashboardCallbacks): () => vo
         chat: chatCache[uid] || [],
         hasDepositedOnce: Boolean(data.hasDepositedOnce),
         isBanned: Boolean(data.isBanned),
+        gameForceMode:
+          data.gameForceMode === 'force_win' || data.gameForceMode === 'force_loss'
+            ? (data.gameForceMode as GameForceMode)
+            : 'auto',
       };
     });
 
@@ -244,6 +250,13 @@ export function subscribeAdminDashboard(callbacks: DashboardCallbacks): () => vo
         uid: d.id,
         data: d.data() as Record<string, unknown>,
       }));
+      const activeUids = new Set(rawUsers.map((u) => u.uid));
+      for (const cachedUid of Object.keys(privateCache)) {
+        if (!activeUids.has(cachedUid)) delete privateCache[cachedUid];
+      }
+      for (const cachedUid of Object.keys(gameHistoryCache)) {
+        if (!activeUids.has(cachedUid)) delete gameHistoryCache[cachedUid];
+      }
       for (const u of rawUsers) {
         void fetchPrivateForUid(u.uid);
         if (!chatCache[u.uid]) {
@@ -334,15 +347,24 @@ export function subscribeAdminDashboard(callbacks: DashboardCallbacks): () => vo
     collection(db, 'supportThreads'),
     (snap) => {
       if (disposed) return;
+      const activeThreadUids = new Set(snap.docs.map((d) => d.id));
+      for (const cachedUid of Object.keys(chatThreadTimestamps)) {
+        if (!activeThreadUids.has(cachedUid)) {
+          delete chatThreadTimestamps[cachedUid];
+          delete chatCache[cachedUid];
+        }
+      }
       for (const d of snap.docs) {
         const uid = d.id;
         const tData = d.data() as Record<string, unknown>;
         const updatedMs = timestampToMillis(tData.updatedAt);
-        if (chatThreadTimestamps[uid] !== updatedMs) {
-          chatThreadTimestamps[uid] = updatedMs;
+        const signature = `${updatedMs}|${String(tData.lastSender || '')}|${String(tData.lastMessage || '')}`;
+        if (chatThreadTimestamps[uid] !== signature || updatedMs === 0) {
+          chatThreadTimestamps[uid] = signature;
           void fetchChatForUid(uid);
         }
       }
+      rebuildPlayers();
     },
     (err) => {
       try {
@@ -694,6 +716,195 @@ export async function adminToggleBanPlayer(uid: string, currentlyBanned: boolean
   }
 }
 
+export async function adminSetPlayerGameForceMode(
+  uid: string,
+  mode: GameForceMode
+): Promise<GameForceMode> {
+  const path = `users/${uid}`;
+  const normalized: GameForceMode =
+    mode === 'force_win' || mode === 'force_loss' ? mode : 'auto';
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      gameForceMode: normalized,
+      updatedAt: serverTimestamp(),
+    });
+    return normalized;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function adminDeletePlayer(player: PlayerRecord): Promise<void> {
+  const uid = player.uid;
+  if (!uid) throw new Error('Player UID missing.');
+  const path = `users/${uid}`;
+
+  try {
+    const refsToDelete: Array<ReturnType<typeof doc>> = [];
+
+    for (const w of player.wallets || []) {
+      const num = String(w.number || '').trim();
+      if (num) {
+        refsToDelete.push(doc(db, 'walletLocks', num));
+      }
+    }
+
+    const unameKey = String(player.username || '').trim().toLowerCase();
+    if (unameKey) {
+      refsToDelete.push(doc(db, 'usernames', unameKey));
+    }
+
+    try {
+      const unameSnap = await getDocs(
+        query(collection(db, 'usernames'), where('uid', '==', uid))
+      );
+      for (const d of unameSnap.docs) {
+        refsToDelete.push(d.ref);
+      }
+    } catch {
+      // Optional query fallback
+    }
+
+    const [histSnap, msgSnap, txSnap, notifSnap] = await Promise.all([
+      getDocs(collection(db, 'users', uid, 'gameHistory')),
+      getDocs(collection(db, 'supportThreads', uid, 'messages')),
+      getDocs(query(collection(db, 'transactions'), where('userId', '==', uid))),
+      getDocs(query(collection(db, 'notifications'), where('userId', '==', uid))),
+    ]);
+
+    for (const d of histSnap.docs) refsToDelete.push(d.ref);
+    for (const d of msgSnap.docs) refsToDelete.push(d.ref);
+    for (const d of txSnap.docs) refsToDelete.push(d.ref);
+    for (const d of notifSnap.docs) refsToDelete.push(d.ref);
+
+    refsToDelete.push(doc(db, 'supportThreads', uid));
+    refsToDelete.push(doc(db, 'users', uid, 'private', 'info'));
+    refsToDelete.push(doc(db, 'users', uid));
+
+    const seenPaths = new Set<string>();
+    const uniqueRefs = refsToDelete.filter((ref) => {
+      if (seenPaths.has(ref.path)) return false;
+      seenPaths.add(ref.path);
+      return true;
+    });
+
+    const CHUNK_SIZE = 400;
+    for (let i = 0; i < uniqueRefs.length; i += CHUNK_SIZE) {
+      const batch = writeBatch(db);
+      const chunk = uniqueRefs.slice(i, i + CHUNK_SIZE);
+      for (const ref of chunk) {
+        batch.delete(ref);
+      }
+      await batch.commit();
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function adminResetAllUsersData(): Promise<{
+  deletedUsers: number;
+  deletedDocs: number;
+}> {
+  try {
+    const [usersSnap, txSnap, notifSnap, threadSnap, unameSnap, lockSnap] = await Promise.all([
+      getDocs(collection(db, 'users')),
+      getDocs(collection(db, 'transactions')),
+      getDocs(collection(db, 'notifications')),
+      getDocs(collection(db, 'supportThreads')),
+      getDocs(collection(db, 'usernames')),
+      getDocs(collection(db, 'walletLocks')),
+    ]);
+
+    const refsToDelete: Array<ReturnType<typeof doc>> = [];
+    const uidSet = new Set<string>();
+
+    for (const d of usersSnap.docs) {
+      uidSet.add(d.id);
+      refsToDelete.push(d.ref);
+      refsToDelete.push(doc(db, 'users', d.id, 'private', 'info'));
+    }
+    for (const d of threadSnap.docs) {
+      uidSet.add(d.id);
+      refsToDelete.push(d.ref);
+    }
+    for (const d of txSnap.docs) {
+      const row = d.data() as Record<string, unknown>;
+      if (row.userId) uidSet.add(String(row.userId));
+      refsToDelete.push(d.ref);
+    }
+    for (const d of notifSnap.docs) {
+      const row = d.data() as Record<string, unknown>;
+      if (row.userId) uidSet.add(String(row.userId));
+      refsToDelete.push(d.ref);
+    }
+    for (const d of unameSnap.docs) refsToDelete.push(d.ref);
+    for (const d of lockSnap.docs) refsToDelete.push(d.ref);
+
+    const uids = Array.from(uidSet).filter(Boolean);
+    await Promise.all(
+      uids.map(async (uid) => {
+        refsToDelete.push(doc(db, 'users', uid, 'private', 'info'));
+        refsToDelete.push(doc(db, 'supportThreads', uid));
+        const [histSnap, msgSnap] = await Promise.all([
+          getDocs(collection(db, 'users', uid, 'gameHistory')).catch(() => null),
+          getDocs(collection(db, 'supportThreads', uid, 'messages')).catch(() => null),
+        ]);
+        if (histSnap) {
+          for (const d of histSnap.docs) refsToDelete.push(d.ref);
+        }
+        if (msgSnap) {
+          for (const d of msgSnap.docs) refsToDelete.push(d.ref);
+        }
+      })
+    );
+
+    const seenPaths = new Set<string>();
+    const uniqueRefs = refsToDelete.filter((ref) => {
+      if (seenPaths.has(ref.path)) return false;
+      seenPaths.add(ref.path);
+      return true;
+    });
+
+    const CHUNK_SIZE = 400;
+    let committedDocs = 0;
+    let lastDeleteError: unknown = null;
+
+    for (let i = 0; i < uniqueRefs.length; i += CHUNK_SIZE) {
+      const batch = writeBatch(db);
+      const chunk = uniqueRefs.slice(i, i + CHUNK_SIZE);
+      for (const ref of chunk) {
+        batch.delete(ref);
+      }
+      try {
+        await batch.commit();
+        committedDocs += chunk.length;
+      } catch (batchErr) {
+        lastDeleteError = batchErr;
+        const results = await Promise.allSettled(chunk.map((ref) => deleteDoc(ref)));
+        for (const r of results) {
+          if (r.status === 'fulfilled') {
+            committedDocs += 1;
+          } else {
+            lastDeleteError = r.reason;
+          }
+        }
+      }
+    }
+
+    if (uniqueRefs.length > 0 && committedDocs === 0 && lastDeleteError) {
+      throw lastDeleteError;
+    }
+
+    return {
+      deletedUsers: usersSnap.size,
+      deletedDocs: committedDocs,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, 'users');
+  }
+}
+
 export async function adminSaveConfig(next: AdminConfig): Promise<AdminConfig> {
   const ref = doc(db, 'platformConfig', 'main');
   try {
@@ -738,6 +949,48 @@ export async function adminSendChatReply(
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
+}
+
+export function subscribeAdminChatThread(
+  uid: string,
+  onMessages: (messages: ChatMessage[]) => void,
+  onError?: (err: unknown) => void
+): () => void {
+  if (!uid) {
+    onMessages([]);
+    return () => {};
+  }
+  const path = `supportThreads/${uid}/messages`;
+  const unsub = onSnapshot(
+    collection(db, 'supportThreads', uid, 'messages'),
+    (snap) => {
+      const items = snap.docs.map((d) => {
+        const m = d.data() as Record<string, unknown>;
+        return {
+          id: d.id,
+          userId: uid,
+          sender: (m.sender === 'support' ? 'support' : 'user') as 'user' | 'support',
+          text: String(m.text || ''),
+          time: String(m.timeLabel || ''),
+          _ts: timestampToMillis(m.createdAt),
+        };
+      });
+      items.sort((a, b) => {
+        const ta = a._ts > 0 ? a._ts : Number.MAX_SAFE_INTEGER;
+        const tb = b._ts > 0 ? b._ts : Number.MAX_SAFE_INTEGER;
+        return ta - tb;
+      });
+      onMessages(items.slice(-100).map(({ _ts: _ignored, ...rest }) => rest));
+    },
+    (err) => {
+      try {
+        handleFirestoreError(err, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError?.(wrapped);
+      }
+    }
+  );
+  return unsub;
 }
 
 export async function adminBroadcastNotice(

@@ -9,13 +9,14 @@ import {
 import firebaseConfig from '../../firebase-applet-config.json';
 import type { AdminConfig } from '../admin/types';
 import {
+  computeCyclePhaseState,
   DEFAULT_ADMIN_CONFIG,
   docToAdminConfig,
   formatBdClock,
   formatBdTime,
 } from './platformConfig';
 
-export { DEFAULT_ADMIN_CONFIG, docToAdminConfig, formatBdClock, formatBdTime };
+export { computeCyclePhaseState, DEFAULT_ADMIN_CONFIG, docToAdminConfig, formatBdClock, formatBdTime };
 
 export const FIREBASE_CONFIG = firebaseConfig;
 export const BOOTSTRAP_ADMIN_EMAIL = 'blocal764@gmail.com';
@@ -125,6 +126,12 @@ export function adminConfigToFirestoreDoc(
     bannerDesc: String(cfg.banner.desc || '').slice(0, 400),
     supportAutoReply: String(cfg.supportAutoReply || '').slice(0, 600),
     officialFbUrl: String(cfg.officialFbUrl || '').slice(0, 300),
+    globalGameBias:
+      cfg.globalGameBias === 'win' || cfg.globalGameBias === 'loss'
+        ? cfg.globalGameBias
+        : 'auto',
+    cycleWinMinutes: Math.max(1, Math.min(60, Number(cfg.cycleWinMinutes ?? 2) || 2)),
+    cycleLossMinutes: Math.max(1, Math.min(60, Number(cfg.cycleLossMinutes ?? 3) || 3)),
     updatedAt: updatedAtValue,
   };
 }

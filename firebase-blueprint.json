@@ -31,6 +31,9 @@
         "bannerDesc": { "type": "string", "maxLength": 400 },
         "supportAutoReply": { "type": "string", "maxLength": 600 },
         "officialFbUrl": { "type": "string", "maxLength": 300 },
+        "globalGameBias": { "type": "string", "enum": ["auto", "win", "loss"] },
+        "cycleWinMinutes": { "type": "number" },
+        "cycleLossMinutes": { "type": "number" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": [
@@ -89,11 +92,14 @@
         "vipTotalBet": { "type": "number" },
         "hasDepositedOnce": { "type": "boolean" },
         "isBanned": { "type": "boolean" },
+        "gameForceMode": { "type": "string", "enum": ["auto", "force_win", "force_loss"] },
         "usedPromoCodes": { "type": "array" },
         "lastPromoUsedAt": { "type": "number" },
         "needsDepositAfterThree": { "type": "boolean" },
         "depositConfirmedSinceThree": { "type": "boolean" },
         "claimedBonuses": { "type": "array" },
+        "cashbackSettledBet": { "type": "number" },
+        "cashbackTotalClaimed": { "type": "number" },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },

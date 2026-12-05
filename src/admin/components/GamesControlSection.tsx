@@ -32,6 +32,7 @@ export function GamesControlSection({
       ...config,
       games,
       disabledGames: next,
+      globalGameBias: 'auto',
     });
   };
 
@@ -44,17 +45,38 @@ export function GamesControlSection({
       ...config,
       games,
       disabledGames,
+      globalGameBias: 'auto',
     });
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      <div className="bg-[#11141B] border border-[#1E2330] rounded-xl p-4 sm:p-5 space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 className="font-heading text-sm font-bold text-[#F5F7FA]">
+              {t(lang, 'Automated Aviator Showcase & All-Game House Edge', 'স্বয়ংক্রিয় এভিয়েটর শোকেস ও সব গেম অটো-ব্যালেন্স')}
+            </h3>
+            <p className="text-xs text-[#8D96A8] mt-1">
+              {t(
+                lang,
+                'Opening Crash shows mostly 2x+ history (only 3–4 sub-2x) with varied giant multipliers; after first bet, all games follow natural house-edge outcomes.',
+                'ক্রাশ গেম খুললে প্রথম বেটের আগ পর্যন্ত হাতেগোনা ৩–৪টি ২x-এর নিচে ও বাকি সব বড় মাল্টিপ্লায়ার দেখায়; বেটের পর থেকে সব গেমে নরমাল হাউস-এজ অনুযায়ী চলে।'
+              )}
+            </p>
+          </div>
+          <span className="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold whitespace-nowrap">
+            {t(lang, 'AUTO ACTIVE', 'অটো সক্রিয়')}
+          </span>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-[#8D96A8]">
           {t(
             lang,
-            'Control game availability, target RTP percentages, bet limits, and demo mode across SPG777.',
-            'সব গেমের চালু/বন্ধ অবস্থা, RTP %, বেট সীমা এবং ডেমো মোড এখান থেকে নিয়ন্ত্রণ করুন।'
+            'Manage Bet Limits, Demo Mode, Maintenance Status, and Live Preview for each game.',
+            'প্রতিটি গেমের সর্বনিম্ন/সর্বোচ্চ বেট সীমা, ডেমো মোড, চালু/বন্ধ অবস্থা এবং টেস্ট প্রিভিউ নিয়ন্ত্রণ করুন।'
           )}
         </p>
         <button
@@ -62,7 +84,7 @@ export function GamesControlSection({
           onClick={handleSaveAll}
           className="px-4 py-2 rounded-lg bg-pureGold hover:bg-shimmerGold text-[#090B0F] text-xs font-semibold transition whitespace-nowrap"
         >
-          {t(lang, 'Save Game Settings', 'গেম সেটিংস সেভ করুন')}
+          {t(lang, 'Save All Game Settings', 'সব গেম সেটিংস সেভ করুন')}
         </button>
       </div>
 
@@ -72,11 +94,10 @@ export function GamesControlSection({
             <thead>
               <tr className="border-b border-[#1E2330] text-[11px] font-semibold text-[#7F889B] bg-[#0D1016]">
                 <th className="py-3 px-4">{t(lang, 'Game Title', 'গেমের নাম')}</th>
-                <th className="py-3 px-4">{t(lang, 'Target RTP (%)', 'RTP (%)')}</th>
-                <th className="py-3 px-4">{t(lang, 'Min Bet (৳)', 'সর্বনিম্ন বেট')}</th>
-                <th className="py-3 px-4">{t(lang, 'Max Bet (৳)', 'সর্বোচ্চ বেট')}</th>
-                <th className="py-3 px-4">{t(lang, 'Demo Mode', 'ডেমো মোড')}</th>
-                <th className="py-3 px-4">{t(lang, 'Status', 'অবস্থা')}</th>
+                <th className="py-3 px-3">{t(lang, 'Min Bet (৳)', 'সর্বনিম্ন বেট')}</th>
+                <th className="py-3 px-3">{t(lang, 'Max Bet (৳)', 'সর্বোচ্চ বেট')}</th>
+                <th className="py-3 px-3">{t(lang, 'Demo', 'ডেমো')}</th>
+                <th className="py-3 px-3">{t(lang, 'Status', 'অবস্থা')}</th>
                 <th className="py-3 px-4 text-right">{t(lang, 'Controls', 'নিয়ন্ত্রণ')}</th>
               </tr>
             </thead>
@@ -89,20 +110,7 @@ export function GamesControlSection({
                       <div className="font-medium text-[#F5F7FA]">{g.title}</div>
                       <div className="text-xs text-[#737C8E]">{g.category}</div>
                     </td>
-                    <td className="py-3 px-4">
-                      <input
-                        type="number"
-                        step="0.1"
-                        min="85"
-                        max="99.5"
-                        value={g.rtp}
-                        onChange={(e) =>
-                          updateGameField(g.id, { rtp: parseFloat(e.target.value) || 96 })
-                        }
-                        className="w-20 bg-[#0B0D12] border border-[#242B3A] rounded-md px-2.5 py-1.5 text-xs font-mono text-pureGold outline-none focus:border-pureGold tabular-nums"
-                      />
-                    </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-3">
                       <input
                         type="number"
                         min="1"
@@ -110,10 +118,10 @@ export function GamesControlSection({
                         onChange={(e) =>
                           updateGameField(g.id, { minBet: parseInt(e.target.value, 10) || 1 })
                         }
-                        className="w-24 bg-[#0B0D12] border border-[#242B3A] rounded-md px-2.5 py-1.5 text-xs font-mono text-white outline-none focus:border-pureGold tabular-nums"
+                        className="w-24 bg-[#0B0D12] border border-[#242B3A] rounded-md px-2 py-1.5 text-xs font-mono text-white outline-none focus:border-pureGold tabular-nums"
                       />
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-3">
                       <input
                         type="number"
                         min="10"
@@ -121,11 +129,11 @@ export function GamesControlSection({
                         onChange={(e) =>
                           updateGameField(g.id, { maxBet: parseInt(e.target.value, 10) || 1000 })
                         }
-                        className="w-24 bg-[#0B0D12] border border-[#242B3A] rounded-md px-2.5 py-1.5 text-xs font-mono text-white outline-none focus:border-pureGold tabular-nums"
+                        className="w-24 bg-[#0B0D12] border border-[#242B3A] rounded-md px-2 py-1.5 text-xs font-mono text-white outline-none focus:border-pureGold tabular-nums"
                       />
                     </td>
-                    <td className="py-3 px-4">
-                      <label className="inline-flex items-center gap-2 text-xs text-[#CBD5E1] cursor-pointer">
+                    <td className="py-3 px-3">
+                      <label className="inline-flex items-center gap-1.5 text-xs text-[#CBD5E1] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={g.demoEnabled}
@@ -134,34 +142,39 @@ export function GamesControlSection({
                           }
                           className="accent-[#E6C687] w-4 h-4"
                         />
-                        <span>{g.demoEnabled ? 'Enabled' : 'Disabled'}</span>
+                        <span>{g.demoEnabled ? t(lang, 'On', 'চালু') : t(lang, 'Off', 'বন্ধ')}</span>
                       </label>
                     </td>
-                    <td className="py-3 px-4 text-xs font-medium">
+                    <td className="py-3 px-3 text-xs font-medium">
                       <span className={isMaint ? 'text-amber-400' : 'text-emerald-400'}>
-                        {isMaint ? t(lang, 'Maintenance', 'মেইনটেন্যান্স') : t(lang, 'Live', 'সক্রিয়')}
+                        {isMaint ? t(lang, 'Maint', 'বন্ধ') : t(lang, 'Live', 'সক্রিয়')}
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <div className="inline-flex items-center gap-2">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={handleSaveAll}
+                          className="px-2.5 py-1.5 rounded-md bg-pureGold hover:bg-shimmerGold text-[#090B0F] text-xs font-bold transition whitespace-nowrap"
+                        >
+                          {t(lang, 'Save', 'সেভ')}
+                        </button>
                         <button
                           type="button"
                           onClick={() => toggleMaintenance(g.id)}
-                          className={`px-3 py-1.5 rounded-md border text-xs font-medium transition whitespace-nowrap ${
+                          className={`px-2.5 py-1.5 rounded-md border text-xs font-medium transition whitespace-nowrap ${
                             isMaint
                               ? 'border-emerald-500/40 text-emerald-300 bg-emerald-600/15'
                               : 'border-amber-500/40 text-amber-300 bg-amber-600/15'
                           }`}
                         >
-                          {isMaint
-                            ? t(lang, 'Set Live', 'চালু করুন')
-                            : t(lang, 'Set Maintenance', 'বন্ধ রাখুন')}
+                          {isMaint ? t(lang, 'On', 'চালু') : t(lang, 'Off', 'বন্ধ')}
                         </button>
                         {g.gameIdForLauncher && (
                           <button
                             type="button"
                             onClick={() => setPreviewGame(g.gameIdForLauncher!)}
-                            className="px-3 py-1.5 rounded-md border border-[#283042] hover:border-pureGold text-xs font-medium text-[#E2E8F0] whitespace-nowrap"
+                            className="px-2.5 py-1.5 rounded-md border border-[#283042] hover:border-pureGold text-xs font-medium text-[#E2E8F0] whitespace-nowrap"
                           >
                             {t(lang, 'Test', 'টেস্ট')}
                           </button>

@@ -15,7 +15,8 @@ export type GameId =
   | 'superace'
   | 'ridgeflight'
   | 'sunlitcatch'
-  | 'demonictemple';
+  | 'demonictemple'
+  | 'rocketcrash';
 
 export type GameMode = 'real' | 'demo';
 
@@ -93,6 +94,13 @@ export const GAMES_META: Record<GameId, GameMeta> = {
     categoryLabel: 'Sky Balloon Crash',
     iframePath: '/assets/aistudio/Balloon_Crash_Aviator_Game_6aeec631.html',
   },
+  rocketcrash: {
+    id: 'rocketcrash',
+    title: 'SPACE ROCKET CRASH',
+    subtitle: 'CRUSH GAME',
+    categoryLabel: 'Space Rocket',
+    iframePath: '/assets/aistudio/Space_Rocket_Crash_1095c241.html',
+  },
   galaxyroyale: {
     id: 'galaxyroyale',
     title: 'GALAXY ROYALE: SPG',
@@ -159,6 +167,8 @@ export interface PlannedRoundOutcome {
   maxAllowedTotalReturn: number;
   winChance: number;
   currentBalance: number;
+  winMultiplier?: number;
+  forcedMode?: string;
 }
 
 export interface SpgHostBridge {
@@ -173,12 +183,29 @@ export interface SpgHostBridge {
   showNotice: (title: string, message: string) => void;
   subscribeBalance: (fn: (bal: number) => void) => () => void;
   isAfterMidnightBD?: () => boolean;
+  getForceMode?: () => string;
+  getGameConfig?: (gameId?: string) => unknown;
+  getCycleState?: () => unknown;
+  getBdScheduleWindow?: () => {
+    bdHour: number;
+    bdMinute: number;
+    windowType: 'guaranteed_win' | 'high_morning' | 'normal';
+    label: string;
+  };
   planNormalRoundOutcome?: (
     betAmount: number,
-    options?: { isReal?: boolean; balance?: number; postBetDeducted?: boolean }
+    options?: { isReal?: boolean; balance?: number; postBetDeducted?: boolean; gameId?: string }
   ) => PlannedRoundOutcome;
-  generateCrashPoint?: (isReal?: boolean) => number;
-  generateCrashHistory?: (count?: number, isReal?: boolean) => number[];
+  generateCrashPoint?: (
+    isReal?: boolean,
+    options?: { hasBet?: boolean; gameId?: string; stateless?: boolean }
+  ) => number;
+  generateCrashHistory?: (count?: number, isReal?: boolean, gameId?: string) => number[];
+  maybeExtendCrashAfterCashout?: (
+    cashedMultiplier: number,
+    currentTargetMultiplier: number,
+    gameId?: string
+  ) => number;
 }
 
 declare global {

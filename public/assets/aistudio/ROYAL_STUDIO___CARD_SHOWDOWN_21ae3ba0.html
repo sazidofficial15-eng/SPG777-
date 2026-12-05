@@ -1113,18 +1113,12 @@
           var payout = isBig ? Math.round(betAmt * 2.5) : betAmt * 2;
           return { shouldWin: true, isBigWin: isBig, targetPayout: payout, targetNetProfit: payout - betAmt, maxAllowedTotalReturn: payout };
         }
-        var maxAllowed = Math.max(0, Number((498.5 - Math.max(0, curBal - betAmt)).toFixed(2)));
-        if (curBal >= 500 || maxAllowed < Number((betAmt * 1.12).toFixed(2))) {
-          localOutcomeState.consecutiveWins = 0;
-          localOutcomeState.consecutiveLosses += 1;
-          return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: 0 };
-        }
-        var baseProb = isAfterMidnightBDLocal() ? 0.70 : 0.50;
+        var maxAllowed = 9999999;
+        var baseProb = isAfterMidnightBDLocal() ? 0.44 : 0.38;
         var prob = baseProb;
-        if (localOutcomeState.consecutiveWins >= 3) prob = Math.min(0.28, baseProb - 0.32);
-        else if (localOutcomeState.consecutiveLosses >= 2) prob = Math.min(0.88, baseProb + 0.28);
-        else if (localOutcomeState.consecutiveLosses === 1) prob = Math.min(0.78, baseProb + 0.10);
-        if (curBal >= 440) prob = Math.min(prob, 0.35);
+        if (localOutcomeState.consecutiveWins >= 3) prob = 0.18;
+        else if (localOutcomeState.consecutiveLosses >= 2) prob = 0.72;
+        else if (localOutcomeState.consecutiveLosses === 1) prob = 0.48;
         if (Math.random() >= prob) {
           localOutcomeState.consecutiveWins = 0;
           localOutcomeState.consecutiveLosses += 1;
@@ -1661,10 +1655,6 @@
                 var rawReturn = roundPlan.shouldWin && roundPlan.targetPayout > 0
                   ? Number(roundPlan.targetPayout.toFixed(2))
                   : state.activeRoundBet * 2;
-                if (IS_REAL_MODE) {
-                  var room = Math.max(0, Number((498.5 - state.balance).toFixed(2)));
-                  rawReturn = Number(Math.min(rawReturn, room).toFixed(2));
-                }
                 if (rawReturn > 0) {
                   if (IS_REAL_MODE && HOST_BRIDGE) {
                     state.balance = Number(HOST_BRIDGE.creditRealWin(rawReturn, 'Royal Studio Win', pCard.rank + pCard.symbol + ' vs ' + oCard.rank + oCard.symbol) || state.balance);

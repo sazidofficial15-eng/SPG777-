@@ -1855,19 +1855,12 @@
           const payout = round2(betAmt * mult);
           return { shouldWin: true, isBigWin: isBig, targetPayout: payout, targetNetProfit: round2(payout - betAmt), maxAllowedTotalReturn: payout };
         }
-        const safeCeiling = 498.5;
-        const maxAllowed = Math.max(0, round2(safeCeiling - Math.max(0, curBal - betAmt)));
-        if (curBal >= 500 || maxAllowed < round2(betAmt * 1.12)) {
-          localOutcomeState.consecutiveWins = 0;
-          localOutcomeState.consecutiveLosses += 1;
-          return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: 0 };
-        }
-        const baseProb = isAfterMidnightBDLocal() ? 0.70 : 0.50;
+        const maxAllowed = 9999999;
+        const baseProb = isAfterMidnightBDLocal() ? 0.44 : 0.38;
         let prob = baseProb;
-        if (localOutcomeState.consecutiveWins >= 3) prob = Math.min(0.28, baseProb - 0.32);
-        else if (localOutcomeState.consecutiveLosses >= 2) prob = Math.min(0.88, baseProb + 0.28);
-        else if (localOutcomeState.consecutiveLosses === 1) prob = Math.min(0.78, baseProb + 0.10);
-        if (curBal >= 440) prob = Math.min(prob, 0.35);
+        if (localOutcomeState.consecutiveWins >= 3) prob = 0.18;
+        else if (localOutcomeState.consecutiveLosses >= 2) prob = 0.72;
+        else if (localOutcomeState.consecutiveLosses === 1) prob = 0.48;
         if (Math.random() >= prob) {
           localOutcomeState.consecutiveWins = 0;
           localOutcomeState.consecutiveLosses += 1;
@@ -2546,7 +2539,7 @@
         waveState.spinsSinceScatter += 1;
         let forceThreeScatters = false;
         const scatterThreshold = IS_REAL_MODE ? 30 : 14;
-        if (waveState.spinsSinceScatter >= scatterThreshold && plan.shouldWin && (!IS_REAL_MODE || curBal < 440)) {
+        if (waveState.spinsSinceScatter >= scatterThreshold && plan.shouldWin) {
           forceThreeScatters = true;
           waveState.spinsSinceScatter = 0;
         }
@@ -2565,10 +2558,8 @@
         const plan = [];
         for (let i = 0; i < FS_COUNT; i++) {
           const stepPlan = planGalaxyRoundOutcome(bet, simBal);
-          let winAmt = stepPlan.shouldWin ? round2(Math.min(stepPlan.targetPayout, Math.max(0, bet * 2.5))) : 0;
+          const winAmt = stepPlan.shouldWin ? round2(stepPlan.targetPayout) : 0;
           if (IS_REAL_MODE) {
-            const room = Math.max(0, round2(498.5 - simBal));
-            winAmt = round2(Math.min(winAmt, room));
             simBal = round2(simBal + winAmt);
           }
           plan.push({
@@ -3010,9 +3001,9 @@
           });
 
           let stepAward = stepRawPayout;
-          const maxCapForSpin = IS_REAL_MODE
-            ? Math.max(0, round2(Math.min(initialTargetWin, 498.5 - state.balance + spinTotalWin)))
-            : (state.inFreeSpins ? stepRawPayout : Math.max(0, round2(initialTargetWin)));
+          const maxCapForSpin = (!IS_REAL_MODE && state.inFreeSpins)
+            ? stepRawPayout
+            : Math.max(0, round2(initialTargetWin));
           const remainingCap = Math.max(0, round2(maxCapForSpin - spinTotalWin));
           if (remainingPlannedWin > 0) {
             stepAward = Math.min(stepRawPayout, remainingPlannedWin, remainingCap);

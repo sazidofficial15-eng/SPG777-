@@ -17,6 +17,7 @@ import {
   getDoc,
   onSnapshot,
   query,
+  runTransaction,
   serverTimestamp,
   updateDoc,
   where,
@@ -39,6 +40,7 @@ import {
 import type {
   AdminConfig,
   ChatMessage,
+  GameForceMode,
   InboxNotification,
   TransactionRecord,
   WalletRecord,
@@ -50,6 +52,7 @@ export interface PlayerCloudSnapshot {
   email: string;
   isAdmin: boolean;
   isBanned: boolean;
+  gameForceMode: GameForceMode;
   balance: number;
   turnover: number;
   vip: {
@@ -85,6 +88,12 @@ export interface PlayerCloudSnapshot {
     claimedIds: string[];
     endTimestamps: Record<string, number>;
   };
+  cashback: {
+    settledBet: number;
+    totalClaimed: number;
+    eligibleBet: number;
+    claimableAmount: number;
+  };
 }
 
 interface CloudActionResult {
@@ -112,6 +121,50 @@ let bonusEndTimestamps: Record<string, number> = {};
 
 let userUnsubs: Unsubscribe[] = [];
 let configUnsub: Unsubscribe | null = null;
+let pendingLedgerOps = 0;
+let ledgerQueue: Promise<void> = Promise.resolve();
+let lastCommittedLedgerSeq = 0;
+
+function apiEndpoint(routePath: string): string {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/SPG777-')) {
+    return `/SPG777-${routePath}`;
+  }
+  return routePath;
+}
+
+function enqueueLedgerOp<T>(fn: () => Promise<T>): Promise<T> {
+  pendingLedgerOps += 1;
+  const next = ledgerQueue.then(fn, fn).finally(() => {
+    pendingLedgerOps = Math.max(0, pendingLedgerOps - 1);
+    if (pendingLedgerOps === 0) {
+      lastCommittedLedgerSeq += 1;
+      emitState();
+    }
+  });
+  ledgerQueue = next.then(
+    () => undefined,
+    () => undefined
+  );
+  return next;
+}
+
+async function runLedgerTransactionWithRetry<T>(
+  op: () => Promise<T>,
+  attempts = 3
+): Promise<T> {
+  let lastErr: unknown;
+  for (let i = 0; i < attempts; i += 1) {
+    try {
+      return await op();
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts - 1) {
+        await new Promise((r) => setTimeout(r, 160 * (i + 1)));
+      }
+    }
+  }
+  throw lastErr;
+}
 
 function isSyntheticAuthEmail(email: string | null | undefined): boolean {
   return Boolean(email && email.toLowerCase().endsWith(`@${SYNTHETIC_AUTH_DOMAIN}`));
@@ -221,6 +274,10 @@ function buildSnapshot(): PlayerCloudSnapshot | null {
     email: String(priv.email || authEmail),
     isAdmin: currentIsAdmin,
     isBanned: Boolean(p.isBanned),
+    gameForceMode:
+      p.gameForceMode === 'force_win' || p.gameForceMode === 'force_loss'
+        ? p.gameForceMode
+        : 'auto',
     balance: Number(p.balance || 0),
     turnover: Math.max(0, Number(p.turnover || 0)),
     vip: {
@@ -258,6 +315,20 @@ function buildSnapshot(): PlayerCloudSnapshot | null {
       claimedIds: Array.isArray(p.claimedBonuses) ? p.claimedBonuses.map(String) : [],
       endTimestamps: bonusEndTimestamps,
     },
+    cashback: (() => {
+      const totalBet = Math.max(0, Number(p.vipTotalBet || 0));
+      const settledBet = Math.max(0, Math.min(totalBet, Number(p.cashbackSettledBet || 0)));
+      const totalClaimed = Math.max(0, Number(p.cashbackTotalClaimed || 0));
+      const eligibleBet = Math.max(0, Number((totalBet - settledBet).toFixed(2)));
+      const units = Math.floor((eligibleBet + 1e-6) / 10);
+      const claimableAmount = Number((units * 0.01).toFixed(2));
+      return {
+        settledBet,
+        totalClaimed,
+        eligibleBet,
+        claimableAmount,
+      };
+    })(),
   };
 }
 
@@ -280,7 +351,7 @@ function emitState() {
 async function verifyBackendSession(user: User): Promise<void> {
   try {
     const idToken = await user.getIdToken();
-    const res = await fetch('/api/auth/verify', {
+    const res = await fetch(apiEndpoint('/api/auth/verify'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -376,11 +447,14 @@ async function ensurePlayerRecords(
         vipTotalBet: 0,
         hasDepositedOnce: false,
         isBanned: false,
+        gameForceMode: 'auto',
         usedPromoCodes: [],
         lastPromoUsedAt: 0,
         needsDepositAfterThree: false,
         depositConfirmedSinceThree: false,
         claimedBonuses: [],
+        cashbackSettledBet: 0,
+        cashbackTotalClaimed: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       };
@@ -442,12 +516,40 @@ async function ensurePlayerRecords(
 function startUserListeners(uid: string) {
   clearUserListeners();
 
+  let hadUserDoc = Boolean(currentProfileData);
+
   userUnsubs.push(
     onSnapshot(
       doc(db, 'users', uid),
       (snap) => {
         if (snap.exists()) {
-          currentProfileData = snap.data() as Record<string, unknown>;
+          hadUserDoc = true;
+          const incoming = snap.data() as Record<string, unknown>;
+          if (pendingLedgerOps > 0) {
+            // While bet/win transactions are queued, avoid rolling back optimistic profile balance
+            if (currentProfileData && incoming.isBanned === true) {
+              currentProfileData = { ...currentProfileData, isBanned: true };
+              emitState();
+            }
+            return;
+          }
+          currentProfileData = incoming;
+          emitState();
+        } else if (hadUserDoc) {
+          // Account was deleted by admin — immediately terminate active session
+          clearUserListeners();
+          currentUser = null;
+          currentIsAdmin = false;
+          currentProfileData = null;
+          currentPrivateData = null;
+          currentTransactions = [];
+          currentNotifications = [];
+          currentChatMessages = [];
+          void firebaseSignOut(auth).catch(() => {});
+          const w = window as unknown as {
+            SPG_ON_ACCOUNT_DELETED?: () => void;
+          };
+          w.SPG_ON_ACCOUNT_DELETED?.();
           emitState();
         }
       },
@@ -542,7 +644,11 @@ function startUserListeners(uid: string) {
             _ts: timestampToMillis(m.createdAt),
           };
         });
-        items.sort((a, b) => a._ts - b._ts);
+        items.sort((a, b) => {
+          const ta = a._ts > 0 ? a._ts : Number.MAX_SAFE_INTEGER;
+          const tb = b._ts > 0 ? b._ts : Number.MAX_SAFE_INTEGER;
+          return ta - tb;
+        });
         currentChatMessages = items.slice(-100).map(({ _ts: _ignored, ...rest }) => rest);
         emitState();
       },
@@ -608,7 +714,7 @@ export function initSpgCloudSync(): void {
   initialized = true;
 
   // Initial public config fetch (fast startup before Firestore listener emits)
-  void fetch('/api/public/config')
+  void fetch(apiEndpoint('/api/public/config'))
     .then((res) => (res.ok ? res.json() : null))
     .then((cfg) => {
       if (cfg && typeof cfg === 'object') {
@@ -665,6 +771,7 @@ export function initSpgCloudSync(): void {
     getIdToken: async () => (currentUser ? currentUser.getIdToken() : null),
     getConfig: () => currentConfig,
     getState: () => buildSnapshot(),
+    hasPendingLedgerOps: () => pendingLedgerOps > 0,
 
     registerWithUsername: async (params: {
       username: string;
@@ -693,9 +800,11 @@ export function initSpgCloudSync(): void {
         return { ok: false, error: 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে।' };
       }
 
+      let usernameDocExists = false;
       try {
         const existingName = await getDoc(doc(db, 'usernames', norm.key));
         if (existingName.exists()) {
+          usernameDocExists = true;
           return {
             ok: false,
             error: 'এই ইউজারনেমটি ইতিমধ্যে ব্যবহৃত হয়েছে! অনুগ্রহ করে অন্য একটি ইউজারনেম দিন।',
@@ -729,6 +838,30 @@ export function initSpgCloudSync(): void {
         return { ok: true, state: buildSnapshot() };
       } catch (err) {
         const code = (err as { code?: string })?.code || '';
+        if (code === 'auth/email-already-in-use' && !usernameDocExists) {
+          try {
+            const authEmail = toSyntheticPlayerEmail(norm.key);
+            const cred = await signInWithEmailAndPassword(auth, authEmail, password);
+            const existingProfile = await getDoc(doc(db, 'users', cred.user.uid));
+            if (!existingProfile.exists()) {
+              currentUser = cred.user;
+              currentIsAdmin = false;
+              await ensurePlayerRecords(cred.user, {
+                username: norm.display,
+                email: cleanEmail,
+                phone: cleanPhone,
+                usernameKey: norm.key,
+              });
+              startUserListeners(cred.user.uid);
+              emitState();
+              void verifyBackendSession(cred.user);
+              return { ok: true, state: buildSnapshot() };
+            }
+            await firebaseSignOut(auth).catch(() => {});
+          } catch {
+            // Fall through to standard duplicate username message
+          }
+        }
         if (code === 'auth/email-already-in-use') {
           return {
             ok: false,
@@ -1479,6 +1612,103 @@ export function initSpgCloudSync(): void {
       }
     },
 
+    claimCashback: async (): Promise<CloudActionResult> => {
+      const check = requireActiveUser();
+      if (!check.ok) return check.res;
+      const { user, snap } = check;
+      const uid = user.uid;
+      const timeLabel = formatBdTime();
+
+      return enqueueLedgerOp(async (): Promise<CloudActionResult> => {
+        try {
+          const userRef = doc(db, 'users', uid);
+          const txRef = doc(collection(db, 'transactions'));
+          const notifRef = doc(collection(db, 'notifications'));
+          const outcome = await runTransaction(db, async (tx) => {
+            const userDoc = await tx.get(userRef);
+            if (!userDoc.exists()) throw new Error('USER_MISSING');
+            const d = userDoc.data() as Record<string, unknown>;
+            const curBal = Number(d.balance || 0);
+            const curTotalBet = Math.max(0, Number(d.vipTotalBet || 0));
+            const curSettled = Math.max(0, Math.min(curTotalBet, Number(d.cashbackSettledBet || 0)));
+            const curClaimed = Math.max(0, Number(d.cashbackTotalClaimed || 0));
+            const uname = String(d.username || snap.username || 'player').slice(0, 64);
+
+            const eligible = Math.max(0, Number((curTotalBet - curSettled).toFixed(2)));
+            const units = Math.floor((eligible + 1e-6) / 10);
+            if (units <= 0) {
+              throw new Error('NO_CASHBACK');
+            }
+            const reward = Number((units * 0.01).toFixed(2));
+            const nextSettled = Math.min(curTotalBet, Number((curSettled + units * 10).toFixed(2)));
+            const nextBal = Number((curBal + reward).toFixed(2));
+            const nextClaimed = Number((curClaimed + reward).toFixed(2));
+
+            tx.update(userRef, {
+              balance: nextBal,
+              cashbackSettledBet: nextSettled,
+              cashbackTotalClaimed: nextClaimed,
+              updatedAt: serverTimestamp(),
+            });
+
+            tx.set(txRef, {
+              userId: uid,
+              username: uname,
+              type: 'bonus',
+              title: 'ক্যাশব্যাক বোনাস (Cashback)',
+              amount: reward,
+              meta: `৳${(units * 10).toLocaleString()} বেট ক্যাশব্যাক`,
+              method: 'cashback',
+              trxId: `CB${Date.now().toString().slice(-6)}`,
+              status: 'success',
+              timeLabel,
+              baseTitle: 'ক্যাশব্যাক বোনাস (Cashback)',
+              baseMeta: `৳${(units * 10).toLocaleString()} বেট ক্যাশব্যাক`,
+              createdAtMs: Date.now(),
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+
+            tx.set(notifRef, {
+              userId: uid,
+              title: 'ক্যাশব্যাক দাবি সফল',
+              detail: `৳${reward.toFixed(2)} ক্যাশব্যাক আপনার মূল ব্যালেন্সে যোগ হয়েছে।`,
+              timeLabel,
+              read: false,
+              createdAt: serverTimestamp(),
+            });
+
+            return {
+              reward,
+              updatedFields: {
+                balance: nextBal,
+                cashbackSettledBet: nextSettled,
+                cashbackTotalClaimed: nextClaimed,
+              },
+            };
+          });
+
+          if (currentProfileData && currentUser?.uid === uid) {
+            currentProfileData = { ...currentProfileData, ...outcome.updatedFields };
+          }
+          emitState();
+          return { ok: true, bonus: outcome.reward, state: buildSnapshot() };
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : '';
+          if (msg === 'NO_CASHBACK') {
+            return {
+              ok: false,
+              error: 'দাবি করার মতো ক্যাশব্যাক নেই। প্রতি ৳১০ বেটে ৳০.০১ ক্যাশব্যাক পাবেন।',
+            };
+          }
+          return {
+            ok: false,
+            error: msg || 'ক্যাশব্যাক দাবি করা যায়নি।',
+          };
+        }
+      });
+    },
+
     sendSupportMessage: async (text: string): Promise<CloudActionResult> => {
       const check = requireActiveUser();
       if (!check.ok) return check.res;
@@ -1526,64 +1756,100 @@ export function initSpgCloudSync(): void {
       const amt = Number(amount) || 0;
       if (amt <= 0) return;
 
+      const uid = user.uid;
       const meta = resolveActiveGameMeta(gameId, gameTitle);
-      const nextBal = Math.max(0, Number((snap.balance - amt).toFixed(2)));
-      const nextTurn = Math.max(0, Number((snap.turnover - amt).toFixed(2)));
-      const nextBet = Number((snap.vip.totalBet + amt).toFixed(2));
-      const { nextLevel, bonusAmt } = computeVipUpgrade(
-        snap.vip.level,
-        snap.vip.totalDeposit,
-        nextBet
-      );
-
-      try {
-        const batch = writeBatch(db);
-        batch.update(doc(db, 'users', user.uid), {
-          balance: Number((nextBal + bonusAmt).toFixed(2)),
-          turnover: Number((nextTurn + bonusAmt * 5).toFixed(2)),
-          vipLevel: nextLevel,
-          vipTotalBet: nextBet,
-          updatedAt: serverTimestamp(),
-        });
-
-        const histRef = doc(collection(db, 'users', user.uid, 'gameHistory'));
-        batch.set(histRef, {
-          userId: user.uid,
-          gameId: meta.gameId,
-          gameTitle: meta.gameTitle,
-          mode: meta.mode,
-          eventType: 'bet',
-          amount: amt,
-          detail: 'Bet placed',
-          createdAtMs: Date.now(),
-          createdAt: serverTimestamp(),
-        });
-
-        if (nextLevel > snap.vip.level && bonusAmt > 0) {
-          const timeLabel = formatBdTime();
-          const txRef = doc(collection(db, 'transactions'));
-          batch.set(txRef, {
-            userId: user.uid,
-            username: snap.username.slice(0, 64),
-            type: 'bonus',
-            title: `VIP ${nextLevel} লেভেল আপ বোনাস`,
-            amount: bonusAmt,
-            meta: `VIP ${snap.vip.level} → VIP ${nextLevel}`,
-            method: 'vip',
-            trxId: '',
-            status: 'success',
-            timeLabel,
-            baseTitle: `VIP ${nextLevel} লেভেল আপ বোনাস`,
-            baseMeta: `VIP ${snap.vip.level} → VIP ${nextLevel}`,
-            createdAtMs: Date.now(),
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        }
-        await batch.commit();
-      } catch {
-        // Ignore transient background game sync failures
+      if (currentProfileData && currentUser?.uid === uid) {
+        const curBal = Number(currentProfileData.balance || 0);
+        const curTurn = Math.max(0, Number(currentProfileData.turnover || 0));
+        const curVipBet = Number(currentProfileData.vipTotalBet || 0);
+        currentProfileData = {
+          ...currentProfileData,
+          balance: Math.max(0, Number((curBal - amt).toFixed(2))),
+          turnover: Math.max(0, Number((curTurn - amt).toFixed(2))),
+          vipTotalBet: Number((curVipBet + amt).toFixed(2)),
+        };
       }
+      await enqueueLedgerOp(async () => {
+        try {
+          const userRef = doc(db, 'users', uid);
+          const histRef = doc(collection(db, 'users', uid, 'gameHistory'));
+          const txRef = doc(collection(db, 'transactions'));
+          const updatedFields = await runLedgerTransactionWithRetry(() =>
+            runTransaction(db, async (tx) => {
+              const userDoc = await tx.get(userRef);
+              if (!userDoc.exists()) return null;
+              const d = userDoc.data() as Record<string, unknown>;
+              const curBal = Number(d.balance || 0);
+              const curTurn = Math.max(0, Number(d.turnover || 0));
+              const curVipLevel = Number(d.vipLevel || 0);
+              const curVipDep = Number(d.vipTotalDeposit || 0);
+              const curVipBet = Number(d.vipTotalBet || 0);
+              const uname = String(d.username || snap.username || 'player').slice(0, 64);
+
+              const nextBal = Math.max(0, Number((curBal - amt).toFixed(2)));
+              const nextTurn = Math.max(0, Number((curTurn - amt).toFixed(2)));
+              const nextBet = Number((curVipBet + amt).toFixed(2));
+              const { nextLevel, bonusAmt } = computeVipUpgrade(curVipLevel, curVipDep, nextBet);
+
+              const finalBal = Number((nextBal + bonusAmt).toFixed(2));
+              const finalTurn = Number((nextTurn + bonusAmt * 5).toFixed(2));
+
+              tx.update(userRef, {
+                balance: finalBal,
+                turnover: finalTurn,
+                vipLevel: nextLevel,
+                vipTotalBet: nextBet,
+                updatedAt: serverTimestamp(),
+              });
+
+              tx.set(histRef, {
+                userId: uid,
+                gameId: meta.gameId,
+                gameTitle: meta.gameTitle,
+                mode: meta.mode,
+                eventType: 'bet',
+                amount: amt,
+                detail: 'Bet placed',
+                createdAtMs: Date.now(),
+                createdAt: serverTimestamp(),
+              });
+
+              if (nextLevel > curVipLevel && bonusAmt > 0) {
+                const timeLabel = formatBdTime();
+                tx.set(txRef, {
+                  userId: uid,
+                  username: uname,
+                  type: 'bonus',
+                  title: `VIP ${nextLevel} লেভেল আপ বোনাস`,
+                  amount: bonusAmt,
+                  meta: `VIP ${curVipLevel} → VIP ${nextLevel}`,
+                  method: 'vip',
+                  trxId: '',
+                  status: 'success',
+                  timeLabel,
+                  baseTitle: `VIP ${nextLevel} লেভেল আপ বোনাস`,
+                  baseMeta: `VIP ${curVipLevel} → VIP ${nextLevel}`,
+                  createdAtMs: Date.now(),
+                  createdAt: serverTimestamp(),
+                  updatedAt: serverTimestamp(),
+                });
+              }
+
+              return {
+                balance: finalBal,
+                turnover: finalTurn,
+                vipLevel: nextLevel,
+                vipTotalBet: nextBet,
+              };
+            })
+          );
+          if (updatedFields && currentProfileData && currentUser?.uid === uid) {
+            currentProfileData = { ...currentProfileData, ...updatedFields };
+          }
+        } catch (err) {
+          console.warn('recordGameBet sync warning:', err);
+        }
+      });
     },
 
     refundGameBet: async (
@@ -1594,38 +1860,78 @@ export function initSpgCloudSync(): void {
     ): Promise<void> => {
       const check = requireActiveUser();
       if (!check.ok) return;
-      const { user, snap } = check;
+      const { user } = check;
       const amt = Number(amount) || 0;
       const tDelta = Number(turnoverDelta) || 0;
       if (amt <= 0) return;
 
+      const uid = user.uid;
       const meta = resolveActiveGameMeta(gameId, gameTitle);
-      try {
-        const batch = writeBatch(db);
-        batch.update(doc(db, 'users', user.uid), {
-          balance: Number((snap.balance + amt).toFixed(2)),
-          turnover: Math.max(0, Number((snap.turnover + tDelta).toFixed(2))),
-          vipTotalBet: Math.max(0, Number((snap.vip.totalBet - amt).toFixed(2))),
-          updatedAt: serverTimestamp(),
-        });
-
-        const histRef = doc(collection(db, 'users', user.uid, 'gameHistory'));
-        batch.set(histRef, {
-          userId: user.uid,
-          gameId: meta.gameId,
-          gameTitle: meta.gameTitle,
-          mode: meta.mode,
-          eventType: 'refund',
-          amount: amt,
-          detail: 'Bet refunded',
-          createdAtMs: Date.now(),
-          createdAt: serverTimestamp(),
-        });
-
-        await batch.commit();
-      } catch {
-        // Ignore transient refund sync failures
+      if (currentProfileData && currentUser?.uid === uid) {
+        const curBal = Number(currentProfileData.balance || 0);
+        const curTurn = Math.max(0, Number(currentProfileData.turnover || 0));
+        const curVipBet = Number(currentProfileData.vipTotalBet || 0);
+        currentProfileData = {
+          ...currentProfileData,
+          balance: Number((curBal + amt).toFixed(2)),
+          turnover: Math.max(0, Number((curTurn + tDelta).toFixed(2))),
+          vipTotalBet: Math.max(0, Number((curVipBet - amt).toFixed(2))),
+        };
       }
+      await enqueueLedgerOp(async () => {
+        try {
+          const userRef = doc(db, 'users', uid);
+          const histRef = doc(collection(db, 'users', uid, 'gameHistory'));
+          const updatedFields = await runLedgerTransactionWithRetry(() =>
+            runTransaction(db, async (tx) => {
+              const userDoc = await tx.get(userRef);
+              if (!userDoc.exists()) return null;
+              const d = userDoc.data() as Record<string, unknown>;
+              const curBal = Number(d.balance || 0);
+              const curTurn = Math.max(0, Number(d.turnover || 0));
+              const curVipBet = Number(d.vipTotalBet || 0);
+              const curSettled = Math.max(0, Number(d.cashbackSettledBet || 0));
+
+              const finalBal = Number((curBal + amt).toFixed(2));
+              const finalTurn = Math.max(0, Number((curTurn + tDelta).toFixed(2)));
+              const finalVipBet = Math.max(0, Number((curVipBet - amt).toFixed(2)));
+              const finalSettled = Math.min(curSettled, finalVipBet);
+
+              tx.update(userRef, {
+                balance: finalBal,
+                turnover: finalTurn,
+                vipTotalBet: finalVipBet,
+                cashbackSettledBet: finalSettled,
+                updatedAt: serverTimestamp(),
+              });
+
+              tx.set(histRef, {
+                userId: uid,
+                gameId: meta.gameId,
+                gameTitle: meta.gameTitle,
+                mode: meta.mode,
+                eventType: 'refund',
+                amount: amt,
+                detail: 'Bet refunded',
+                createdAtMs: Date.now(),
+                createdAt: serverTimestamp(),
+              });
+
+              return {
+                balance: finalBal,
+                turnover: finalTurn,
+                vipTotalBet: finalVipBet,
+                cashbackSettledBet: finalSettled,
+              };
+            })
+          );
+          if (updatedFields && currentProfileData && currentUser?.uid === uid) {
+            currentProfileData = { ...currentProfileData, ...updatedFields };
+          }
+        } catch (err) {
+          console.warn('refundGameBet sync warning:', err);
+        }
+      });
     },
 
     recordGameWin: async (
@@ -1641,62 +1947,94 @@ export function initSpgCloudSync(): void {
       const amt = Number(amount) || 0;
       if (amt <= 0) return;
 
+      const uid = user.uid;
       const meta = resolveActiveGameMeta(gameId, gameTitle);
       const timeLabel = formatBdTime();
-      try {
-        const batch = writeBatch(db);
-        batch.update(doc(db, 'users', user.uid), {
-          balance: Number((snap.balance + amt).toFixed(2)),
-          turnover: Math.max(0, Number((snap.turnover - amt).toFixed(2))),
-          updatedAt: serverTimestamp(),
-        });
-
-        const histRef = doc(collection(db, 'users', user.uid, 'gameHistory'));
-        batch.set(histRef, {
-          userId: user.uid,
-          gameId: meta.gameId,
-          gameTitle: meta.gameTitle,
-          mode: meta.mode,
-          eventType: 'win',
-          amount: amt,
-          detail: String(detail || title || 'Win').slice(0, 240),
-          createdAtMs: Date.now(),
-          createdAt: serverTimestamp(),
-        });
-
-        const txRef = doc(collection(db, 'transactions'));
-        batch.set(txRef, {
-          userId: user.uid,
-          username: snap.username.slice(0, 64),
-          type: 'bonus',
-          title: String(title || 'গেম উইন').slice(0, 160),
-          amount: amt,
-          meta: String(detail || 'Play Now').slice(0, 240),
-          method: 'game',
-          trxId: '',
-          status: 'success',
-          timeLabel,
-          baseTitle: String(title || 'গেম উইন').slice(0, 160),
-          baseMeta: String(detail || 'Play Now').slice(0, 240),
-          createdAtMs: Date.now(),
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-
-        const notifRef = doc(collection(db, 'notifications'));
-        batch.set(notifRef, {
-          userId: user.uid,
-          title: String(title || 'গেম উইন').slice(0, 160),
-          detail: `৳${amt.toFixed(2)} ${String(detail || '')}`.slice(0, 600),
-          timeLabel,
-          read: false,
-          createdAt: serverTimestamp(),
-        });
-
-        await batch.commit();
-      } catch {
-        // Ignore transient win sync failures
+      if (currentProfileData && currentUser?.uid === uid) {
+        const curBal = Number(currentProfileData.balance || 0);
+        const curTurn = Math.max(0, Number(currentProfileData.turnover || 0));
+        currentProfileData = {
+          ...currentProfileData,
+          balance: Number((curBal + amt).toFixed(2)),
+          turnover: Math.max(0, Number((curTurn - amt).toFixed(2))),
+        };
       }
+      await enqueueLedgerOp(async () => {
+        try {
+          const userRef = doc(db, 'users', uid);
+          const histRef = doc(collection(db, 'users', uid, 'gameHistory'));
+          const txRef = doc(collection(db, 'transactions'));
+          const notifRef = doc(collection(db, 'notifications'));
+          const updatedFields = await runLedgerTransactionWithRetry(() =>
+            runTransaction(db, async (tx) => {
+              const userDoc = await tx.get(userRef);
+              if (!userDoc.exists()) return null;
+              const d = userDoc.data() as Record<string, unknown>;
+              const curBal = Number(d.balance || 0);
+              const curTurn = Math.max(0, Number(d.turnover || 0));
+              const uname = String(d.username || snap.username || 'player').slice(0, 64);
+
+              const finalBal = Number((curBal + amt).toFixed(2));
+              const finalTurn = Math.max(0, Number((curTurn - amt).toFixed(2)));
+
+              tx.update(userRef, {
+                balance: finalBal,
+                turnover: finalTurn,
+                updatedAt: serverTimestamp(),
+              });
+
+              tx.set(histRef, {
+                userId: uid,
+                gameId: meta.gameId,
+                gameTitle: meta.gameTitle,
+                mode: meta.mode,
+                eventType: 'win',
+                amount: amt,
+                detail: String(detail || title || 'Win').slice(0, 240),
+                createdAtMs: Date.now(),
+                createdAt: serverTimestamp(),
+              });
+
+              tx.set(txRef, {
+                userId: uid,
+                username: uname,
+                type: 'bonus',
+                title: String(title || 'গেম উইন').slice(0, 160),
+                amount: amt,
+                meta: String(detail || 'Play Now').slice(0, 240),
+                method: 'game',
+                trxId: '',
+                status: 'success',
+                timeLabel,
+                baseTitle: String(title || 'গেম উইন').slice(0, 160),
+                baseMeta: String(detail || 'Play Now').slice(0, 240),
+                createdAtMs: Date.now(),
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+              });
+
+              tx.set(notifRef, {
+                userId: uid,
+                title: String(title || 'গেম উইন').slice(0, 160),
+                detail: `৳${amt.toFixed(2)} ${String(detail || '')}`.slice(0, 600),
+                timeLabel,
+                read: false,
+                createdAt: serverTimestamp(),
+              });
+
+              return {
+                balance: finalBal,
+                turnover: finalTurn,
+              };
+            })
+          );
+          if (updatedFields && currentProfileData && currentUser?.uid === uid) {
+            currentProfileData = { ...currentProfileData, ...updatedFields };
+          }
+        } catch (err) {
+          console.warn('recordGameWin sync warning:', err);
+        }
+      });
     },
   };
 

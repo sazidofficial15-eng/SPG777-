@@ -1310,13 +1310,32 @@
     }
 
     function chooseGuidedTargetSlot(multipliers, betAmt, plan) {
-      const cap = isRealMode ? Number(plan?.maxAllowedTotalReturn || 0) : 999999;
+      const cap = isRealMode && Number(plan?.maxAllowedTotalReturn || 0) > 0 ? Number(plan.maxAllowedTotalReturn) : 9999999;
 
       if (!plan || !plan.shouldWin) {
         return {
           slotIndex: pickLossSlotIndex(multipliers),
           grantedSmallWin: false
         };
+      }
+
+      if (plan.shouldWin && plan.targetPayout > 0 && plan.targetPayout < betAmt) {
+        const subBetCandidates = [];
+        multipliers.forEach((m, idx) => {
+          const payout = betAmt * m;
+          if (m > 0 && m < 1 && (!isRealMode || payout <= cap)) {
+            subBetCandidates.push({ idx, m, payout });
+          }
+        });
+        if (subBetCandidates.length > 0) {
+          const sortedSub = [...subBetCandidates].sort(
+            (a, b) => Math.abs(a.payout - plan.targetPayout) - Math.abs(b.payout - plan.targetPayout)
+          );
+          return {
+            slotIndex: sortedSub[0].idx,
+            grantedSmallWin: true
+          };
+        }
       }
 
       const winCandidates = [];
@@ -1334,7 +1353,9 @@
         };
       }
 
-      const sorted = [...winCandidates].sort(
+      const minPreferred = winCandidates.filter((c) => c.payout >= plan.targetPayout * 0.95);
+      const pool = minPreferred.length > 0 ? minPreferred : winCandidates;
+      const sorted = [...pool].sort(
         (a, b) => Math.abs(a.payout - plan.targetPayout) - Math.abs(b.payout - plan.targetPayout)
       );
       const bestDist = Math.abs(sorted[0].payout - plan.targetPayout);
@@ -1505,16 +1526,19 @@
       let slotIdx = Math.floor(relX / geom.slotWidth);
       slotIdx = Math.max(0, Math.min(multipliers.length - 1, slotIdx));
 
-      // Ensure landed slot matches planned win/loss & Real <500 ceiling
+      // Ensure landed slot matches planned win/loss outcome
       const plan = ball.roundPlan;
       if (plan && !plan.shouldWin && multipliers[slotIdx] >= 1) {
         slotIdx = ball.targetSlotIndex !== undefined ? ball.targetSlotIndex : pickLossSlotIndex(multipliers);
+      } else if (plan && plan.shouldWin && multipliers[slotIdx] < 1) {
+        slotIdx = ball.targetSlotIndex !== undefined ? ball.targetSlotIndex : chooseGuidedTargetSlot(multipliers, ball.bet, plan).slotIndex;
       }
-      if (isRealMode && spgBridge) {
-        const liveBal = Number(spgBridge.getRealBalance() || 0);
+      if (isRealMode && spgBridge && plan) {
         const rawPay = Math.round(ball.bet * multipliers[slotIdx] * 100) / 100;
-        if (liveBal >= 500 || (liveBal + rawPay) >= 498.5 || (plan && rawPay > Number(plan.maxAllowedTotalReturn || 0))) {
+        if (!plan.shouldWin && multipliers[slotIdx] >= 1) {
           slotIdx = pickLossSlotIndex(multipliers);
+        } else if (plan.shouldWin && Number(plan.maxAllowedTotalReturn || 0) > 0 && rawPay > Number(plan.maxAllowedTotalReturn)) {
+          slotIdx = ball.targetSlotIndex !== undefined ? ball.targetSlotIndex : pickLossSlotIndex(multipliers);
         }
       }
 

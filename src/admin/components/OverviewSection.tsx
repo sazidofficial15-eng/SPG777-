@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { t } from '../i18n';
 import { AdminConfig, AdminLang, AdminSection, FlatTransaction, PlayerRecord } from '../types';
 
@@ -12,6 +12,40 @@ interface OverviewSectionProps {
   onNavigate: (section: AdminSection) => void;
 }
 
+function getBdClockSummary(nowMs: number, lang: AdminLang) {
+  const dt = new Date(nowMs);
+  let hour = dt.getUTCHours() + 6;
+  const minute = dt.getUTCMinutes();
+  hour = ((hour % 24) + 24) % 24;
+  let timeText = '';
+  try {
+    timeText = dt.toLocaleTimeString(lang === 'bn' ? 'bn-BD' : 'en-US', {
+      timeZone: 'Asia/Dhaka',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    });
+    const bdHourStr = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Dhaka',
+      hour: 'numeric',
+      hour12: false,
+    }).format(dt);
+    const parsedHr = parseInt(bdHourStr, 10);
+    if (Number.isFinite(parsedHr)) hour = parsedHr % 24;
+  } catch {
+    timeText = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  }
+
+  const isGuaranteedWin = hour === 14 || hour === 15 || hour === 0 || hour === 2;
+  const isHighMorning = hour === 10 || hour === 11;
+
+  return {
+    timeText,
+    type: isGuaranteedWin ? 'guaranteed_win' : isHighMorning ? 'high_morning' : 'normal',
+  };
+}
+
 export function OverviewSection({
   lang,
   players,
@@ -22,6 +56,14 @@ export function OverviewSection({
   onNavigate,
 }: OverviewSectionProps) {
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const bdSummary = getBdClockSummary(nowMs, lang);
 
   const totalDeposits = transactions
     .filter((tx) => tx.type === 'deposit' && tx.status === 'success')
@@ -77,6 +119,30 @@ export function OverviewSection({
 
   return (
     <div className="space-y-6">
+      {/* Automated Engine Summary (Read-Only) */}
+      <div className="bg-[#11141B] border border-[#1E2330] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
+          <div className="px-3 py-1.5 rounded-lg text-xs font-extrabold tracking-wide border bg-emerald-500/15 border-emerald-500/45 text-emerald-300">
+            {t(lang, 'AUTO ENGINE: HOUSE EDGE', 'অটো ইঞ্জিন: অটো কন্ট্রোল')}
+          </div>
+          <div className="text-xs text-[#9AA3B5] font-mono tabular-nums">
+            {t(lang, 'BD Time:', 'বাংলাদেশ সময়:')} {bdSummary.timeText} ·{' '}
+            {t(
+              lang,
+              'Crash: Big Pre-Bet Showcase & Varied Mega Spikes · Post-Bet: Normal House Edge (All Games)',
+              'ক্রাশ: বেটের আগে বড় হিস্ট্রি ও ভিন্ন ভিন্ন মেগা মাল্টিপ্লায়ার · বেটের পর নরমাল হাউস এজ (সব গেম)'
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onNavigate('games')}
+          className="px-3 py-1.5 rounded-lg border border-pureGold/40 bg-[#171C26] text-xs font-semibold text-pureGold hover:bg-[#1E2432] transition whitespace-nowrap"
+        >
+          {t(lang, 'Manage Games', 'গেম তালিকা দেখুন')}
+        </button>
+      </div>
+
       {/* 4-Column KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-[#11141B] border border-[#1E2330] rounded-xl p-5">

@@ -59,7 +59,8 @@ service cloud.firestore {
         'withdrawMin', 'withdrawMax', 'disabledGames', 'games',
         'promoCodes', 'promoRatePer100', 'vipTiers',
         'bannerTag', 'bannerTitle', 'bannerDesc',
-        'supportAutoReply', 'officialFbUrl', 'updatedAt'
+        'supportAutoReply', 'officialFbUrl', 'globalGameBias',
+        'cycleWinMinutes', 'cycleLossMinutes', 'updatedAt'
       ]) &&
       data.ch1Phone is string && data.ch1Phone.size() <= 32 &&
       data.ch1Min is number && data.ch1Min >= 0 &&
@@ -93,6 +94,9 @@ service cloud.firestore {
       data.bannerDesc is string && data.bannerDesc.size() <= 400 &&
       data.supportAutoReply is string && data.supportAutoReply.size() <= 600 &&
       data.officialFbUrl is string && data.officialFbUrl.size() <= 300 &&
+      (!('globalGameBias' in data) || (data.globalGameBias is string && data.globalGameBias.size() <= 16 && data.globalGameBias in ['auto', 'win', 'loss'])) &&
+      (!('cycleWinMinutes' in data) || (data.cycleWinMinutes is number && data.cycleWinMinutes >= 1 && data.cycleWinMinutes <= 60)) &&
+      (!('cycleLossMinutes' in data) || (data.cycleLossMinutes is number && data.cycleLossMinutes >= 1 && data.cycleLossMinutes <= 60)) &&
       data.updatedAt is timestamp;
     }
 
@@ -116,10 +120,11 @@ service cloud.firestore {
       ]) && data.keys().hasOnly([
         'uid', 'username', 'balance', 'turnover',
         'vipLevel', 'vipTotalDeposit', 'vipTotalBet',
-        'hasDepositedOnce', 'isBanned',
+        'hasDepositedOnce', 'isBanned', 'gameForceMode',
         'usedPromoCodes', 'lastPromoUsedAt',
         'needsDepositAfterThree', 'depositConfirmedSinceThree',
-        'claimedBonuses', 'createdAt', 'updatedAt'
+        'claimedBonuses', 'cashbackSettledBet', 'cashbackTotalClaimed',
+        'createdAt', 'updatedAt'
       ]) &&
       isValidId(data.uid) &&
       data.username is string && data.username.size() >= 2 && data.username.size() <= 64 &&
@@ -130,6 +135,7 @@ service cloud.firestore {
       data.vipTotalBet is number && data.vipTotalBet >= 0 &&
       data.hasDepositedOnce is bool &&
       data.isBanned is bool &&
+      (!('gameForceMode' in data) || (data.gameForceMode is string && data.gameForceMode.size() <= 24 && data.gameForceMode in ['auto', 'force_win', 'force_loss'])) &&
       data.usedPromoCodes is list && data.usedPromoCodes.size() <= 20 &&
       (data.usedPromoCodes.size() == 0 || data.usedPromoCodes[0] is string) &&
       data.lastPromoUsedAt is number && data.lastPromoUsedAt >= 0 &&
@@ -137,6 +143,8 @@ service cloud.firestore {
       data.depositConfirmedSinceThree is bool &&
       data.claimedBonuses is list && data.claimedBonuses.size() <= 30 &&
       (data.claimedBonuses.size() == 0 || data.claimedBonuses[0] is string) &&
+      (!('cashbackSettledBet' in data) || (data.cashbackSettledBet is number && data.cashbackSettledBet >= 0)) &&
+      (!('cashbackTotalClaimed' in data) || (data.cashbackTotalClaimed is number && data.cashbackTotalClaimed >= 0)) &&
       data.createdAt is timestamp &&
       data.updatedAt is timestamp;
     }
@@ -327,7 +335,15 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         (
           isAdmin() ||
-          (isOwner(userId) && incoming().isBanned == false && incoming().balance == 0 && incoming().vipLevel == 0)
+          (
+            isOwner(userId) &&
+            incoming().isBanned == false &&
+            incoming().balance == 0 &&
+            incoming().vipLevel == 0 &&
+            (!('gameForceMode' in incoming()) || incoming().gameForceMode == 'auto') &&
+            (!('cashbackSettledBet' in incoming()) || incoming().cashbackSettledBet == 0) &&
+            (!('cashbackTotalClaimed' in incoming()) || incoming().cashbackTotalClaimed == 0)
+          )
         );
       allow update: if isValidId(userId) &&
         isValidPlayerProfile(incoming()) &&
@@ -340,12 +356,18 @@ service cloud.firestore {
             isOwner(userId) &&
             existing().isBanned == false &&
             incoming().isBanned == false &&
+            (!('cashbackSettledBet' in incoming()) || (
+              incoming().cashbackSettledBet <= incoming().vipTotalBet &&
+              (!('cashbackSettledBet' in existing()) || incoming().cashbackSettledBet >= existing().cashbackSettledBet || incoming().vipTotalBet < existing().vipTotalBet)
+            )) &&
+            (!('cashbackTotalClaimed' in incoming()) || !('cashbackTotalClaimed' in existing()) || incoming().cashbackTotalClaimed >= existing().cashbackTotalClaimed) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'username', 'balance', 'turnover', 'vipLevel',
               'vipTotalDeposit', 'vipTotalBet', 'hasDepositedOnce',
               'usedPromoCodes', 'lastPromoUsedAt',
               'needsDepositAfterThree', 'depositConfirmedSinceThree',
-              'claimedBonuses', 'updatedAt'
+              'claimedBonuses', 'cashbackSettledBet', 'cashbackTotalClaimed',
+              'updatedAt'
             ])
           )
         );

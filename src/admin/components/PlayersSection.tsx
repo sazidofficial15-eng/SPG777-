@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, Send, X } from 'lucide-react';
+import { Search, Send, Trash2, X } from 'lucide-react';
 import { t } from '../i18n';
 import { AdminLang, PlayerRecord } from '../types';
 
@@ -10,6 +10,7 @@ interface PlayersSectionProps {
   onSetTurnover: (playerKey: string, turnover: number) => Promise<void>;
   onSetVipLevel: (playerKey: string, level: number) => Promise<void>;
   onToggleBan: (playerKey: string) => Promise<void>;
+  onDeletePlayer: (playerKey: string) => Promise<void>;
   onSendDirectNotice: (playerKey: string, title: string, detail: string) => Promise<void>;
 }
 
@@ -22,6 +23,7 @@ export function PlayersSection({
   onSetTurnover,
   onSetVipLevel,
   onToggleBan,
+  onDeletePlayer,
   onSendDirectNotice,
 }: PlayersSectionProps) {
   const [search, setSearch] = useState('');
@@ -33,6 +35,8 @@ export function PlayersSection({
   const [turnoverInput, setTurnoverInput] = useState('');
   const [noticeTitle, setNoticeTitle] = useState('');
   const [noticeDetail, setNoticeDetail] = useState('');
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
+  const [deletingKey, setDeletingKey] = useState<string | null>(null);
 
   const filteredPlayers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -63,6 +67,20 @@ export function PlayersSection({
     setTurnoverInput(String(p.turnover));
     setNoticeTitle('');
     setNoticeDetail('');
+    setConfirmDeleteKey(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!activePlayer) return;
+    const key = getPlayerKey(activePlayer);
+    setDeletingKey(key);
+    try {
+      await onDeletePlayer(key);
+      setConfirmDeleteKey(null);
+      setSelectedKey(null);
+    } finally {
+      setDeletingKey(null);
+    }
   };
 
   const handleBalanceSubmit = async (sign: 1 | -1) => {
@@ -125,8 +143,8 @@ export function PlayersSection({
         <div className="text-xs text-[#8D96A8]">
           {t(
             lang,
-            'Players appear live after Google Sign-In',
-            'প্লেয়ার ওয়েবসাইটে সাইন ইন করলে সরাসরি এখানে দেখা যাবে'
+            'Players appear live after sign-in',
+            'নতুন ইউজার নিবন্ধন করলে সরাসরি এখানে দেখা যাবে'
           )}
         </div>
       </div>
@@ -371,7 +389,7 @@ export function PlayersSection({
 
             <div className="space-y-3 pb-5 border-b border-[#1E2330]">
               <h4 className="font-heading text-sm font-semibold text-[#F5F7FA]">
-                {t(lang, 'Account Access & Security', 'অ্যাকাউন্ট নিরাপত্তা ও নিয়ন্ত্রণ')}
+                {t(lang, 'Account Access, Block & Delete ID', 'অ্যাকাউন্ট ব্লক ও আইডি ডিলিট')}
               </h4>
               <div className="flex items-center justify-between pt-1">
                 <div className="text-xs text-[#8D96A8]">
@@ -390,10 +408,50 @@ export function PlayersSection({
                   }`}
                 >
                   {activePlayer.isBanned
-                    ? t(lang, 'Unban Account', 'অ্যাকাউন্ট সচল করুন')
-                    : t(lang, 'Suspend / Ban', 'অ্যাকাউন্ট স্থগিত করুন')}
+                    ? t(lang, 'Unblock Account', 'ব্লক খুলুন (Unblock)')
+                    : t(lang, 'Block Account', 'ইউজার ব্লক করুন')}
                 </button>
               </div>
+
+              {confirmDeleteKey === getPlayerKey(activePlayer) ? (
+                <div className="p-3 rounded-lg bg-rose-500/10 border border-rose-500/40 space-y-2.5">
+                  <p className="text-xs text-rose-200 leading-relaxed">
+                    {t(
+                      lang,
+                      `Permanently delete ${activePlayer.username} and all their balances, wallets, and history?`,
+                      `${activePlayer.username} এর অ্যাকাউন্ট, ব্যালেন্স, ওয়ালেট এবং সব হিস্ট্রি স্থায়ীভাবে মুছে ফেলতে চান?`
+                    )}
+                  </p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      disabled={deletingKey === getPlayerKey(activePlayer)}
+                      onClick={() => void handleConfirmDelete()}
+                      className="flex-1 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white text-xs font-semibold transition"
+                    >
+                      {deletingKey === getPlayerKey(activePlayer)
+                        ? t(lang, 'Deleting...', 'মুছে ফেলা হচ্ছে...')
+                        : t(lang, 'Confirm Delete ID', 'হ্যাঁ, আইডি ডিলিট করুন')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeleteKey(null)}
+                      className="px-3.5 py-2 rounded-lg border border-[#2A3244] text-xs text-[#CBD5E1]"
+                    >
+                      {t(lang, 'Cancel', 'বাতিল')}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteKey(getPlayerKey(activePlayer))}
+                  className="w-full py-2 rounded-lg bg-[#160D11] hover:bg-rose-950/50 border border-rose-500/35 text-rose-300 text-xs font-semibold flex items-center justify-center gap-2 transition"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{t(lang, 'Delete User ID Permanently', 'ইউজারের আইডি ডিলিট করুন')}</span>
+                </button>
+              )}
             </div>
 
             <form

@@ -1175,17 +1175,16 @@
                 const nextCash = Number((state.bet * nextMult).toFixed(2));
                 const plan = state.roundPlan;
 
-                if (isRealMode && spgBridge) {
-                    const liveBal = Number(spgBridge.getRealBalance() || 0);
-                    if (liveBal >= 500 || (liveBal + nextCash) >= 498.5) {
-                        return { shouldLose: true, reason: 'Lunar gravitational surge destabilized the tower.' };
-                    }
-                    if (plan && nextCash > Number(plan.maxAllowedTotalReturn || 0)) {
-                        return { shouldLose: true, reason: 'High-altitude lunar wind destabilized the tower.' };
-                    }
-                }
-
                 if (plan) {
+                    if (!isRealMode) {
+                        if (nextFloor <= 12) {
+                            return { shouldLose: false, reason: '' };
+                        }
+                    }
+                    const sched = (spgBridge && typeof spgBridge.getBdScheduleWindow === 'function')
+                        ? spgBridge.getBdScheduleWindow()
+                        : null;
+                    const plannedPayout = Number(plan.targetPayout || 0);
                     if (!plan.shouldWin) {
                         return {
                             shouldLose: true,
@@ -1194,16 +1193,26 @@
                                 : 'The stacked floor lost balance and collapsed to the moon.'
                         };
                     }
-                    // Allow safe stacking up to planned target payout (with slight buffer for 1st floor)
-                    const allowedTarget = Math.max(Number(plan.targetPayout || state.bet * 1.25), state.bet * LADDERS[state.mode][1]);
-                    if (nextFloor === 1 || nextCash <= allowedTarget * 1.05) {
+                    // Allow 1st aligned floor to stack cleanly when round is a WIN
+                    if (nextFloor === 1) {
                         return { shouldLose: false, reason: '' };
                     }
-                    // Beyond planned target payout: risk rises quickly to prevent unbounded streaks
+                    if (sched && sched.windowType === 'high_morning' && nextFloor <= 8) {
+                        return { shouldLose: false, reason: '' };
+                    }
+                    // Allow safe stacking up to planned target payout
+                    const allowedTarget = Math.max(
+                        plannedPayout,
+                        state.bet * LADDERS[state.mode][1]
+                    );
+                    if (nextCash <= allowedTarget * 1.06) {
+                        return { shouldLose: false, reason: '' };
+                    }
+                    // Beyond planned target payout: risk rises gradually
                     const overRatio = (nextCash - allowedTarget) / Math.max(1, allowedTarget);
                     const collapseChance = isRealMode
-                        ? Math.min(0.95, 0.52 + overRatio * 0.55)
-                        : Math.min(0.85, 0.25 + overRatio * 0.40);
+                        ? Math.min(0.88, 0.35 + overRatio * 0.45)
+                        : Math.min(0.60, 0.15 + overRatio * 0.30);
                     if (Math.random() < collapseChance) {
                         return { shouldLose: true, reason: 'Structural tremor broke the upper floor.' };
                     }
@@ -1211,7 +1220,7 @@
                 }
 
                 // Fallback
-                return { shouldLose: nextFloor > 1 && Math.random() < 0.35, reason: 'The stacked floor lost balance and collapsed to the moon.' };
+                return { shouldLose: nextFloor > 1 && Math.random() < 0.25, reason: 'The stacked floor lost balance and collapsed to the moon.' };
             }
 
             /* =========================================================================
@@ -1888,7 +1897,7 @@
                 }
                 const curBalAfterBet = isRealMode && spgBridge ? Number(spgBridge.getRealBalance() || 0) : Number(state.balance || 0);
                 state.roundPlan = (spgBridge && typeof spgBridge.planNormalRoundOutcome === 'function')
-                    ? spgBridge.planNormalRoundOutcome(state.bet, { isReal: isRealMode, balance: curBalAfterBet, postBetDeducted: true })
+                    ? spgBridge.planNormalRoundOutcome(state.bet, { isReal: isRealMode, balance: curBalAfterBet, postBetDeducted: true, gameId: 'towerrush' })
                     : {
                         shouldWin: Math.random() < 0.82,
                         isBigWin: Math.random() < 0.25,

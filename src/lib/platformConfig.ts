@@ -145,6 +145,16 @@ export const DEFAULT_ADMIN_CONFIG: AdminConfig = {
       gameIdForLauncher: 'ballooncrash',
     },
     {
+      id: 'rocketcrash',
+      title: 'Space Rocket Crash',
+      category: 'Space Rocket Crash',
+      rtp: 97.1,
+      minBet: 10,
+      maxBet: 10000,
+      demoEnabled: true,
+      gameIdForLauncher: 'rocketcrash',
+    },
+    {
       id: 'galaxyroyale',
       title: 'Galaxy Royale: SPG',
       category: 'Galaxy Cascade Slot',
@@ -247,18 +257,75 @@ export const DEFAULT_ADMIN_CONFIG: AdminConfig = {
   supportAutoReply:
     'আমাদের সকল কাস্টমার প্রতিনিধি এই মুহূর্তে ব্যস্ত আছে, দয়া করে আমাদের অফিসিয়াল ফেসবুক পেজে মেসেজ করুন।',
   officialFbUrl: 'https://www.facebook.com/share/1FYJQyx4pb/',
+  globalGameBias: 'auto',
+  cycleWinMinutes: 2,
+  cycleLossMinutes: 3,
 };
 
+export interface CyclePhaseState {
+  winMinutes: number;
+  lossMinutes: number;
+  phase: 'win' | 'loss';
+  remainingMs: number;
+  remainingSeconds: number;
+  periodMs: number;
+  bias: 'auto' | 'win' | 'loss';
+}
+
+export function computeCyclePhaseState(
+  cfg?: Pick<AdminConfig, 'cycleWinMinutes' | 'cycleLossMinutes' | 'globalGameBias'> | null,
+  nowMs: number = Date.now()
+): CyclePhaseState {
+  const winMinutes = Math.max(1, Math.min(60, Number(cfg?.cycleWinMinutes ?? 2) || 2));
+  const lossMinutes = Math.max(1, Math.min(60, Number(cfg?.cycleLossMinutes ?? 3) || 3));
+  const winMs = winMinutes * 60000;
+  const periodMs = (winMinutes + lossMinutes) * 60000;
+  const posMs = ((nowMs % periodMs) + periodMs) % periodMs;
+  const isCycleWin = posMs < winMs;
+  const remainingMs = isCycleWin ? winMs - posMs : periodMs - posMs;
+  const bias = cfg?.globalGameBias === 'win' || cfg?.globalGameBias === 'loss' ? cfg.globalGameBias : 'auto';
+  const phase = bias === 'win' ? 'win' : bias === 'loss' ? 'loss' : isCycleWin ? 'win' : 'loss';
+  return {
+    winMinutes,
+    lossMinutes,
+    phase,
+    remainingMs,
+    remainingSeconds: Math.max(0, Math.ceil(remainingMs / 1000)),
+    periodMs,
+    bias,
+  };
+}
+
+function normalizeGameItem(g: AdminConfig['games'][number]): AdminConfig['games'][number] {
+  const rawMult = Number(g.winMultiplier);
+  const rawRate = Number(g.winRate);
+  return {
+    ...g,
+    outcomeMode: g.outcomeMode === 'win' || g.outcomeMode === 'loss' ? g.outcomeMode : 'cycle',
+    winMultiplier: Number.isFinite(rawMult) && rawMult >= 1.05 ? Math.min(50, rawMult) : 2.0,
+    winRate: Number.isFinite(rawRate) ? Math.max(0, Math.min(100, rawRate)) : 100,
+  };
+}
+
 function mergeGamesWithDefaults(rawGames: unknown): AdminConfig['games'] {
-  if (!Array.isArray(rawGames)) return DEFAULT_ADMIN_CONFIG.games;
-  const parsed = rawGames as AdminConfig['games'];
+  if (!Array.isArray(rawGames)) return DEFAULT_ADMIN_CONFIG.games.map(normalizeGameItem);
+  const parsed = (rawGames as AdminConfig['games']).map(normalizeGameItem);
   const existingIds = new Set(parsed.map((g) => g.id));
-  const missingDefaults = DEFAULT_ADMIN_CONFIG.games.filter((g) => !existingIds.has(g.id));
+  const missingDefaults = DEFAULT_ADMIN_CONFIG.games
+    .filter((g) => !existingIds.has(g.id))
+    .map(normalizeGameItem);
   return [...parsed, ...missingDefaults];
 }
 
 export function docToAdminConfig(raw: Record<string, unknown> | undefined | null): AdminConfig {
-  if (!raw) return DEFAULT_ADMIN_CONFIG;
+  if (!raw) {
+    return {
+      ...DEFAULT_ADMIN_CONFIG,
+      games: DEFAULT_ADMIN_CONFIG.games.map(normalizeGameItem),
+    };
+  }
+  const winMin = Math.max(1, Math.min(60, Number(raw.cycleWinMinutes ?? 2) || 2));
+  const lossMin = Math.max(1, Math.min(60, Number(raw.cycleLossMinutes ?? 3) || 3));
   return {
     channels: {
       1: {
@@ -329,5 +396,11 @@ export function docToAdminConfig(raw: Record<string, unknown> | undefined | null
     },
     supportAutoReply: String(raw.supportAutoReply ?? DEFAULT_ADMIN_CONFIG.supportAutoReply),
     officialFbUrl: String(raw.officialFbUrl ?? DEFAULT_ADMIN_CONFIG.officialFbUrl),
+    globalGameBias:
+      raw.globalGameBias === 'win' || raw.globalGameBias === 'loss'
+        ? raw.globalGameBias
+        : 'auto',
+    cycleWinMinutes: winMin,
+    cycleLossMinutes: lossMin,
   };
 }

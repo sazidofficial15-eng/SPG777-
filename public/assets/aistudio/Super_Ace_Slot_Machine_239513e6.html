@@ -2027,7 +2027,7 @@
               dom.balanceDisplay.textContent = formatTk(state.balance);
             }
           } else if (dom.balanceDisplay) {
-            dom.balanceDisplay.textContent = formatTk(Math.min(498.5, state.balance + nextAccumulated));
+            dom.balanceDisplay.textContent = formatTk(state.balance + nextAccumulated);
           }
           state.lastWin = nextAccumulated;
 

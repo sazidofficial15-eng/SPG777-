@@ -7,6 +7,7 @@
 4. **Admin Privilege Protection**: Non-admins cannot create or edit `/admins/{adminId}`, `/platformConfig/{configId}`, or set `isBanned: true` on any player.
 5. **Query Isolation**: `list` rules on `/transactions`, `/notifications`, `/users/{userId}/gameHistory`, and `/supportThreads/{userId}/messages` strictly bind `resource.data.userId == request.auth.uid` for non-admin callers.
 6. **Temporal & Game History Integrity**: `createdAt` and `updatedAt` timestamps must match `request.time`. `/users/{userId}/gameHistory/{entryId}` is append-only (`allow update: if false`) and blocked for banned users.
+7. **Cashback & Cycle Config Integrity**: `cashbackSettledBet` and `cashbackTotalClaimed` initialize to `0` on user creation, remain non-negative, enforce `cashbackSettledBet <= vipTotalBet`, and prevent resetting `cashbackSettledBet` when `vipTotalBet` has not decreased. `cycleWinMinutes` and `cycleLossMinutes` are admin-only (`1..60`).
 
 ## 2. The "Dirty Dozen" Attack Payloads
 1. **Unverified Admin Email Spoof**: `{ auth: { uid: "u1", token: { email: "blocal764@gmail.com", email_verified: false } } }` attempting `get /users/u2` -> **PERMISSION_DENIED**.

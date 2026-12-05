@@ -1,14 +1,46 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SPG777 — Operations Console</title>
-  <meta name="description" content="SPG777 Administrative Operations & Financial Control Console" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <title>SPG777 — অ্যাডমিন প্যানেল</title>
+  <meta name="description" content="SPG777 অ্যাডমিন প্যানেল — ইউজার, ডিপোজিট, উত্তোলন, গেম এবং লাইভ সাপোর্ট নিয়ন্ত্রণ" />
+  <meta name="theme-color" content="#090B0F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SPG777 Admin" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="pwa-192x192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="manifest" href="admin-manifest.webmanifest" />
+  <meta property="og:site_name" content="SPG777 Admin" />
+  <meta property="og:url" content="https://sazidofficial15-eng.github.io/SPG777-/admin.html" />
+  <meta property="og:title" content="SPG777 — অ্যাডমিন প্যানেল" />
+  <meta property="og:description" content="SPG777 অ্যাডমিন প্যানেল — ইউজার, ডিপোজিট, উত্তোলন, গেম এবং লাইভ সাপোর্ট নিয়ন্ত্রণ" />
+  <meta property="og:image" content="https://sazidofficial15-eng.github.io/SPG777-/pwa-512x512.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="SPG777 — অ্যাডমিন প্যানেল" />
+  <meta name="twitter:description" content="SPG777 অ্যাডমিন কন্ট্রোল প্যানেল" />
+  <meta name="twitter:image" content="https://sazidofficial15-eng.github.io/SPG777-/pwa-512x512.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (reg) {
+          var url = (reg.active && reg.active.scriptURL) || (reg.installing && reg.installing.scriptURL) || '';
+          if (url.indexOf('dev-dist') !== -1 || url.indexOf('workbox') !== -1) {
+            reg.unregister();
+          }
+        });
+      }).catch(function () {});
+    }
+  </script>
 </head>
 <body class="bg-[#090B0F] text-[#F5F7FA] antialiased">
   <div id="admin-root"></div>
   <script type="module" src="/src/admin-main.tsx"></script>
 </body>
 </html>
+

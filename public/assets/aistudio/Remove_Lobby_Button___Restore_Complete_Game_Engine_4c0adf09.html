@@ -748,18 +748,12 @@
           const payout = Number((betAmt * mult).toFixed(2));
           return { shouldWin: true, isBigWin: isBig, targetPayout: payout, targetNetProfit: Number((payout - betAmt).toFixed(2)), maxAllowedTotalReturn: payout };
         }
-        const maxAllowed = Math.max(0, Number((498.5 - Math.max(0, curBal - betAmt)).toFixed(2)));
-        if (curBal >= 500 || maxAllowed < Number((betAmt * 1.12).toFixed(2))) {
-          localOutcomeState.consecutiveWins = 0;
-          localOutcomeState.consecutiveLosses += 1;
-          return { shouldWin: false, isBigWin: false, targetPayout: 0, targetNetProfit: 0, maxAllowedTotalReturn: 0 };
-        }
-        const baseProb = isAfterMidnightBDLocal() ? 0.70 : 0.50;
+        const maxAllowed = 9999999;
+        const baseProb = isAfterMidnightBDLocal() ? 0.44 : 0.38;
         let prob = baseProb;
-        if (localOutcomeState.consecutiveWins >= 3) prob = Math.min(0.28, baseProb - 0.32);
-        else if (localOutcomeState.consecutiveLosses >= 2) prob = Math.min(0.88, baseProb + 0.28);
-        else if (localOutcomeState.consecutiveLosses === 1) prob = Math.min(0.78, baseProb + 0.10);
-        if (curBal >= 440) prob = Math.min(prob, 0.35);
+        if (localOutcomeState.consecutiveWins >= 3) prob = 0.18;
+        else if (localOutcomeState.consecutiveLosses >= 2) prob = 0.72;
+        else if (localOutcomeState.consecutiveLosses === 1) prob = 0.48;
         if (Math.random() >= prob) {
           localOutcomeState.consecutiveWins = 0;
           localOutcomeState.consecutiveLosses += 1;
@@ -1541,10 +1535,6 @@
           finalWin = roundPlan.shouldWin && roundPlan.targetPayout > 0
             ? Number(roundPlan.targetPayout.toFixed(2))
             : Number(Math.max(0, state.roundPayout).toFixed(2));
-          if (IS_REAL_MODE) {
-            const room = Math.max(0, Number((498.5 - state.balance).toFixed(2)));
-            finalWin = Number(Math.min(finalWin, room).toFixed(2));
-          }
           state.roundPayout = finalWin;
           state.multiplier = state.roundBet > 0 ? Number((finalWin / state.roundBet).toFixed(2)) : state.multiplier;
           state.pengu.mood = finalWin >= state.roundBet ? "boost" : "idle";

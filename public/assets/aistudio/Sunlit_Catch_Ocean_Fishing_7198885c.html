@@ -1009,14 +1009,8 @@
 
           if (plan) {
             if (!plan.shouldWin) {
-              if (caught.mult >= 1.0 || (isRealMode && state.balance + bet * 0.5 >= 496)) {
-                slipped = true;
-                payout = 0;
-              } else {
-                displayMult = Math.min(caught.mult, 0.5);
-                displayLabel = displayMult + 'X';
-                payout = Number((bet * displayMult).toFixed(2));
-              }
+              slipped = true;
+              payout = 0;
             } else {
               const capped = plan.maxAllowedTotalReturn > 0
                 ? Math.min(plan.targetPayout, plan.maxAllowedTotalReturn)

@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Send } from 'lucide-react';
 import { t } from '../i18n';
-import { AdminConfig, AdminLang, PlayerRecord } from '../types';
+import { subscribeAdminChatThread } from '../store/firestoreAdminStore';
+import { AdminConfig, AdminLang, ChatMessage, PlayerRecord } from '../types';
 
 interface SupportSectionProps {
   lang: AdminLang;
   players: PlayerRecord[];
   config: AdminConfig;
+  firebaseConnected?: boolean;
   onSendChatReply: (uid: string, username: string, text: string) => Promise<void>;
   onBroadcastNotice: (targetUid: string | 'ALL', title: string, detail: string) => Promise<void>;
   onSaveConfig: (next: AdminConfig) => Promise<void>;
@@ -18,15 +20,27 @@ export function SupportSection({
   lang,
   players,
   config,
+  firebaseConnected = true,
   onSendChatReply,
   onBroadcastNotice,
   onSaveConfig,
 }: SupportSectionProps) {
-  const playersWithChatFirst = [...players].sort((a, b) => b.chat.length - a.chat.length);
+  const playersWithChatFirst = useMemo(() => {
+    return [...players].sort((a, b) => {
+      const aNeedsReply = a.chat[a.chat.length - 1]?.sender === 'user' ? 1 : 0;
+      const bNeedsReply = b.chat[b.chat.length - 1]?.sender === 'user' ? 1 : 0;
+      if (aNeedsReply !== bNeedsReply) return bNeedsReply - aNeedsReply;
+      return b.chat.length - a.chat.length;
+    });
+  }, [players]);
+
   const [selectedUid, setSelectedUid] = useState<string>(
     playersWithChatFirst[0] ? getPlayerKey(playersWithChatFirst[0]) : ''
   );
+  const [liveThreadMessages, setLiveThreadMessages] = useState<ChatMessage[] | null>(null);
   const [replyText, setReplyText] = useState('');
+  const [sendingReply, setSendingReply] = useState(false);
+  const chatScrollRef = useRef<HTMLDivElement | null>(null);
 
   // Broadcast form
   const [noticeTarget, setNoticeTarget] = useState<string>('ALL');
@@ -49,16 +63,44 @@ export function SupportSection({
   }, [playersWithChatFirst, selectedUid]);
 
   const activeThreadPlayer = players.find((p) => getPlayerKey(p) === selectedUid) || null;
+  const activeUid = activeThreadPlayer?.uid || '';
+
+  useEffect(() => {
+    setLiveThreadMessages(null);
+    if (!firebaseConnected || !activeUid) return;
+    const unsub = subscribeAdminChatThread(
+      activeUid,
+      (msgs) => {
+        setLiveThreadMessages(msgs);
+      },
+      () => {}
+    );
+    return () => unsub();
+  }, [firebaseConnected, activeUid]);
+
+  const activeMessages = liveThreadMessages ?? activeThreadPlayer?.chat ?? [];
+
+  useEffect(() => {
+    if (chatScrollRef.current) {
+      chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
+    }
+  }, [activeMessages.length, selectedUid]);
 
   const handleReplySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!activeThreadPlayer || !replyText.trim()) return;
-    await onSendChatReply(
-      getPlayerKey(activeThreadPlayer),
-      activeThreadPlayer.username,
-      replyText.trim()
-    );
-    setReplyText('');
+    if (!activeThreadPlayer || !replyText.trim() || sendingReply) return;
+    const textToSend = replyText.trim();
+    setSendingReply(true);
+    try {
+      await onSendChatReply(
+        getPlayerKey(activeThreadPlayer),
+        activeThreadPlayer.username,
+        textToSend
+      );
+      setReplyText('');
+    } finally {
+      setSendingReply(false);
+    }
   };
 
   const handleBroadcastSubmit = async (e: React.FormEvent) => {
@@ -153,8 +195,8 @@ export function SupportSection({
             </div>
           </div>
 
-          <div className="flex-1 p-5 space-y-3 overflow-y-auto max-h-80 bg-[#0A0C11]">
-            {!activeThreadPlayer || activeThreadPlayer.chat.length === 0 ? (
+          <div ref={chatScrollRef} className="flex-1 p-5 space-y-3 overflow-y-auto max-h-80 bg-[#0A0C11]">
+            {!activeThreadPlayer || activeMessages.length === 0 ? (
               <div className="h-full flex items-center justify-center py-12 text-xs text-[#697285]">
                 {t(
                   lang,
@@ -163,7 +205,7 @@ export function SupportSection({
                 )}
               </div>
             ) : (
-              activeThreadPlayer.chat.map((msg, idx) => (
+              activeMessages.map((msg, idx) => (
                 <div
                   key={msg.id || idx}
                   className={`flex ${msg.sender === 'support' ? 'justify-end' : 'justify-start'}`}
@@ -206,10 +248,11 @@ export function SupportSection({
             />
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-pureGold hover:bg-shimmerGold text-[#090B0F] text-xs font-semibold whitespace-nowrap"
+              disabled={sendingReply || !activeThreadPlayer}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-pureGold hover:bg-shimmerGold disabled:opacity-60 text-[#090B0F] text-xs font-semibold whitespace-nowrap"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>{t(lang, 'Send Reply', 'পাঠান')}</span>
+              <span>{sendingReply ? t(lang, 'Sending...', 'পাঠানো হচ্ছে...') : t(lang, 'Send Reply', 'পাঠান')}</span>
             </button>
           </form>
         </div>

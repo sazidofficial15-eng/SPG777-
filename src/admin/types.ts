@@ -9,6 +9,12 @@ export type AdminSection =
 
 export type AdminLang = 'en' | 'bn';
 
+export type GameForceMode = 'auto' | 'force_win' | 'force_loss';
+
+export type GlobalGameBias = 'auto' | 'win' | 'loss';
+
+export type GameOutcomeMode = 'cycle' | 'win' | 'loss';
+
 export interface WalletRecord {
   id?: string | number;
   group: string;
@@ -112,6 +118,7 @@ export interface PlayerRecord {
   chat: ChatMessage[];
   hasDepositedOnce: boolean;
   isBanned: boolean;
+  gameForceMode?: GameForceMode;
 }
 
 export interface PaymentChannelConfig {
@@ -131,6 +138,9 @@ export interface GameConfigItem {
   maxBet: number;
   demoEnabled: boolean;
   gameIdForLauncher?: GameId;
+  outcomeMode?: GameOutcomeMode;
+  winMultiplier?: number;
+  winRate?: number;
 }
 
 export interface VipTierConfig {
@@ -168,4 +178,7 @@ export interface AdminConfig {
   };
   supportAutoReply: string;
   officialFbUrl: string;
+  globalGameBias?: GlobalGameBias;
+  cycleWinMinutes?: number;
+  cycleLossMinutes?: number;
 }

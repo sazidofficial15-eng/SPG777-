@@ -108,4 +108,12 @@ export const DIRTY_DOZEN_CASES: DirtyDozenCase[] = [
     expected: 'PERMISSION_DENIED',
     gate: 'incoming().createdAt == request.time',
   },
+  {
+    id: 'DD-13',
+    description: 'Player resetting cashbackSettledBet below existing value to replay cashback',
+    path: '/users/u1',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    gate: 'cashbackSettledBet monotonic guard requires >= existing when vipTotalBet is non-decreasing',
+  },
 ];

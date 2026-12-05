@@ -1286,11 +1286,14 @@
         return Math.round((11.01 + Math.random() * 14.00) * 100) / 100;
       }
 
-      function pullNextSerialMultiplier() {
+      function pullNextSerialMultiplier(hasBet) {
         const bridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
         const realMode = new URLSearchParams(window.location.search).get('mode') === 'real';
         if (bridge && typeof bridge.generateCrashPoint === 'function') {
-          return Math.max(1.0, Math.round(Number(bridge.generateCrashPoint(realMode) || 1.0) * 100) / 100);
+          return Math.max(1.0, Math.round(Number(bridge.generateCrashPoint(realMode, {
+            hasBet: Boolean(hasBet),
+            gameId: 'flyx'
+          }) || 1.0) * 100) / 100);
         }
         return localFlyxCrashPoint(realMode);
       }
@@ -1301,7 +1304,7 @@
         const bridge = (window.parent && window.parent !== window && window.parent.SPG_BRIDGE) ? window.parent.SPG_BRIDGE : null;
         const realMode = new URLSearchParams(window.location.search).get('mode') === 'real';
         const mults = (bridge && typeof bridge.generateCrashHistory === 'function')
-          ? bridge.generateCrashHistory(total, realMode)
+          ? bridge.generateCrashHistory(total, realMode, 'flyx')
           : Array.from({ length: total }, function () { return localFlyxCrashPoint(realMode); });
         const list = [];
         const baseNowSec = Math.floor(Date.now() / 1000);
@@ -1960,6 +1963,11 @@
         p.cashedOut = true;
         p.activeBet = 0;
 
+        const otherActive = panels.some(function (op) { return op.idx !== p.idx && op.activeBet > 0 && !op.cashedOut; });
+        if (!otherActive && spgBridge && typeof spgBridge.maybeExtendCrashAfterCashout === 'function') {
+          roundState.targetMult = spgBridge.maybeExtendCrashAfterCashout(mult, roundState.targetMult, 'flyx');
+        }
+
         for (let i = 0; i < liveRoundBets.length; i++) {
           if (liveRoundBets[i].isMine && liveRoundBets[i].bet === betAmt && liveRoundBets[i].cashedMult === null) {
             liveRoundBets[i].cashedMult = mult;
@@ -2053,7 +2061,8 @@
         roundState.phase = 'flying';
         roundState.flightTime = 0;
         roundState.currentMult = 1.0;
-        const pulled = pullNextSerialMultiplier();
+        const hasBetThisRound = panels.some(function (p) { return p.queuedBet > 0 || p.activeBet > 0; });
+        const pulled = pullNextSerialMultiplier(hasBetThisRound);
         roundState.targetMult = Number.isFinite(pulled) ? Math.max(1.0, pulled) : 2.0;
 
         for (let i = 0; i < panels.length; i++) {

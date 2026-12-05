@@ -3,103 +3,58 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { defineConfig } from 'vite';
-import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const outDirName = process.env.VITE_OUT_DIR || 'dist';
   return {
-    base: '/SPG777-/',
+    base: process.env.VITE_BASE || '/SPG777-/',
     plugins: [
       react(),
       tailwindcss(),
-      VitePWA({
-        registerType: 'autoUpdate',
-        includeAssets: [
-          'icon.svg',
-          'apple-touch-icon.png',
-          'pwa-192x192.png',
-          'pwa-512x512.png',
-          'pwa-maskable-512x512.png',
-        ],
-        manifest: {
-          name: 'SPG777',
-          short_name: 'SPG777',
-          description: 'SPG777 - International Casino & Payment Gateway Platform',
-          theme_color: '#050505',
-          background_color: '#050505',
-          display: 'standalone',
-          orientation: 'portrait',
-          scope: '/SPG777-/',
-          start_url: '/SPG777-/',
-          lang: 'bn',
-          categories: ['games', 'entertainment'],
-          icons: [
-            {
-              src: 'pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: 'pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: 'pwa-maskable-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
-          ],
-        },
-        workbox: {
-          cleanupOutdatedCaches: true,
-          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          navigateFallback: '/SPG777-/index.html',
-          navigateFallbackDenylist: [/^\/SPG777-\/api\//, /^\/api\//, /app-debug\.apk$/i],
-          runtimeCaching: [
-            {
-              urlPattern: /\/assets\/aistudio\/.*\.html(\?.*)?$/i,
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: 'spg-games-cache',
-                expiration: {
-                  maxEntries: 30,
-                  maxAgeSeconds: 60 * 60 * 24 * 7,
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'google-fonts-cache',
-                expiration: {
-                  maxEntries: 20,
-                  maxAgeSeconds: 60 * 60 * 24 * 365,
-                },
-              },
-            },
-          ],
-        },
-        devOptions: {
-          enabled: true,
-          type: 'module',
-          navigateFallback: '/SPG777-/index.html',
-        },
-      }),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." still resolve in production builds.
+      // Inline compiled CSS into dist/index.html so styles always load reliably on GitHub Pages,
+      // and copy src/assets + 404.html + APKs into dist/.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
+        enforce: 'post',
+        generateBundle(_options, bundle): void {
+          const cssAssets: Array<{ fileName: string; cssText: string }> = [];
+          for (const [fileName, chunk] of Object.entries(bundle)) {
+            if (fileName.endsWith('.css') && chunk.type === 'asset') {
+              const cssText = typeof chunk.source === 'string'
+                ? chunk.source
+                : Buffer.from(chunk.source).toString('utf-8');
+              cssAssets.push({ fileName, cssText });
+            }
+          }
+
+          const inlinedFiles = new Set<string>();
+          for (const entryName of ['index.html', 'admin.html']) {
+            const htmlEntry = bundle[entryName];
+            if (!htmlEntry || htmlEntry.type !== 'asset' || typeof htmlEntry.source !== 'string') {
+              continue;
+            }
+            let html = htmlEntry.source;
+            for (const { fileName, cssText } of cssAssets) {
+              const escapedName = fileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+              const linkRe = new RegExp(`<link[^>]*href=["'][^"']*${escapedName}["'][^>]*>`, 'gi');
+              if (linkRe.test(html)) {
+                html = html.replace(linkRe, `<style data-inlined-css="${fileName}">${cssText}</style>`);
+                inlinedFiles.add(fileName);
+              }
+            }
+            htmlEntry.source = html;
+          }
+
+          for (const fileName of inlinedFiles) {
+            delete bundle[fileName];
+          }
+        },
         closeBundle(error?: Error): void {
           if (error) {
             return;
           }
-          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const distDir = path.resolve(import.meta.dirname, outDirName);
           const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
@@ -116,11 +71,30 @@ export default defineConfig(() => {
           const distIndex = path.join(distDir, 'index.html');
           const dist404 = path.join(distDir, '404.html');
           if (fs.existsSync(distIndex)) {
-            fs.copyFileSync(distIndex, dist404);
+            const indexHtml = fs.readFileSync(distIndex, 'utf-8');
+            const admin404Redirect = `<script>(function(){var p=window.location.pathname||'';if(/\\/admin(\\/|\\.html)?$/i.test(p)||/SPG777-Admin-Panel/i.test(p)){var base=p.indexOf('/SPG777-')===0?'/SPG777-/':'/';window.location.replace(base+'admin.html'+window.location.search+window.location.hash);}})();</script>`;
+            const smart404 = indexHtml.includes('<head>')
+              ? indexHtml.replace('<head>', `<head>\n${admin404Redirect}`)
+              : `${admin404Redirect}${indexHtml}`;
+            fs.writeFileSync(dist404, smart404, 'utf-8');
           }
-          const rootApk = path.resolve(import.meta.dirname, 'app-debug.apk');
-          if (fs.existsSync(rootApk) && fs.statSync(rootApk).size > 1024) {
-            fs.copyFileSync(rootApk, path.join(distDir, 'app-debug.apk'));
+          const distAdminDir = path.join(distDir, 'admin');
+          fs.mkdirSync(distAdminDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(distAdminDir, 'index.html'),
+            `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8" /><meta http-equiv="refresh" content="0; url=/SPG777-/admin.html" /><script>window.location.replace('/SPG777-/admin.html' + window.location.search + window.location.hash);</script><title>SPG777 Admin Redirect</title></head><body style="background:#07090D;color:#E6C687;font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;">অ্যাডমিন প্যানেলে নেওয়া হচ্ছে...</body></html>`,
+            'utf-8'
+          );
+          const distAdmin = path.join(distDir, 'admin.html');
+          const distAdminDownload = path.join(distDir, 'SPG777-Admin-Panel.html');
+          if (fs.existsSync(distAdmin)) {
+            fs.copyFileSync(distAdmin, distAdminDownload);
+          }
+          for (const apkName of ['app-debug.apk', 'SPG777-Admin.apk']) {
+            const rootApk = path.resolve(import.meta.dirname, apkName);
+            if (fs.existsSync(rootApk) && fs.statSync(rootApk).size > 1024) {
+              fs.copyFileSync(rootApk, path.join(distDir, apkName));
+            }
           }
         },
       },
@@ -131,9 +105,11 @@ export default defineConfig(() => {
       },
     },
     build: {
+      outDir: outDirName,
       rollupOptions: {
         input: {
           main: path.resolve(import.meta.dirname, 'index.html'),
+          admin: path.resolve(import.meta.dirname, 'admin.html'),
         },
       },
     },

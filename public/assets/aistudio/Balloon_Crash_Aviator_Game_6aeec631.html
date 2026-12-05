@@ -938,8 +938,8 @@
         ],
 
         history: (spgBridge && typeof spgBridge.generateCrashHistory === 'function')
-          ? spgBridge.generateCrashHistory(20, isRealMode)
-          : Array.from({ length: 20 }, () => generateCrashPoint()),
+          ? spgBridge.generateCrashHistory(20, isRealMode, 'ballooncrash')
+          : Array.from({ length: 20 }, () => generateCrashPoint(false)),
 
         // Sky & Crash Visual Entities
         clouds: [],
@@ -1048,9 +1048,12 @@
       /* --------------------------------------------------------------------------
          5. CRASH MULTIPLIER GENERATOR
          -------------------------------------------------------------------------- */
-      function generateCrashPoint() {
+      function generateCrashPoint(hasBet) {
         if (spgBridge && typeof spgBridge.generateCrashPoint === 'function') {
-          return Math.max(1.0, Math.round(Number(spgBridge.generateCrashPoint(isRealMode) || 1.0) * 100) / 100);
+          return Math.max(1.0, Math.round(Number(spgBridge.generateCrashPoint(isRealMode, {
+            hasBet: Boolean(hasBet),
+            gameId: 'ballooncrash'
+          }) || 1.0) * 100) / 100);
         }
         if (!isRealMode) {
           const r = Math.random();
@@ -1185,10 +1188,11 @@
       }
 
       function startFlyingPhase() {
+        const hasBetThisRound = state.slots.some((s) => s.queuedBet > 0 || s.activeBet > 0);
         state.phase = 'FLYING';
         state.phaseStart = performance.now();
         state.multiplier = 1.0;
-        state.crashPoint = generateCrashPoint();
+        state.crashPoint = generateCrashPoint(hasBetThisRound);
 
         // Promote queued bets into live active bets
         state.slots.forEach((s) => {
@@ -1219,6 +1223,10 @@
         if (state.phase !== 'FLYING' || slot.activeBet <= 0 || slot.cashedOut) return;
 
         slot.cashedOut = true;
+        const otherActive = state.slots.some((s, i) => i !== idx && s.activeBet > 0 && !s.cashedOut);
+        if (!otherActive && spgBridge && typeof spgBridge.maybeExtendCrashAfterCashout === 'function') {
+          state.crashPoint = spgBridge.maybeExtendCrashAfterCashout(atMult, state.crashPoint, 'ballooncrash');
+        }
         const payout = Math.round(slot.activeBet * atMult * 100) / 100;
         if (isRealMode) {
           spgBridge.creditRealWin(

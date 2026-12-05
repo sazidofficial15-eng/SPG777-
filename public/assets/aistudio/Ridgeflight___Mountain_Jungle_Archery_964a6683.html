@@ -1196,12 +1196,8 @@
             payout = Number(Math.max(0, cappedReturn).toFixed(2));
             effectiveMult = Number((payout / arrow.stake).toFixed(2));
           } else {
-            effectiveMult = pickSubLossSpec().mult;
-            payout = Number((arrow.stake * effectiveMult).toFixed(2));
-            if (isRealMode && state.balance + payout >= 496) {
-              payout = Math.max(0, Number((495.5 - state.balance).toFixed(2)));
-              effectiveMult = Number((payout / arrow.stake).toFixed(2));
-            }
+            effectiveMult = 0;
+            payout = 0;
           }
         } else {
           const wave = getWavePhase();
